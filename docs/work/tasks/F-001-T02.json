@@ -4,7 +4,7 @@
   "parent": "F-001",
   "title": "Harness, Node 24 TypeScript, CI, README with the icon 🏗️",
   "goal": "Every later step runs on the same rules and checks",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Project harness at template tag v12.9.2 (core stack): AGENTS.md, backlog rules and records, copied tools byte-identical",
@@ -43,10 +43,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent (0.25 h left: record the first PR's CI and close)",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Closed 2026-12-13 (health sweep): PRs #1 merged with every check green; #1 landed as 8132d4768, main CI run(s) 48615283089 green; acceptance automated.",
     "reviewed": "2026-12-10",
-    "agentHours": 0.25,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },
