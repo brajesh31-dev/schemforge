@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-002-T03",
+  "parent": "F-002",
+  "title": "Gauntlet cases for blueprint_lookup and bom_check (blueprints-v1), Italian and English",
+  "goal": "A model's use of blueprint_lookup and bom_check is measured before NERV relies on it",
+  "status": "planned",
+  "acceptance": [
+    "evals/gauntlet/blueprints-v1.json, as gauntlet-protocol's project-pack guide says: @voidbrain/gauntlet-protocol pinned as an exact devDependency, gauntlet validate --pack=evals/gauntlet/blueprints-v1.json in CI (and --tools against a committed tools/list snapshot of the server once the protocol release supports it)",
+    "Cases for blueprint_lookup and bom_check over invented blueprints, each request in Italian and English with the same expected tool call, for example \"quanti piedini servono per lo Smoke?\" and \"what is still missing for the Smoke build?\"; an unclear request (no blueprint named, two matches) expects one question and no call; regression and holdout splits, the holdouts marked contamination-exposed. part_file is covered by nerv:F-120-T21 and is not repeated here",
+    "Recorded 2026-12-13 from the 2026-12-13 gap review proposal 10 (coordinator:F-039-T03), accepted by the owner in chat (\"accept all\")"
+  ],
+  "dependsOn": [
+    "F-002-T02"
+  ],
+  "resources": [
+    "evals/gauntlet/**",
+    "package.json",
+    "package-lock.json",
+    ".github/workflows/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "mcp",
+    "regression-design"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npx gauntlet validate --pack=evals/gauntlet/blueprints-v1.json",
+    "CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed: one pack over two read tools, in two languages, and its CI step. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
