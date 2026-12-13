@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-004-T05",
+  "parent": "F-004",
+  "title": "The blueprint page in 🧱 Bricks' Blueprint theme, light and dark, compared with its 🗿 Clay mock",
+  "goal": "The blueprint page looks like paper, a typed report and a technical drawing",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~21:45 in chat: 'blueprint style like paper, report, typewriter, technical drawings'",
+    "The page sets data-bx-theme='blueprint' (🧱 Bricks:F-053, in the Bricks release that publishes it) with light (paper) and dark (blueprint blue) and Auto; no Blueprints-only colours or fonts (var(--bx-…) tokens only); style guide updated",
+    "Axe clean in both modes; screenshots at 1440 and 390 px compared with the approved mock (🗿 Clay:F-008) through Clay's compare (🗿 Clay:F-001-T04) and recorded in F-004's notes"
+  ],
+  "dependsOn": [
+    "F-004-T01",
+    "bricks:F-053-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": []
+}
