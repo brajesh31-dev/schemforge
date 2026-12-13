@@ -4,9 +4,10 @@
   "parent": "F-001",
   "title": "Reconcile to Harness 13.1.1 with built backlog views",
   "goal": "Reconcile to Harness 13.1.1 with built backlog views",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "node tools/check-harness.mjs --strict exits 0 on v13.1.1; docs/BACKLOG.md untracked and git-ignored, published by backlog-views.yml; CI green"
+    "node tools/check-harness.mjs --strict exits 0 on v13.1.1; docs/BACKLOG.md untracked and git-ignored, published by backlog-views.yml; CI green",
+    "2026-12-13: implemented in #7; check-harness --strict exits 0 on v13.1.1 locally; closes on the merged PR's green CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,13 +25,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 7,
+      "note": "Harness reconcile to 13.1.1"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
