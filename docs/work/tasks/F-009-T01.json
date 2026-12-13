@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-009-T01",
+  "parent": "F-009",
+  "title": "The draft blueprint gremlin-640 v0.1 in blueprints-data",
+  "goal": "The draft blueprint gremlin-640 v0.1 in blueprints-data",
+  "status": "implemented",
+  "acceptance": [
+    "blueprints-data holds blueprints/gremlin-640 (blueprint.json, v0.1/version.json, v0.1/bom.json, v0.1/notes/draft.md): the owner decision of 2026-12-14 quoted, the parts list (chosen, owned, proposed, TBD), the physics numbers marked as estimates, the bench check with a watt meter and the CG check per pack before first flight, the three open decisions and the link to the coordinator idea docs/ideas/solar-patrol-wing.md (Stage 1)",
+    "2026-12-14: implemented in blueprints-data#2 (private); closes once that PR is merged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 10,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "relates": [
+    {
+      "step": "F-001-T04",
+      "kind": "distinct",
+      "why": "AOS 5 v5.1 is the format worked example; gremlin-640 is a draft entered before the validator (F-001-T03) and checked against it once it exists"
+    }
+  ]
+}

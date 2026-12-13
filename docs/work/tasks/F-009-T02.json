@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-009-T02",
+  "parent": "F-009",
+  "title": "Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane",
+  "goal": "Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane",
+  "status": "planned",
+  "acceptance": [
+    "The owner answers the three open choices of gremlin-640 v0.1 (motor model, proposed 1507 ~2600–2800 KV for 3S; DJI O3 or O4 Pro; INAV or ArduPlane); the agent records them in v0.1's version.json, bom.json and notes"
+  ],
+  "dependsOn": [
+    "F-009-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-14. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 10,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
