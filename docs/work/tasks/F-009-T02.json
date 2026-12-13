@@ -34,7 +34,12 @@
     "ownerKind": "decision"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 10,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "designs-and-mcp"
   ]
