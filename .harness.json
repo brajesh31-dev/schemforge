@@ -213,7 +213,18 @@
   },
   "audit": {
     "days": 7,
-    "enforce": false
+    "enforce": true
+  },
+  "reviews": {
+    "token": {
+      "days": 30
+    },
+    "architecture": {
+      "days": 30
+    },
+    "skills": {
+      "days": 30
+    }
   },
   "rules": {
     "agents": "AGENTS.md",
