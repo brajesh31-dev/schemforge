@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-010",
+  "kind": "feature",
+  "title": "Reconcile to 🦺 Harness 13.2.0",
+  "priority": "P2",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
