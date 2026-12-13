@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-001-T06",
+  "parent": "F-001",
+  "title": "Reconcile to Harness 13.1.1 with built backlog views",
+  "goal": "Reconcile to Harness 13.1.1 with built backlog views",
+  "status": "planned",
+  "acceptance": [
+    "node tools/check-harness.mjs --strict exits 0 on v13.1.1; docs/BACKLOG.md untracked and git-ignored, published by backlog-views.yml; CI green"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

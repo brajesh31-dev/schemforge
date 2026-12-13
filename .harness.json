@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "12.9.2",
+  "version": "13.1.1",
   "stacks": [
     "core"
   ],
@@ -76,7 +76,8 @@
     "docs/agents/work-usage-sources.md": "core/docs/agents/work-usage-sources.md",
     "docs/agents/work-usage-effectiveness.md": "core/docs/agents/work-usage-effectiveness.md",
     "docs/agents/work-usage-launch.md": "core/docs/agents/work-usage-launch.md",
-    ".github/dependabot.yml": "core/.github/dependabot.yml"
+    ".github/dependabot.yml": "core/.github/dependabot.yml",
+    ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
   },
   "forked": {},
   "freshness": {

@@ -4,7 +4,7 @@ Designs, builds and ideas in one place. A **blueprint** is a versioned design: i
 
 This repository holds the **code**: the folder format, its schemas and validator, the MCP server (Node 24 TypeScript on the Mac, like FPVBuddy's) and later a page built from 🧱 [Bricks](https://github.com/voidbrain/bricks) parts. The owner's blueprints are not here: their text lives in a private data repository and their big files (STL, 3MF, STEP, GLB, PDFs, photos) in a folder on the Mac, outside Git, named by SHA-256. Nothing private is ever copied into this public repository.
 
-Status: the workspace and checks are in place; the code is empty. The plan, from the evaluation in the coordinator's `docs/ideas/blueprints.md` (F-027-T05, 2026-12-10), is in the [backlog](docs/BACKLOG.md): repository, data store and format (F-001), read tools over MCP (F-002), the files folder (F-003), the blueprint page (F-004), wiring and top view (F-005).
+Status: the workspace and checks are in place; the code is empty. The plan, from the evaluation in the coordinator's `docs/ideas/blueprints.md` (F-027-T05, 2026-12-10), is in the [backlog](https://github.com/voidbrain/Blueprints/blob/backlog-views/docs/BACKLOG.md): repository, data store and format (F-001), read tools over MCP (F-002), the files folder (F-003), the blueprint page (F-004), wiring and top view (F-005).
 
 ## Run it
 
@@ -31,7 +31,7 @@ tools/       harness checks and tools (copied from the project harness)
 ## Working on it
 
 - [AGENTS.md](AGENTS.md): how to work in this repository (for people and coding agents), with per-area rules in [docs/agents/areas.md](docs/agents/areas.md).
-- [docs/BACKLOG.md](docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)).
+- [docs/BACKLOG.md](https://github.com/voidbrain/Blueprints/blob/backlog-views/docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)); built from `docs/work/` and published on the `backlog-views` branch, `npm run work:build` writes it locally.
 - [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md): how the product looks and talks.
 
 ## Licence

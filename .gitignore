@@ -19,3 +19,6 @@ dist/
 
 # Test coverage output (npm run coverage writes docs/agents/coverage.md from it)
 coverage/
+
+# Built backlog views (F-140): npm run work:build writes it; CI publishes it on backlog-views
+docs/BACKLOG.md
