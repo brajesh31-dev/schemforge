@@ -32,8 +32,8 @@
   "category": "code",
   "prs": [
     {
-      "pr": 5,
-      "note": "recorded"
+      "pr": 26,
+      "note": "implemented; started by a NERV API job, reworked by a steward"
     }
   ],
   "areas": [
