@@ -4,10 +4,11 @@
   "parent": "F-009",
   "title": "The draft blueprint gremlin-640 v0.1 in blueprints-data",
   "goal": "The draft blueprint gremlin-640 v0.1 in blueprints-data",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "blueprints-data holds blueprints/gremlin-640 (blueprint.json, v0.1/version.json, v0.1/bom.json, v0.1/notes/draft.md): the owner decision of 2026-12-14 quoted, the parts list (chosen, owned, proposed, TBD), the physics numbers marked as estimates, the bench check with a watt meter and the CG check per pack before first flight, the three open decisions and the link to the coordinator idea docs/ideas/solar-patrol-wing.md (Stage 1)",
-    "2026-12-14: implemented in blueprints-data#2 (private); closes once that PR is merged"
+    "2026-12-14: implemented in blueprints-data#2 (private); closes once that PR is merged",
+    "Closed 2026-12-14 (reconciliation sweep): blueprints-data#2 merged 2026-12-13; blueprints/gremlin-640 (blueprint.json, v0.1/version.json, v0.1/bom.json, v0.1/notes/draft.md) is on its main."
   ],
   "dependsOn": [],
   "resources": [
