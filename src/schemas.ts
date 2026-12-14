@@ -279,8 +279,9 @@ export function parsePart(input: unknown): Result<Part> {
           problems.push(`${path}revision: must be ${i + 1} (revisions count up from 1)`);
         }
         if (!('files' in rev)) return;
-        if (!Array.isArray(rev.files) || rev.files.length === 0) {
-          problems.push(`${path}files: must be a non-empty array`);
+        // An empty list is a revision with no file yet (a part the owner has no model of, such as a TPU protection).
+        if (!Array.isArray(rev.files)) {
+          problems.push(`${path}files: must be an array`);
           return;
         }
         rev.files.forEach((file: unknown, j: number) => {

@@ -143,7 +143,7 @@ test('a part rejects empty revisions, gaps, bad hashes and empty file lists', ()
       name: 'P',
       revisions: [
         'x',
-        { revision: 3, files: [] },
+        { revision: 3, files: 'none' },
         { revision: 3 },
         { revision: 4, files: ['y', { sha256: 'sha256:XYZ', name: '' }] },
       ],
@@ -151,7 +151,7 @@ test('a part rejects empty revisions, gaps, bad hashes and empty file lists', ()
   );
   assert.ok(problems.includes('revisions[0]: must be an object'));
   assert.ok(problems.includes('revisions[1].revision: must be 2 (revisions count up from 1)'));
-  assert.ok(problems.includes('revisions[1].files: must be a non-empty array'));
+  assert.ok(problems.includes('revisions[1].files: must be an array'));
   assert.ok(problems.includes('revisions[2].files: required'));
   assert.ok(problems.includes('revisions[3].files[0]: must be an object'));
   assert.ok(problems.some((p) => p.startsWith('revisions[3].files[1].sha256:')));
@@ -278,4 +278,24 @@ test('machine, tool and workflow profiles parse and reject bad data', () => {
 test('splitPartRef reads id@revision and refuses anything else', () => {
   assert.deepEqual(splitPartRef('wing-rib@12'), { id: 'wing-rib', revision: 12 });
   assert.throws(() => splitPartRef('wing-rib'), /not a part reference/);
+});
+
+test('a revision may list no files yet (a part the owner has no model of)', () => {
+  const part = {
+    schema: 1,
+    id: 'tpu-foot',
+    name: 'TPU foot',
+    revisions: [{ revision: 1, files: [], material: 'TPU' }],
+  };
+  assert.equal(parsePart(part).ok, true);
+  assert.ok(
+    problemsOf(
+      parsePart({
+        ...part,
+        revisions: [
+          { revision: 1, files: [], model: { source: { sha256: HASH, name: 'a.py' }, parameters: { w: 1 } } },
+        ],
+      }),
+    ).includes('revisions[0].files: a model revision needs a .stl export'),
+  );
 });
