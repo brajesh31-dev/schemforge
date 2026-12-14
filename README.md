@@ -23,7 +23,7 @@ npm run check:fast  # format, lint, type check and the backlog and harness check
 Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v<version>/version.json` and `bom.json`, and one `parts/<id>/part.json` library for every blueprint. Schemas: `src/schemas.ts`; folder checks: `src/validate.ts`. A data folder needs at least one of `parts/` and `blueprints/`, so a wrong path fails.
 
 - `blueprint.json` may list its `versions` (the designer's ids, such as `5.1`); `version.json`'s `id` is that id, and its folder is `v<id>`. A version may name its motor `positions` (`m1`…`m4`).
-- A BOM row is `{kind: "printed", part: "<id>@<revision>", qty, positions?}` or `{kind: "bought", model, qty}`; a printed row must name a part and revision that exist, and its positions must be the version's.
+- A BOM row is `{kind: "printed", part: "<id>@<revision>", qty, positions?}` or `{kind: "bought", model, qty, category?, owned?}` (`category` is `fpv`, `rc` or `other`; `owned` is a count of 0 or more, not allowed on an `fpv` or `rc` row: owner 2026-12-10, Q3); a printed row must name a part and revision that exist, and its positions must be the version's.
 - A part's `revisions` count up from 1 with no gap; each may name its `material` and lists `files` as `{sha256: "sha256:<64 hex>", name}`, `name` a plain file name, no hash twice.
 - A part's `process` is `printed` (the default when absent) or `milled`. Every revision of a milled part names its `cutFile` (`{sha256, name}`, `name` ending `.dxf` or `.svg`); a printed part has none. The cut file's bytes live in the files folder, named by hash like any other. An upload to a milled part must be a DXF or SVG and becomes the new revision's cut file; unlink never removes a cut file, and a purge card lists the revisions whose cut file it is.
 - A parametric part (F-006-T01) is written as code: a revision may carry `model` `{source: {sha256, name}, parameters: {<name>: <number>}}`, `source` a build123d model (`name` ending `.py`, bytes in the files folder), `parameters` its named dimensions in millimetres (names like Python variables: lowercase, digits, `_`; at least one). The revision's `files` must then include an STL, a 3MF and a STEP export. Only a printed part has a model. `examples/bracket.py` is an invented model that reads its parameters and writes the three exports (run with build123d 0.14.0 in F-006-T03; `examples/check_bracket.py` checks its exports).
@@ -33,10 +33,13 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 
 ## The MCP server
 
-`node src/mcp.ts <data-folder> <files-folder>` speaks MCP (JSON-RPC, one message per line) over stdio, read-only, with two tools; inputs and outputs are validated and a failure is a tool error:
+`node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]` speaks MCP (JSON-RPC, one message per line) over stdio, read-only, with three tools; inputs and outputs are validated and a failure is a tool error:
 
 - `blueprint_lookup {blueprint, version?}`: the version's printed parts (part id, name, revision, count, positions, material) and bought parts; the newest version when `version` is omitted.
 - `part_file {blueprint, version?, part?, position?}`: one printed part's files, found by part id or name (any case) and/or position `m1` to `m4`; each file's `path` is `<files-folder>/<sha256 hex>`. More than one match is an error that names them.
+- `bom_check {blueprint, version?}` (F-002-T02): what the version's bought rows still lack. A row with `category` `fpv` or `rc` is checked against 🚁 FPVBuddy's `list_spares` over MCP Streamable HTTP at `<fpvbuddy-mcp-url>` (new plus used spares; a model matches only by the same name, in any case, so a model spelled differently in FPVBuddy shows as missing); the address is FPVBuddy's tailnet one, `https://<tailnet-name>/fpvbuddy/mcp`, because FPVBuddy accepts only that name as Host (plain http is allowed only on this machine, for local servers without that check); any other row against its `owned` count (0 when absent). FPVBuddy is asked only when such a row exists. Printed rows are not checked.
+
+  The answer, the contract 𖣂 NERV reads (nerv:F-159-T07; example: `test/fixtures/bom-check-answer.json`): `{blueprint, version, missing: [{model, need, have, source: "fpvbuddy" | "owned"}], inbox}`. `inbox` is the text of the one inbox item that says what is missing, or `null` when nothing is; NERV delivers it, Blueprints never sends anything itself.
 
 Side and print profile name are not in the format yet, so these tools do not return them; they need a format change first.
 

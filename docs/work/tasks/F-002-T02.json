@@ -2,14 +2,14 @@
   "version": 1,
   "id": "F-002-T02",
   "parent": "F-002",
-  "title": "bom_check against 🚁 FPVBuddy's list_spares; one inbox item with what is missing",
+  "title": "bom_check against 🚁 FPVBuddy's list_spares; returns the one inbox item's text for 𖣂 NERV to deliver",
   "goal": "The owner knows what a build still lacks",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "FPV and RC rows are checked against FPVBuddy's `list_spares`; other rows use their \"owned\" count (Q3)",
-    "What is missing goes to the owner as one NERV inbox item",
-    "A test across the join with a fake FPVBuddy server"
+    "bom_check is read-only: it reads FPVBuddy's list_spares over MCP Streamable HTTP (componentModel, newCount, usedCount) and returns the missing rows with the text of one inbox item (null when nothing is missing); 𖣂 NERV delivers that item (nerv:F-159-T07), Blueprints sends nothing (design in F-002's 2026-12-14 note)",
+    "A test across the join with a fake FPVBuddy server; the answer is pinned in test/fixtures/bom-check-answer.json, which nerv:F-159-T07's join test copies"
   ],
   "dependsOn": [
     "F-002-T01"
@@ -51,6 +51,10 @@
     {
       "pr": 25,
       "note": "recorded"
+    },
+    {
+      "pr": 35,
+      "note": "implemented; reworked after NERV job coding-f-002-t02-561b3b1a"
     }
   ]
 }

@@ -14,8 +14,11 @@ export type Version = {
   bomSha256?: string;
   notes?: string;
 };
+// Q3: an `fpv` or `rc` row is checked against FPVBuddy's spares; any other row carries its own `owned` count.
+export type BoughtCategory = 'fpv' | 'rc' | 'other';
 export type BomRow =
-  { kind: 'printed'; part: string; qty: number; positions?: string[] } | { kind: 'bought'; model: string; qty: number };
+  | { kind: 'printed'; part: string; qty: number; positions?: string[] }
+  | { kind: 'bought'; model: string; qty: number; category?: BoughtCategory; owned?: number };
 export type Bom = { schema: 1; rows: BomRow[] };
 export type PartFile = { sha256: string; name: string };
 export type PartProcess = 'printed' | 'milled';
@@ -170,9 +173,19 @@ export function parseBom(input: unknown): Result<Bom> {
           checkQty(row, path, problems);
           checkList(row, 'positions', path, problems);
         } else if (row.kind === 'bought') {
-          checkKeys(row, path, ['kind', 'model', 'qty'], [], problems);
+          checkKeys(row, path, ['kind', 'model', 'qty'], ['category', 'owned'], problems);
           checkString(row, 'model', path, problems);
           checkQty(row, path, problems);
+          if ('category' in row && !['fpv', 'rc', 'other'].includes(row.category as string)) {
+            problems.push(`${path}category: must be "fpv", "rc" or "other"`);
+          }
+          if ('owned' in row) {
+            if (!Number.isInteger(row.owned) || (row.owned as number) < 0) {
+              problems.push(`${path}owned: must be an integer of 0 or more`);
+            } else if (row.category === 'fpv' || row.category === 'rc') {
+              problems.push(`${path}owned: only a row that is not "fpv" or "rc" has one`);
+            }
+          }
         } else {
           problems.push(`${path}kind: must be "printed" or "bought"`);
         }
