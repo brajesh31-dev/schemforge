@@ -51,5 +51,11 @@
   "areas": [
     "app"
   ],
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 28,
+      "note": "dependsOn recorded"
+    }
+  ]
 }
