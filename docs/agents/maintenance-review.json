@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T02:25:16.457Z",
+  "reviewed": "2026-12-14T02:32:53.054Z",
   "policy": "44e7e1704d796b13086f080786f331692541494fcaa4b8c503fe7a347d03b0fd",
   "inputs": {
     "AGENTS.md": "bc6c184168105d225d0a62d6098890a21fc635aebd8937970ec00e48e3f877f2",
@@ -96,9 +96,10 @@
   },
   "outcomes": [
     {
-      "kind": "none",
-      "disposition": "no-change",
-      "evidence": "Harness 14.0.0 reconcile: the changed inputs carry the template's diffs (AGENTS UI-library bullet, steps.md categories and marks, audit.md, angular.md); no project-owned rule, tool or skill change beyond the template"
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/archive-recap.mjs",
+      "evidence": "2026-12-14 (F-011-T01): Harness reconcile v13.2.0 -> v14.0.0 (13.2.1 included): copied files byte-identical to the v14.0.0 tag (check-harness), template diffs carried into the adapted pages, CI runs check:archive-recap (F-135-T01); no interleaved archive block"
     }
   ]
 }

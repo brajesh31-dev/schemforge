@@ -47,7 +47,7 @@ None yet. Each Blueprints component composed from Bricks parts gets one short en
 
 <!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
 
-Blueprints draws every family with 🧱 Bricks parts; Bricks keeps the family list in its own style guide. No Blueprints part and no local exception yet: each one gets a row here when it ships.
+Blueprints will draw every family with 🧱 Bricks parts; Bricks keeps the family list in its own style guide. No Blueprints part and no local exception yet: each one gets a row here when it ships.
 
 ## Accessibility
 
