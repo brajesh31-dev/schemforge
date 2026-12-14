@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.0.0",
+  "version": "14.1.0",
   "stacks": [
     "core"
   ],
@@ -77,7 +77,10 @@
     "docs/agents/work-usage-effectiveness.md": "core/docs/agents/work-usage-effectiveness.md",
     "docs/agents/work-usage-launch.md": "core/docs/agents/work-usage-launch.md",
     ".github/dependabot.yml": "core/.github/dependabot.yml",
-    ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
+    ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml",
+    "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
+    "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
+    "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md"
   },
   "forked": {},
   "freshness": {
@@ -159,7 +162,8 @@
     ".gitattributes": "core/gitattributes.txt",
     ".prettierignore": "core/prettierignore.txt",
     ".prettierrc.json": "core/.prettierrc.json",
-    ".github/workflows/ci.yml": "angular/.github/workflows/ci.yml"
+    ".github/workflows/ci.yml": "angular/.github/workflows/ci.yml",
+    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md"
   },
   "ciStatus": {
     "workflow": "CI",
@@ -184,6 +188,7 @@
       "docs/backlog/review.md",
       "docs/backlog/ledger-header.md",
       "docs/backlog/steps.md",
+      "docs/backlog/step-fields.md",
       "docs/backlog/feature-plans.md",
       "docs/backlog/outcomes.md",
       "docs/agents/areas.md",
@@ -197,7 +202,10 @@
       "docs/agents/skills.md",
       "docs/agents/skills-discovery.md",
       "docs/agents/audit.md",
+      "docs/agents/audit-outputs.md",
       "docs/agents/parallel-work.md",
+      "docs/agents/parallel-work-queues.md",
+      "docs/agents/parallel-work-landing.md",
       "docs/agents/parallel-work-plans.md",
       "docs/agents/architecture-review.md",
       "docs/agents/procedures.md",
