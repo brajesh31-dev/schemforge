@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-008-T06",
+  "parent": "F-008",
+  "title": "Import the owner's own 5\" frame from Fusion 360 (STEP, DXF) as a new blueprint with milled plates",
+  "goal": "The owner's frame becomes a blueprint the read tools can show",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-14 in chat: \"i have a fusion project for a new 5\" my own drone but in requires cubiko cnc to cut carbon fiber. did some test but requires more work.\"",
+    "When the owner provides the exports (F-008-T05): a new blueprint in voidbrain/blueprints-data, version `draft`; each carbon plate a `milled` part whose revision names its DXF cut file by hash; the STEP of the assembly and of each plate stored by hash in the files folder; the validator passes; nothing of it enters this public repository",
+    "A plate whose DXF does not match the milling workflow's tools (drill 2 and 3 mm, 3 mm end mill, F-008-T03) is listed as an owner question, not changed"
+  ],
+  "dependsOn": [
+    "F-008-T01",
+    "F-008-T05"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit",
+    "cad"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "`npm run validate -- <blueprints-data checkout>` passes"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14; the number of plates is unknown. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "relates": [
+    {
+      "step": "F-008-T05",
+      "kind": "distinct",
+      "why": "One actor per step: the owner designs and tests; the agent imports the exports."
+    }
+  ]
+}

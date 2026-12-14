@@ -2,13 +2,15 @@
   "version": 1,
   "id": "F-003-T04",
   "parent": "F-003",
-  "title": "Owner: schedule the nightly copy to the off-host folder with launchd",
-  "goal": "Owner: schedule the nightly copy to the off-host folder with launchd",
+  "title": "Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded",
+  "goal": "The owner only loads a checked job; the agent writes it",
   "status": "planned",
   "acceptance": [
     "Found 2026-12-14 stewarding F-003-T02: the copy command exists, but a job cannot install a launchd job on the Mac or choose the off-host folder",
-    "The off-host folder is the one the owner chooses for 🚁 FPVBuddy (fpvbuddy:F-016-T02, Q1b); none is chosen yet",
-    "The owner writes ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist as in README.md, \"The nightly copy and the restore drill\", with the files folder and the off-host folder filled in, runs `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`, then `launchctl kickstart gui/$(id -u)/io.voidbrain.blueprints-backup`; expected: /tmp/blueprints-backup.log ends with `backup: N copied, …` and no problem line"
+    "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\". Decided 2026-12-14: the off-host folder is `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (shared pattern `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/<repo>/`, one folder per repository: grover:F-026-T03, fpvbuddy:F-016-T02)",
+    "Not encrypted (decided 2026-12-14): the files folder holds part files (STL, 3MF, STEP, DXF, PDFs, photos of drone parts), no personal data, secrets or tokens; iCloud Drive encrypts in transit and at rest, and every copy is checked by the hash in its name. A file that is private would change this",
+    "The agent writes ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist from README.md, \"The nightly copy and the restore drill\", with the checkout, the files folder the MCP server is started with (if none is set yet, the agent picks one and records it on F-003) and the iCloud folder above filled in; `plutil -lint ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` prints `OK`; the agent does not load it (F-003-T05)",
+    "README.md, \"The nightly copy and the restore drill\", names the iCloud folder and the steps F-003-T04 (agent) and F-003-T05 (owner)"
   ],
   "dependsOn": [
     "F-003-T02"
@@ -35,23 +37,28 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-14: one plist and two launchctl commands; not a measurement.",
+    "estimate": "0.25 h agent",
+    "basis": "Re-estimated 2026-12-14 (owner answered \"iCloud Drive\"): writing and linting one plist moved to the agent; the owner keeps the load (F-003-T05). Not a measurement.",
     "reviewed": "2026-12-14",
-    "agentHours": 0,
-    "ownerHours": 0.25,
-    "ownerKind": "procedure"
+    "agentHours": 0.25,
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25
   },
   "areas": [
     "designs-and-mcp"
   ],
-  "category": "owner-check",
+  "category": "code",
   "prs": [],
   "relates": [
     {
       "step": "F-003-T02",
       "kind": "distinct",
-      "why": "One actor per step: the agent built the copy command; the owner schedules it on the Mac."
+      "why": "F-003-T02 built the copy command; this step writes the job that runs it nightly."
+    },
+    {
+      "step": "F-003-T05",
+      "kind": "distinct",
+      "why": "One actor per step: the agent writes the job; the owner turns on iCloud Drive and loads it."
     }
   ]
 }

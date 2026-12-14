@@ -2,16 +2,16 @@
   "version": 1,
   "id": "F-001-T05",
   "parent": "F-001",
-  "title": "Owner: hand over AOS 5 v5.1's BOM and part files for the first blueprint",
-  "goal": "Owner: hand over AOS 5 v5.1's BOM and part files for the first blueprint",
+  "title": "Owner: upload the AOS 5 mounting technical drawing (an image)",
+  "goal": "The blueprint carries the owner's mounting drawing",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
-    "Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's part of F-001-T04: hand over AOS 5 v5.1's BOM and part files for the first blueprint"
+    "Owner 2026-12-14 in chat: \"you already have AOS 5 v5.1. they are deployed in the 3 5\" drone i have. the spare parts warehouse has all. ask me if in doubt. i have a technical drawing for mounting, can upload image. no stl. not sure if really needed cos the only parts printed (stl needed) are protections in tpu.\"",
+    "Replaces the 2026-12-10 hand-over of the BOM and part files: the BOM comes from FPVBuddy (F-001-T04) and there are no frame STLs",
+    "In a Blueprints session, attach the drawing image to the chat with the text: `F-001-T05: AOS 5 v5.1 mounting drawing`. Expected: the agent answers with the file's SHA-256 and that it is stored in the files folder (F-001-T08)"
   ],
-  "dependsOn": [
-    "F-001-T03"
-  ],
+  "dependsOn": [],
   "resources": [
     "src/**",
     "test/**",
@@ -19,14 +19,11 @@
     "README.md"
   ],
   "capabilities": [
-    "typescript",
-    "schema-design"
+    "owner-file"
   ],
   "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
   "validation": [
-    "npm run check:fast",
-    "npm test",
-    "CI"
+    "The agent's answer with the file's SHA-256, recorded on F-001"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner",
@@ -34,11 +31,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h owner",
-    "basis": "Split 2026-12-10 (owner \"ok\" to one actor per step): from F-001-T04; estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
-    "reviewed": "2026-12-10",
+    "estimate": "0.25 h owner",
+    "basis": "Re-estimated 2026-12-14 (owner's answer): one image upload instead of a BOM hand-over. Not a measurement.",
+    "reviewed": "2026-12-14",
     "agentHours": 0,
-    "ownerHours": 1,
+    "ownerHours": 0.25,
     "ownerKind": "procedure"
   },
   "areas": [
@@ -53,9 +50,10 @@
   ],
   "relates": [
     {
-      "step": "F-001-T04",
+      "step": "F-001-T08",
       "kind": "distinct",
-      "why": "One actor per step (owner 2026-12-10 \"ok\"): the owner hands over the BOM and part files; F-001-T04 is the agent entering them."
+      "why": "One actor per step: the owner uploads the drawing; the agent stores it and links it to the version."
     }
-  ]
+  ],
+  "ownerLink": "docs/work/records/F-001.md"
 }
