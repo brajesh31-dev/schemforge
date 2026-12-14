@@ -197,6 +197,169 @@ export function parsePart(input: unknown): Result<Part> {
   return finish(problems, input);
 }
 
+// wiring.json (F-005-T01): the electronic parts, their pads, and the wires from pad to pad.
+export type WiringPad = { id: string; label: string };
+export type WiringPart = { id: string; name: string; pads: WiringPad[] };
+export type WiringWire = { from: string; to: string };
+export type Wiring = { schema: 1; parts: WiringPart[]; wires: WiringWire[] };
+
+// layout.json (F-005-T01): the top view. `positions` are the motors m1 to m4 in Betaflight order
+// (m1 rear right, m2 front right, m3 rear left, m4 front left) with x, y in millimetres from the
+// frame centre, in the aircraft (flight-controller) convention: x forward, y right, z down (owner
+// 2026-12-14, "ok aircraft"; the top view stores no z); a stack lists wiring part ids from the bottom up.
+export type LayoutPosition = { id: string; x: number; y: number };
+export type LayoutStack = { id: string; parts: string[] };
+export type Layout = { schema: 1; positions: LayoutPosition[]; stacks: LayoutStack[] };
+
+const MOTOR_POSITIONS = ['m1', 'm2', 'm3', 'm4'];
+// The quadrant of each motor in x forward, y right: [sign of x, sign of y].
+const MOTOR_QUADRANTS: Record<string, [number, number]> = { m1: [-1, 1], m2: [1, 1], m3: [-1, -1], m4: [1, -1] };
+const MOTOR_SIDES: Record<string, string> = { m1: 'rear right', m2: 'front right', m3: 'rear left', m4: 'front left' };
+
+// A wire end: `<part id>.<pad id>`.
+const PAD_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
+export function parseWiring(input: unknown): Result<Wiring> {
+  if (!isObject(input)) return { ok: false, problems: ['wiring.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'parts', 'wires'], [], problems);
+  checkSchemaVersion(input, '', problems);
+  const pads = new Set<string>();
+  if ('parts' in input) {
+    if (!Array.isArray(input.parts) || input.parts.length === 0) {
+      problems.push('parts: must be a non-empty array');
+    } else {
+      const ids = new Set<string>();
+      input.parts.forEach((part: unknown, i: number) => {
+        const path = `parts[${i}].`;
+        if (!isObject(part)) {
+          problems.push(`parts[${i}]: must be an object`);
+          return;
+        }
+        checkKeys(part, path, ['id', 'name', 'pads'], [], problems);
+        checkString(part, 'id', path, problems, SLUG);
+        checkString(part, 'name', path, problems);
+        if (typeof part.id === 'string') {
+          if (ids.has(part.id)) problems.push(`${path}id: "${part.id}" twice`);
+          ids.add(part.id);
+        }
+        if (!('pads' in part)) return;
+        if (!Array.isArray(part.pads) || part.pads.length === 0) {
+          problems.push(`${path}pads: must be a non-empty array`);
+          return;
+        }
+        const padIds = new Set<string>();
+        part.pads.forEach((pad: unknown, j: number) => {
+          const padPath = `${path}pads[${j}].`;
+          if (!isObject(pad)) {
+            problems.push(`${path}pads[${j}]: must be an object`);
+            return;
+          }
+          checkKeys(pad, padPath, ['id', 'label'], [], problems);
+          checkString(pad, 'id', padPath, problems, SLUG);
+          checkString(pad, 'label', padPath, problems);
+          if (typeof pad.id === 'string') {
+            if (padIds.has(pad.id)) problems.push(`${padPath}id: "${pad.id}" twice`);
+            padIds.add(pad.id);
+            if (typeof part.id === 'string') pads.add(`${part.id}.${pad.id}`);
+          }
+        });
+      });
+    }
+  }
+  if ('wires' in input) {
+    if (!Array.isArray(input.wires)) {
+      problems.push('wires: must be an array');
+    } else {
+      const pairs = new Set<string>();
+      input.wires.forEach((wire: unknown, i: number) => {
+        const path = `wires[${i}].`;
+        if (!isObject(wire)) {
+          problems.push(`wires[${i}]: must be an object`);
+          return;
+        }
+        checkKeys(wire, path, ['from', 'to'], [], problems);
+        for (const end of ['from', 'to']) {
+          checkString(wire, end, path, problems, PAD_REF);
+          if (typeof wire[end] === 'string' && PAD_REF.test(wire[end]) && !pads.has(wire[end])) {
+            problems.push(`${path}${end}: unknown pad "${wire[end]}"`);
+          }
+        }
+        if (wire.from !== undefined && wire.from === wire.to) problems.push(`${path}to: a wire needs two pads`);
+        // A wire has no direction: the same two pads, either way round, are one wire.
+        if (typeof wire.from === 'string' && typeof wire.to === 'string') {
+          const pair = [wire.from, wire.to].sort().join(' ');
+          if (pairs.has(pair)) problems.push(`wires[${i}]: joins the same pads as an earlier wire`);
+          pairs.add(pair);
+        }
+      });
+    }
+  }
+  return finish(problems, input);
+}
+
+export function parseLayout(input: unknown): Result<Layout> {
+  if (!isObject(input)) return { ok: false, problems: ['layout.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'positions', 'stacks'], [], problems);
+  checkSchemaVersion(input, '', problems);
+  if ('positions' in input) {
+    if (!Array.isArray(input.positions) || input.positions.length !== MOTOR_POSITIONS.length) {
+      problems.push('positions: must be an array of the four motors m1 to m4');
+    } else {
+      input.positions.forEach((position: unknown, i: number) => {
+        const path = `positions[${i}].`;
+        if (!isObject(position)) {
+          problems.push(`positions[${i}]: must be an object`);
+          return;
+        }
+        checkKeys(position, path, ['id', 'x', 'y'], [], problems);
+        // Betaflight order: the list is m1, m2, m3, m4.
+        if ('id' in position && position.id !== MOTOR_POSITIONS[i]) {
+          problems.push(`${path}id: must be "${MOTOR_POSITIONS[i]}" (Betaflight order m1 to m4)`);
+        }
+        for (const axis of ['x', 'y']) {
+          if (axis in position && !Number.isFinite(position[axis])) problems.push(`${path}${axis}: must be a number`);
+        }
+        const quadrant = MOTOR_QUADRANTS[MOTOR_POSITIONS[i]!]!;
+        const { x, y } = position as { x?: unknown; y?: unknown };
+        if (
+          position.id === MOTOR_POSITIONS[i] &&
+          Number.isFinite(x) &&
+          Number.isFinite(y) &&
+          (Math.sign(x as number) !== quadrant[0] || Math.sign(y as number) !== quadrant[1])
+        ) {
+          problems.push(
+            `positions[${i}]: ${MOTOR_POSITIONS[i]} is ${MOTOR_SIDES[MOTOR_POSITIONS[i]!]}, so x must be ${quadrant[0] > 0 ? 'above' : 'below'} 0 and y ${quadrant[1] > 0 ? 'above' : 'below'} 0 (x forward, y right)`,
+          );
+        }
+      });
+    }
+  }
+  if ('stacks' in input) {
+    if (!Array.isArray(input.stacks)) {
+      problems.push('stacks: must be an array');
+    } else {
+      const ids = new Set<string>();
+      input.stacks.forEach((stack: unknown, i: number) => {
+        const path = `stacks[${i}].`;
+        if (!isObject(stack)) {
+          problems.push(`stacks[${i}]: must be an object`);
+          return;
+        }
+        checkKeys(stack, path, ['id', 'parts'], [], problems);
+        checkString(stack, 'id', path, problems, SLUG);
+        if (typeof stack.id === 'string') {
+          if (ids.has(stack.id)) problems.push(`${path}id: "${stack.id}" twice`);
+          ids.add(stack.id);
+        }
+        checkList(stack, 'parts', path, problems, SLUG);
+      });
+    }
+  }
+  return finish(problems, input);
+}
+
 // Splits a printed row's `id@revision` reference.
 export function splitPartRef(ref: string): { id: string; revision: number } {
   const match = PART_REF.exec(ref);
