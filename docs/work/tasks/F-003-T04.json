@@ -52,6 +52,10 @@
     {
       "pr": 30,
       "note": "owner answers 2026-12-14 recorded"
+    },
+    {
+      "pr": 42,
+      "note": "implemented: job written and linted, not loaded"
     }
   ],
   "relates": [
