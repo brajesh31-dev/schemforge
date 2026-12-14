@@ -46,6 +46,10 @@
     {
       "pr": 9,
       "note": "2026-12-13 gap review proposals 10, 12"
+    },
+    {
+      "pr": 43,
+      "note": "implemented; pack, snapshot and CI step"
     }
   ],
   "areas": [
