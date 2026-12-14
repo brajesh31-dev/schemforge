@@ -4,7 +4,7 @@
   "parent": "F-002",
   "title": "blueprint_lookup and part_file (part, side, position, count, material, profile name)",
   "goal": "NERV and FPVBuddy can ask for a blueprint and a part's file",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "An MCP server on the Mac, like FPVBuddy's, with `blueprint_lookup` and `part_file`",
@@ -46,5 +46,11 @@
   "areas": [
     "designs-and-mcp"
   ],
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 21,
+      "note": "implemented; started by a NERV API job"
+    }
+  ]
 }

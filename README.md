@@ -27,6 +27,15 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 - A part's `revisions` count up from 1 with no gap; each may name its `material` and lists `files` as `{sha256: "sha256:<64 hex>", name}`, `name` a plain file name, no hash twice.
 - A version is `draft` or `frozen`. A frozen `version.json` carries `bomSha256`, the hash of `bom.json`'s bytes, and the validator fails when the BOM no longer matches (owner 2026-12-10, Q2).
 
+## The MCP server
+
+`node src/mcp.ts <data-folder> <files-folder>` speaks MCP (JSON-RPC, one message per line) over stdio, read-only, with two tools; inputs and outputs are validated and a failure is a tool error:
+
+- `blueprint_lookup {blueprint, version?}`: the version's printed parts (part id, name, revision, count, positions, material) and bought parts; the newest version when `version` is omitted.
+- `part_file {blueprint, version?, part?, position?}`: one printed part's files, found by part id or name (any case) and/or position `m1` to `m4`; each file's `path` is `<files-folder>/<sha256 hex>`. More than one match is an error that names them.
+
+Side and print profile name are not in the format yet, so these tools do not return them; they need a format change first.
+
 ## The files folder
 
 `src/files.ts` (F-003-T01). A part file is stored in the Mac files folder as `<sha256>.<ext>` and never overwritten. Each write takes an approval (`Store.approve`, a card the owner answers) and does nothing without a yes:
@@ -40,7 +49,8 @@ The MCP tools that expose these come with the server (F-002).
 ## Where things are
 
 ```
-src/         the format's schemas and validator (library and command)
+src/         the format's schemas and validator, the store and the MCP server
+src/mcp.ts   the MCP server (stdio); src/store.ts the read tools it calls
 test/        node --test tests, with invented data only
 docs/        backlog, rules, style guide, agent procedures, audits, archive
 docs/work/   backlog record and step sources (docs/BACKLOG.md is built from them)
