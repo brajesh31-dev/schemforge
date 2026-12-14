@@ -1,0 +1,113 @@
+// Validator for a data folder (F-001-T03). Layout under the root:
+//   blueprints/<id>/blueprint.json
+//   blueprints/<id>/<version>/version.json and bom.json
+//   parts/<id>/part.json            (one library for every blueprint)
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import {
+  parseBlueprint,
+  parseBom,
+  parsePart,
+  parseVersion,
+  splitPartRef,
+  type Bom,
+  type Part,
+  type Problems,
+  type Result,
+} from './schemas.ts';
+
+function dirs(path: string): string[] {
+  if (!existsSync(path)) return [];
+  return readdirSync(path, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+// Reads and parses one JSON file; a missing or malformed file is a problem, not a throw.
+function load<T>(
+  file: string,
+  label: string,
+  parse: (input: unknown) => Result<T>,
+  problems: Problems,
+): { value?: T; bytes?: Buffer } {
+  if (!existsSync(file)) {
+    problems.push(`${label}: file is missing`);
+    return {};
+  }
+  const bytes = readFileSync(file);
+  let json: unknown;
+  try {
+    json = JSON.parse(bytes.toString('utf8'));
+  } catch {
+    problems.push(`${label}: not valid JSON`);
+    return {};
+  }
+  const result = parse(json);
+  if (!result.ok) {
+    for (const problem of result.problems) problems.push(`${label}: ${problem}`);
+    return { bytes };
+  }
+  return { value: result.value, bytes };
+}
+
+export function sha256Of(bytes: Buffer): string {
+  return `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
+}
+
+// Checks every printed row against the parts library.
+function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, problems: Problems): void {
+  bom.rows.forEach((row, i) => {
+    if (row.kind !== 'printed') return;
+    const { id, revision } = splitPartRef(row.part);
+    const part = parts.get(id);
+    if (!part) {
+      problems.push(`${label}: rows[${i}].part: unknown part "${id}"`);
+    } else if (revision > part.revisions.length) {
+      problems.push(`${label}: rows[${i}].part: part "${id}" has no revision ${revision}`);
+    }
+  });
+}
+
+// Returns every problem found under `root`; an empty list means the folder is valid.
+export function validateFolder(root: string): Problems {
+  const problems: Problems = [];
+
+  const parts = new Map<string, Part>();
+  for (const id of dirs(join(root, 'parts'))) {
+    const label = `parts/${id}/part.json`;
+    const { value } = load(join(root, 'parts', id, 'part.json'), label, parsePart, problems);
+    if (!value) continue;
+    if (value.id !== id) problems.push(`${label}: id "${value.id}" must match the folder "${id}"`);
+    parts.set(id, value);
+  }
+
+  for (const id of dirs(join(root, 'blueprints'))) {
+    const base = join(root, 'blueprints', id);
+    const label = `blueprints/${id}/blueprint.json`;
+    const { value } = load(join(base, 'blueprint.json'), label, parseBlueprint, problems);
+    if (value && value.id !== id) {
+      problems.push(`${label}: id "${value.id}" must match the folder "${id}"`);
+    }
+
+    for (const versionDir of dirs(base)) {
+      const versionLabel = `blueprints/${id}/${versionDir}/version.json`;
+      const bomLabel = `blueprints/${id}/${versionDir}/bom.json`;
+      const version = load(join(base, versionDir, 'version.json'), versionLabel, parseVersion, problems);
+      const bom = load(join(base, versionDir, 'bom.json'), bomLabel, parseBom, problems);
+      if (version.value && version.value.id !== versionDir) {
+        problems.push(`${versionLabel}: id "${version.value.id}" must match the folder "${versionDir}"`);
+      }
+      if (bom.value) checkBomParts(bom.value, parts, bomLabel, problems);
+      // Q2: a frozen version rejects any change to its BOM.
+      if (version.value?.status === 'frozen' && bom.bytes) {
+        if (sha256Of(bom.bytes) !== version.value.bomSha256) {
+          problems.push(`${bomLabel}: changed after version ${versionDir} was frozen`);
+        }
+      }
+    }
+  }
+  return problems;
+}

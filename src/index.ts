@@ -1,2 +1,3 @@
-// Blueprints entry point. Empty until F-001-T03 adds the folder format's schemas and validator.
-export {};
+// Blueprints entry point: the folder format's schemas and validator (F-001-T03).
+export * from './schemas.ts';
+export { sha256Of, validateFolder } from './validate.ts';
