@@ -102,6 +102,35 @@ test('a BOM rejects bad rows: kind, part reference, quantity, empty model', () =
   assert.ok(problems.includes('rows[4].colour: unknown field'));
 });
 
+test('a bought row may name its category and owned count; bad ones are rejected', () => {
+  assert.equal(
+    parseBom({
+      schema: 1,
+      rows: [
+        { kind: 'bought', model: 'Invented motor', qty: 4, category: 'fpv' },
+        { kind: 'bought', model: 'Invented screw', qty: 8, category: 'other', owned: 20 },
+        { kind: 'bought', model: 'Invented glue', qty: 1, owned: 0 },
+      ],
+    }).ok,
+    true,
+  );
+  const problems = problemsOf(
+    parseBom({
+      schema: 1,
+      rows: [
+        { kind: 'bought', model: 'A', qty: 1, category: 'toy' },
+        { kind: 'bought', model: 'B', qty: 1, owned: -1 },
+        { kind: 'bought', model: 'C', qty: 1, owned: 1.5 },
+        { kind: 'bought', model: 'D', qty: 1, category: 'rc', owned: 2 },
+      ],
+    }),
+  );
+  assert.ok(problems.includes('rows[0].category: must be "fpv", "rc" or "other"'));
+  assert.ok(problems.includes('rows[1].owned: must be an integer of 0 or more'));
+  assert.ok(problems.includes('rows[2].owned: must be an integer of 0 or more'));
+  assert.ok(problems.includes('rows[3].owned: only a row that is not "fpv" or "rc" has one'));
+});
+
 test('a part rejects empty revisions, gaps, bad hashes and empty file lists', () => {
   assert.deepEqual(problemsOf(parsePart(1)), ['part.json: must be an object']);
   assert.deepEqual(problemsOf(parsePart({ schema: 1, id: 'p', name: 'P', revisions: [] })), [
