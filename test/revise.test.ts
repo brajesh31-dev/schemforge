@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -25,13 +26,23 @@ async function setup(answer = true): Promise<{ store: Store; cards: ApprovalCard
   const root = mkdtempSync(join(tmpdir(), 'bp-revise-'));
   const dataRoot = join(root, 'data');
   mkdirSync(join(dataRoot, 'parts', 'bracket'), { recursive: true });
-  const part = { schema: 1, id: 'bracket', name: 'Bracket', revisions: [] };
+  const base = Buffer.from('invented bytes A');
+  const sha = `sha256:${createHash('sha256').update(base).digest('hex')}`;
+  const part = {
+    schema: 1,
+    id: 'bracket',
+    name: 'Bracket',
+    revisions: [{ revision: 1, files: [{ sha256: sha, name: 'bracket.stl' }] }],
+  };
   writeFileSync(join(dataRoot, 'parts', 'bracket', 'part.json'), JSON.stringify(part));
   const cards: ApprovalCard[] = [];
+  let approving = true;
+  mkdirSync(join(root, 'files'));
+  writeFileSync(join(root, 'files', `${sha.slice(7)}.stl`), base);
   const store: Store = {
     dataRoot,
     filesRoot: join(root, 'files'),
-    approve: async (card) => (cards.push(card), answer),
+    approve: async (card) => (cards.push(card), approving),
   };
   const exports = ['stl', '3mf', 'step'].map((ext) => ({ name: `bracket.${ext}`, bytes: Buffer.from(`old ${ext}`) }));
   await uploadModel(store, {
@@ -41,6 +52,7 @@ async function setup(answer = true): Promise<{ store: Store; cards: ApprovalCard
     exports,
   });
   cards.length = 0;
+  approving = answer;
   return { store, cards, script: root };
 }
 
@@ -50,13 +62,13 @@ test('a named parameter changed on request is the next revision, the old one unt
   const { store, cards } = await setup();
   const before = readdirSync(store.filesRoot).sort();
   const result = await reviseModel(store, { part: 'bracket', changes: { length: 45 } }, run);
-  assert.equal(result.revision, 2);
+  assert.equal(result.revision, 3);
   assert.equal(cards.length, 1);
-  assert.match(cards[0]!.summary, /bracket@2/);
+  assert.match(cards[0]!.summary, /bracket@3/);
   const part = JSON.parse(readFileSync(join(store.dataRoot, 'parts', 'bracket', 'part.json'), 'utf8'));
-  assert.deepEqual(part.revisions[1].model.parameters, { length: 45, width: 12 });
-  assert.deepEqual(part.revisions[0].model.parameters, { length: 40, width: 12 });
-  assert.equal(part.revisions[1].model.source.sha256, part.revisions[0].model.source.sha256);
+  assert.deepEqual(part.revisions[2].model.parameters, { length: 45, width: 12 });
+  assert.deepEqual(part.revisions[1].model.parameters, { length: 40, width: 12 });
+  assert.equal(part.revisions[2].model.source.sha256, part.revisions[1].model.source.sha256);
   for (const name of before) assert.ok(existsSync(join(store.filesRoot, name)), `${name} kept`);
   assert.equal(readdirSync(store.filesRoot).length, before.length + 3);
   assert.deepEqual(validateFolder(store.dataRoot), []);
