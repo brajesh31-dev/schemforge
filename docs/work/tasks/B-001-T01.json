@@ -41,5 +41,10 @@
     "designs-and-mcp"
   ],
   "category": "code",
-  "prs": []
+  "prs": [
+    {
+      "pr": 25,
+      "note": "recorded"
+    }
+  ]
 }
