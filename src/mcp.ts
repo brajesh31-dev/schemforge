@@ -1,6 +1,7 @@
 // MCP server over stdio (F-002-T01): newline-delimited JSON-RPC 2.0 with `initialize`, `tools/list` and
 // `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02) and `part_file`.
-// Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`.
+// Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`. Replies may come out of order (bom_check
+// waits on FPVBuddy); JSON-RPC matches them by id.
 import { createInterface } from 'node:readline';
 
 import { bomCheck } from './bom.ts';
