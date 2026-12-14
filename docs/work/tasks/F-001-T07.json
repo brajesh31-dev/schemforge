@@ -32,8 +32,8 @@
     "reviewed": "2026-12-14",
     "agentHours": 1
   },
-  "category": "tooling",
-  "prs": [],
+  "category": "code",
+  "prs": [{"pr": 18, "note": "recorded"}],
   "areas": [
     "designs-and-mcp"
   ]
