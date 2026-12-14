@@ -2,12 +2,12 @@
   "version": 1,
   "id": "F-009-T02",
   "parent": "F-009",
-  "title": "Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane",
-  "goal": "Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane",
+  "title": "Owner: pick the motor model and DJI O3 or O4 Pro",
+  "goal": "Owner: pick the motor model and DJI O3 or O4 Pro",
   "status": "planned",
   "acceptance": [
-    "The owner answers the three open choices of gremlin-640 v0.1 (motor model, proposed 1507 ~2600–2800 KV for 3S; DJI O3 or O4 Pro; INAV or ArduPlane); the agent records them in v0.1's version.json, bom.json and notes",
-    "The board follows the firmware (coordinator answer, 2026-12-14): the F405 Wing Mini (1 MB flash) runs INAV comfortably and ArduPlane with reduced features (no scripting); full ArduPlane (missions, scripting, the later solar and autonomous stages) needs a Matek H743-Wing class board (~€70–80, ~25 g, estimate); wing boards over quad FCs for the servo BEC, the PDB with current sensor for a single ESC and the powered servo rails"
+    "Answered 2026-12-14, owner: \"ArduPlane, missions asap\": firmware ArduPlane, board a Matek H743-Wing class board (~€70–80, ~25 g, estimates; the F405 Wing Mini cannot run full ArduPlane with missions and scripting, so it is superseded), missions wanted as early as possible (F-009-T03). Recorded in blueprints-data#4 (v0.1 version.json, bom.json, notes).",
+    "Still open: the motor model (proposed 1507 ~2600–2800 KV for 3S) and DJI O3 or O4 Pro; not answered yet. The owner answers both; the agent records them in v0.1's version.json, bom.json and notes"
   ],
   "dependsOn": [
     "F-009-T01"
@@ -43,6 +43,10 @@
     {
       "pr": 11,
       "note": "board choice note"
+    },
+    {
+      "pr": null,
+      "note": "firmware and board answer"
     }
   ],
   "areas": [
