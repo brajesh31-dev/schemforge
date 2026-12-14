@@ -8,7 +8,10 @@
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Owner 2026-12-14 in chat: \"you already have AOS 5 v5.1. they are deployed in the 3 5\" drone i have. the spare parts warehouse has all. ask me if in doubt. i have a technical drawing for mounting, can upload image. no stl. not sure if really needed cos the only parts printed (stl needed) are protections in tpu.\"",
-    "The BOM comes from 🚁 FPVBuddy, not from an owner hand-over: the agent reads the 3 deployed 5\" drones built as AOS 5 v5.1 (`list_drones`, then `get_drone` for each: `category`, `position`, `componentModel`) and `list_spares` through FPVBuddy's MCP, or FPVBuddy's exported fleet file; positions where the 3 drones differ are listed as owner questions on F-001, not guessed",
+    "Owner 2026-12-14 in chat: \"AOS 5 v5.1 is https://www.aos-rc.com/designs/aos-5-v5\"",
+    "Owner 2026-12-14 in chat, asked whether the 3 drones differ: \"anyway all the 3 have same fc, esc, motors, gps, props, tpu parts. same connections. same betaflight version. beeper can be vifly mini or others but can consider equal\"",
+    "One shared BOM for the 3 drones (same flight controller, ESC, motors, GPS, props, TPU parts, connections and Betaflight version), read through FPVBuddy's MCP (`list_drones`, `get_drone`, `list_spares`) or its exported fleet file; the beeper is one interchangeable row (VIFLY Mini or an equivalent)",
+    "The frame's source is the URL https://www.aos-rc.com/designs/aos-5-v5, recorded as a link only; its page content is not fetched or copied into blueprints-data",
     "The only printed parts are TPU protections; they are entered as `printed` parts with material TPU and no STL (the owner has none); the frame and the bought parts are BOM rows without files",
     "The agent enters it in voidbrain/blueprints-data (version `5.1`, `draft` until the owner confirms the BOM) and the validator passes",
     "Nothing of it enters this public repository"
