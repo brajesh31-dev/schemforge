@@ -12,7 +12,11 @@
     "Unit tests and an axe pass on the page"
   ],
   "dependsOn": [
-    "F-001-T03"
+    "F-001-T03",
+    "F-004-T06",
+    "clay:F-008-T02",
+    "bricks:F-067-T01",
+    "bricks:F-067-T02"
   ],
   "resources": [
     "web/**",
