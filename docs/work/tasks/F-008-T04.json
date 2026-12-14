@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "A BOM row of kind printed names a printed part only",
   "goal": "The BOM says how each part is made without contradiction",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "validateFolder refuses a BOM row of kind printed that names a milled part (or the README records the owner's choice that it may), with a test"
   ],
