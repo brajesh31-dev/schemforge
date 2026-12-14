@@ -7,8 +7,10 @@ test('the entry point exports the parsers and the validator', () => {
   assert.deepEqual(Object.keys(blueprints).sort(), [
     'parseBlueprint',
     'parseBom',
+    'parseLayout',
     'parsePart',
     'parseVersion',
+    'parseWiring',
     'sha256Of',
     'splitPartRef',
     'validateFolder',
