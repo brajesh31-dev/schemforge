@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  rmSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -103,6 +112,10 @@ test('an unknown parameter, a non-number, no change or a part without a model is
     /nothing to change/,
   );
   await assert.rejects(reviseModel(store, { part: '../x', changes: { length: 1 } }, never), /not a part id/);
+  await assert.rejects(
+    reviseModel(store, { part: 'bracket', changes: { constructor: 7 } }, never),
+    /no parameter "constructor"/,
+  );
   assert.equal(cards.length, 0);
   assert.equal(readdirSync(store.filesRoot).length, files);
 
@@ -142,5 +155,22 @@ test('runModelScript passes the folder and name=value arguments and returns the 
       ?.bytes.toString()
       .trim(),
     'stl length=45',
+  );
+});
+
+test('a missing or altered model source is refused before the runner', async () => {
+  const { store } = await setup();
+  const part = JSON.parse(readFileSync(join(store.dataRoot, 'parts', 'bracket', 'part.json'), 'utf8'));
+  const file = join(store.filesRoot, `${part.revisions[1].model.source.sha256.slice(7)}.py`);
+  writeFileSync(file, 'tampered');
+  const never = async () => assert.fail('the runner must not run');
+  await assert.rejects(
+    reviseModel(store, { part: 'bracket', changes: { length: 45 } }, never),
+    /not in the files folder/,
+  );
+  rmSync(file);
+  await assert.rejects(
+    reviseModel(store, { part: 'bracket', changes: { length: 45 } }, never),
+    /not in the files folder/,
   );
 });

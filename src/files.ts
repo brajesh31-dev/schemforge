@@ -238,12 +238,13 @@ export function runModelScript(interpreter: string): RunModel {
       writeFileSync(script, source);
       const args = [script, join(dir, 'out'), ...Object.entries(parameters).map(([name, value]) => `${name}=${value}`)];
       const code = await new Promise<number | null>((done) => {
-        spawn(interpreter, args, { stdio: 'ignore' })
+        spawn(interpreter, args, { stdio: 'ignore', timeout: 600_000 })
           .on('error', () => done(null))
           .on('close', done);
       });
       if (code !== 0) throw new Error(`the model run failed (${interpreter} exited ${String(code)})`);
       const out = join(dir, 'out');
+      if (!existsSync(out)) throw new Error('the model run failed (it wrote no output folder)');
       return readdirSync(out).map((name) => ({ name, bytes: readFileSync(join(out, name)) }));
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -264,7 +265,7 @@ export async function reviseModel(
   const { source, parameters } = latest.model;
   let changed = 0;
   for (const [name, value] of Object.entries(input.changes)) {
-    if (!(name in parameters)) throw new Error(`part "${part.id}" has no parameter "${name}"`);
+    if (!Object.hasOwn(parameters, name)) throw new Error(`part "${part.id}" has no parameter "${name}"`);
     if (!Number.isFinite(value)) throw new Error(`parameter "${name}" needs a finite number`);
     if (value !== parameters[name]) changed++;
   }
