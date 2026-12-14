@@ -73,6 +73,8 @@ function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, proble
       problems.push(`${label}: rows[${i}].part: unknown part "${id}"`);
     } else if (revision > part.revisions.length) {
       problems.push(`${label}: rows[${i}].part: part "${id}" has no revision ${revision}`);
+    } else if (part.process === 'milled') {
+      problems.push(`${label}: rows[${i}].part: part "${id}" is milled, not printed`);
     }
   });
 }

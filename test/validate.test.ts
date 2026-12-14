@@ -143,6 +143,30 @@ test('a BOM naming an unknown part or a missing revision is a problem', () => {
   });
 });
 
+test('a printed BOM row naming a milled part is a problem', () => {
+  withFolder(false, (root) => {
+    write(
+      root,
+      'parts/plate/part.json',
+      JSON.stringify({
+        schema: 1,
+        id: 'plate',
+        name: 'Plate',
+        process: 'milled',
+        revisions: [{ revision: 1, files: [], cutFile: { sha256: HASH, name: 'plate.dxf' } }],
+      }),
+    );
+    write(
+      root,
+      'blueprints/toy-glider/v1.0/bom.json',
+      JSON.stringify({ schema: 1, rows: [{ kind: 'printed', part: 'plate@1', qty: 1 }] }),
+    );
+    assert.deepEqual(validateFolder(root), [
+      'blueprints/toy-glider/v1.0/bom.json: rows[0].part: part "plate" is milled, not printed',
+    ]);
+  });
+});
+
 test('missing files, malformed JSON and ids that differ from their folder are problems', () => {
   withFolder(false, (root) => {
     rmSync(join(root, 'blueprints/toy-glider/v1.0/bom.json'));
