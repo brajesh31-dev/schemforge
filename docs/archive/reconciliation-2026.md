@@ -16,7 +16,7 @@ Closed, each with its PRs and the green main run of its last PR's landing commit
 
 ## 2026-12-14 — main `dfbeb84`
 
-Reconciliation sweep (this PR): PRs #6–#14 (9) merged on green CI; 5 implemented steps closed, F-010, F-011 and F-012 archived.
+Reconciliation sweep #15: PRs #6–#14 (9) merged on green CI; 5 implemented steps closed, F-010, F-011 and F-012 archived.
 
 PRs and records: #6: F-004; #7: F-001; #8: records-only health sweep, no record; #9: F-002, F-012; #10: F-009; #11: F-009; #12: F-001, F-010; #13: F-001, F-011; #14: F-012.
 
