@@ -46,5 +46,11 @@
   "areas": [
     "designs-and-mcp"
   ],
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 20,
+      "note": "implemented; awaiting CI"
+    }
+  ]
 }
