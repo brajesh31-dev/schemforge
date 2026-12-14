@@ -2,17 +2,19 @@
   "version": 1,
   "id": "F-001-T04",
   "parent": "F-001",
-  "title": "AOS 5 v5.1 as the first blueprint: the owner gives the BOM and part files, the agent enters them",
+  "title": "AOS 5 v5.1 as the first blueprint: the agent reads the BOM from 🚁 FPVBuddy's spare-parts warehouse and enters it",
   "goal": "The first real blueprint, so the read tools have data",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
-    "The owner gives the AOS 5 v5.1 BOM and part files (4 motor feet, rear tail, GPS and buzzer enclosures, camera cage bands)",
-    "The agent enters them in voidbrain/blueprints-data and the files folder; the validator passes",
+    "Owner 2026-12-14 in chat: \"you already have AOS 5 v5.1. they are deployed in the 3 5\" drone i have. the spare parts warehouse has all. ask me if in doubt. i have a technical drawing for mounting, can upload image. no stl. not sure if really needed cos the only parts printed (stl needed) are protections in tpu.\"",
+    "The BOM comes from 🚁 FPVBuddy, not from an owner hand-over: the agent reads the 3 deployed 5\" drones built as AOS 5 v5.1 (`list_drones`, then `get_drone` for each: `category`, `position`, `componentModel`) and `list_spares` through FPVBuddy's MCP, or FPVBuddy's exported fleet file; positions where the 3 drones differ are listed as owner questions on F-001, not guessed",
+    "The only printed parts are TPU protections; they are entered as `printed` parts with material TPU and no STL (the owner has none); the frame and the bought parts are BOM rows without files",
+    "The agent enters it in voidbrain/blueprints-data (version `5.1`, `draft` until the owner confirms the BOM) and the validator passes",
     "Nothing of it enters this public repository"
   ],
   "dependsOn": [
-    "F-001-T05"
+    "F-001-T03"
   ],
   "resources": [
     "src/**",
@@ -21,8 +23,8 @@
     "README.md"
   ],
   "capabilities": [
-    "typescript",
-    "schema-design"
+    "schema-design",
+    "mcp"
   ],
   "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
   "validation": [
@@ -37,8 +39,8 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent + 1 h owner",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 1 h moved to F-001-T05.",
-    "reviewed": "2026-12-10",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 1 h moved to F-001-T05. 2026-12-14: the BOM is read from FPVBuddy (owner's answer), still about 1 h agent.",
+    "reviewed": "2026-12-14",
     "agentHours": 1,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
@@ -47,5 +49,18 @@
   "areas": [
     "designs-and-mcp"
   ],
-  "category": "code"
+  "category": "code",
+  "relates": [
+    {
+      "step": "F-001-T05",
+      "kind": "distinct",
+      "why": "The owner uploads the mounting drawing; this step builds the BOM from FPVBuddy and does not wait for it."
+    }
+  ],
+  "prs": [
+    {
+      "pr": 30,
+      "note": "owner answers 2026-12-14 recorded"
+    }
+  ]
 }

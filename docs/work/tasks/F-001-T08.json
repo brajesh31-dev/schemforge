@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-001-T08",
+  "parent": "F-001",
+  "title": "Store the AOS 5 mounting drawing by hash and link it to version 5.1",
+  "goal": "The owner's mounting drawing is part of the first blueprint",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-14 in chat: \"you already have AOS 5 v5.1. they are deployed in the 3 5\" drone i have. the spare parts warehouse has all. ask me if in doubt. i have a technical drawing for mounting, can upload image. no stl. not sure if really needed cos the only parts printed (stl needed) are protections in tpu.\"",
+    "The image from F-001-T05 is stored in the files folder as `<sha256>.<ext>` (F-003) and referenced from AOS 5 v5.1 in voidbrain/blueprints-data; the validator passes; nothing of it enters this public repository"
+  ],
+  "dependsOn": [
+    "F-001-T04",
+    "F-001-T05"
+  ],
+  "resources": [
+    "docs/work/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "`npm run validate -- <blueprints-data checkout>` passes"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-14. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.25,
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 30,
+      "note": "owner answers 2026-12-14 recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "relates": [
+    {
+      "step": "F-001-T05",
+      "kind": "distinct",
+      "why": "One actor per step: the owner uploads the drawing; the agent stores it and links it."
+    }
+  ]
+}

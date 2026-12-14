@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "F-003-T05",
+  "parent": "F-003",
+  "title": "Owner: turn on iCloud Drive on this Mac if needed, then load the nightly copy",
+  "goal": "The nightly copy runs from this Mac into iCloud Drive",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\"",
+    "Checked 2026-12-14 by the agent: `~/Library/Mobile Documents/com~apple~CloudDocs` does not exist on this Mac, so iCloud Drive is off or the Mac is not signed in to iCloud",
+    "1. Paste in Terminal: `ls -d \"$HOME/Library/Mobile Documents/com~apple~CloudDocs\"`. Expected: the path is printed. If it says `No such file or directory`: System Settings > your name > iCloud > iCloud Drive > turn on (sign in with your Apple ID first if asked), wait a minute, paste the command again",
+    "2. Paste: `mkdir -p \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints\" && plutil -lint ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`. Expected: `...io.voidbrain.blueprints-backup.plist: OK`",
+    "3. Paste: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist && launchctl kickstart gui/$(id -u)/io.voidbrain.blueprints-backup; sleep 10; tail -3 /tmp/blueprints-backup.log`. Expected: the log ends with `backup: N copied, …` and no problem line; if macOS asks whether node may access iCloud Drive, click Allow and paste step 3's kickstart again",
+    "Tell the agent in a Blueprints session: `F-003-T05 done` and paste the last log line; the agent records it here"
+  ],
+  "dependsOn": [
+    "F-003-T04"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "mac-login",
+    "launchd"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "The log line the owner pastes, recorded here with the date"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-14: an iCloud Drive switch, three pasted commands. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 30,
+      "note": "owner answers 2026-12-14 recorded"
+    }
+  ],
+  "relates": [
+    {
+      "step": "F-003-T04",
+      "kind": "distinct",
+      "why": "One actor per step: the agent writes the job; the owner turns on iCloud Drive and loads it."
+    }
+  ],
+  "ownerLink": "docs/work/records/F-003.md"
+}

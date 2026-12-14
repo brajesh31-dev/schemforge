@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-008-T05",
+  "parent": "F-008",
+  "title": "Owner: finish the own 5\" frame in Fusion 360 and its carbon cutting tests on the Cubiko",
+  "goal": "The owner's own 5\" frame design is ready to cut",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-14 in chat: \"i have a fusion project for a new 5\" my own drone but in requires cubiko cnc to cut carbon fiber. did some test but requires more work.\"",
+    "The owner's own work for now: the frame is a Fusion 360 project, its carbon fibre plates are CNC-cut on the Genmitsu Cubiko; cutting tests were done and more work is needed",
+    "Done when the owner says the design is ready to share, in a Blueprints session: `F-008-T05: frame ready` and attaches its STEP and DXF exports (Fusion: File > Export > STEP; a plate sketch: right-click > Save as DXF)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The owner's message with the exports, recorded on F-008"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "large",
+    "estimate": "unknown owner time",
+    "basis": "Owner's own design and machining work, not estimated by the agent (2026-12-14).",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 30,
+      "note": "owner answers 2026-12-14 recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "relates": [
+    {
+      "step": "F-008-T06",
+      "kind": "distinct",
+      "why": "One actor per step: the owner designs and tests; the agent imports the exports."
+    }
+  ],
+  "ownerLink": "docs/work/records/F-008.md"
+}
