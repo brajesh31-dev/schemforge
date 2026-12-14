@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-001-T07",
+  "parent": "F-001",
+  "title": "Give blueprints-data a format and validation check in CI (JSON schema plus Prettier)",
+  "goal": "Give blueprints-data a format and validation check in CI (JSON schema plus Prettier)",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-14 while recording F-009-T02: voidbrain/blueprints-data has no CI, and Prettier flags version.json and bom.json of gremlin-640 v0.1; no existing step covers checks on blueprints-data",
+    "blueprints-data runs, in CI, Prettier and the F-001-T03 schemas over every blueprint, version and BOM; the flagged files are fixed"
+  ],
+  "dependsOn": [
+    "F-001-T03"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h",
+    "basis": "Estimated 2026-12-14. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [{"pr": 18, "note": "recorded"}],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
