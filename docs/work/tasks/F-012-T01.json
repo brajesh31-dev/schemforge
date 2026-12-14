@@ -31,7 +31,12 @@
     "agentHours": 1
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 14,
+      "note": "first periodic reviews"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
