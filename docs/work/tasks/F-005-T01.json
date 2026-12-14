@@ -47,5 +47,11 @@
   "areas": [
     "app"
   ],
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 23,
+      "note": "schemas part, aircraft convention; the DIYFPV import is still open"
+    }
+  ]
 }
