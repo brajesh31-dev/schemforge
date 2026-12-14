@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-001",
+  "kind": "bug",
+  "title": "part_file names a path without the extension the files folder stores",
+  "priority": "P2",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
