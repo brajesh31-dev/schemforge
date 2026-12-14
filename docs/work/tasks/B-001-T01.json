@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-001-T01",
+  "parent": "B-001",
+  "title": "part_file returns the stored path with its extension, failing test first",
+  "goal": "part_file returns the stored path with its extension, failing test first",
+  "status": "planned",
+  "acceptance": [
+    "A test that uploads through src/files.ts and calls part_file fails on main, then passes: the path is `<files-folder>/<sha256 hex>.<ext>` and exists",
+    "README's part_file line names the extension"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/store.ts",
+    "src/files.ts",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "mcp"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-14: one path join and a join test; not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.5
+  },
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "category": "code",
+  "prs": []
+}
