@@ -22,3 +22,4 @@ coverage/
 
 # Built backlog views (F-140): npm run work:build writes it; CI publishes it on backlog-views
 docs/BACKLOG.md
+__pycache__/
