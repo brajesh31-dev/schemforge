@@ -39,17 +39,18 @@ export const TOOLS = [
 type Request = { jsonrpc?: unknown; id?: unknown; method?: unknown; params?: unknown };
 type Reply = { jsonrpc: '2.0'; id: unknown; result?: unknown; error?: { code: number; message: string } };
 
-function callTool(root: string, filesRoot: string, params: unknown): unknown {
-  const { name, arguments: args } = (params ?? {}) as { name?: unknown; arguments?: unknown };
+const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
+
+function callTool(root: string, filesRoot: string, args: unknown, name: string): unknown {
   try {
-    let output: unknown;
-    if (name === 'blueprint_lookup') output = blueprintLookup(root, args ?? {});
-    else if (name === 'part_file') output = partFile(root, filesRoot, args ?? {});
-    else return { isError: true, content: [{ type: 'text', text: `unknown tool: ${String(name)}` }] };
+    const output =
+      name === 'blueprint_lookup' ? blueprintLookup(root, args ?? {}) : partFile(root, filesRoot, args ?? {});
     return { content: [{ type: 'text', text: JSON.stringify(output) }], structuredContent: output };
   } catch (error) {
-    if (error instanceof ToolError) return { isError: true, content: [{ type: 'text', text: error.message }] };
-    throw error;
+    if (!(error instanceof ToolError)) throw error;
+    // Data-file paths are reported relative to the data folder: the model never sees the machine's layout.
+    const text = error.message.replaceAll(`${root}/`, '');
+    return { isError: true, content: [{ type: 'text', text }] };
   }
 }
 
@@ -61,11 +62,36 @@ export function handleMessage(root: string, filesRoot: string, line: string): Re
   } catch {
     return { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'parse error' } };
   }
-  if (typeof request !== 'object' || request === null || typeof request.method !== 'string') {
+  if (
+    typeof request !== 'object' ||
+    request === null ||
+    request.jsonrpc !== '2.0' ||
+    typeof request.method !== 'string' ||
+    !(request.id === undefined || request.id === null || ['string', 'number'].includes(typeof request.id))
+  ) {
     return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'invalid request' } };
   }
   if (request.id === undefined) return undefined;
   const reply = (result: unknown): Reply => ({ jsonrpc: '2.0', id: request.id, result });
+  const error = (code: number, message: string): Reply => ({
+    jsonrpc: '2.0',
+    id: request.id,
+    error: { code, message },
+  });
+  try {
+    return answer(root, filesRoot, request as Request & { method: string }, reply, error);
+  } catch {
+    return error(-32603, 'internal error');
+  }
+}
+
+function answer(
+  root: string,
+  filesRoot: string,
+  request: Request & { method: string },
+  reply: (result: unknown) => Reply,
+  error: (code: number, message: string) => Reply,
+): Reply {
   switch (request.method) {
     case 'initialize':
       return reply({
@@ -75,12 +101,15 @@ export function handleMessage(root: string, filesRoot: string, line: string): Re
       });
     case 'tools/list':
       return reply({ tools: TOOLS });
-    case 'tools/call':
-      return reply(callTool(root, filesRoot, request.params));
+    case 'tools/call': {
+      const { name, arguments: args } = (request.params ?? {}) as { name?: unknown; arguments?: unknown };
+      if (typeof name !== 'string' || !TOOL_NAMES.has(name)) return error(-32602, `unknown tool: ${String(name)}`);
+      return reply(callTool(root, filesRoot, args, name));
+    }
     case 'ping':
       return reply({});
     default:
-      return { jsonrpc: '2.0', id: request.id, error: { code: -32601, message: `unknown method: ${request.method}` } };
+      return error(-32601, `unknown method: ${request.method}`);
   }
 }
 

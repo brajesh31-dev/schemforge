@@ -1,7 +1,7 @@
 // Invented data only: a made-up "toy-glider" design. Tests run across the MCP tool layer and the store.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -85,6 +85,38 @@ test('tools/list offers blueprint_lookup and part_file; initialize answers; a no
   assert.equal(handleMessage('/x', '/y', '{"jsonrpc":"2.0","id":3,"method":"nope"}')?.error?.code, -32601);
 });
 
+test('a malformed request, an unknown tool and an unexpected failure are protocol errors', () => {
+  const code = (line: string) => handleMessage('/x', '/y', line)?.error?.code;
+  assert.equal(code('{"id":1,"method":"ping"}'), -32600);
+  assert.equal(code('{"jsonrpc":"2.0","id":{},"method":"ping"}'), -32600);
+  assert.deepEqual(handleMessage('/x', '/y', '{"jsonrpc":"2.0","id":0,"method":"ping"}'), {
+    jsonrpc: '2.0',
+    id: 0,
+    result: {},
+  });
+  assert.equal(code('{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nope","arguments":{}}}'), -32602);
+  withData((root) => {
+    // A blueprint folder that can be entered but not listed makes the store throw something that is not a tool error.
+    const base = join(root, 'blueprints/toy-glider');
+    chmodSync(base, 0o100);
+    try {
+      const reply = handleMessage(
+        root,
+        '/files',
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: 5,
+          method: 'tools/call',
+          params: { name: 'blueprint_lookup', arguments: { blueprint: 'toy-glider' } },
+        }),
+      );
+      assert.deepEqual(reply?.error, { code: -32603, message: 'internal error' });
+    } finally {
+      chmodSync(base, 0o755);
+    }
+  });
+});
+
 test('blueprint_lookup returns the newest version with counts, materials and positions', () => {
   withData((root) => {
     const out = call(root, 'blueprint_lookup', { blueprint: 'toy-glider' }).structuredContent;
@@ -142,7 +174,6 @@ test('invalid or unmatched input is a tool error, never a path or a crash', () =
       errors('part_file', { blueprint: 'toy-glider', part: 'wing-rib', position: 'm9' }),
       /position: must be/,
     );
-    assert.match(errors('nope', {}), /unknown tool/);
     // m1 to m4 matches only the rib, but a name-less ask that two rows answer is ambiguous.
     write(root, 'blueprints/toy-glider/v1.10/bom.json', {
       schema: 1,
@@ -163,7 +194,7 @@ test('a bom naming a part missing from the library is a tool error', () => {
     });
     const out = call(root, 'blueprint_lookup', { blueprint: 'toy-glider' });
     assert.equal(out.isError, true);
-    assert.match(out.content[0]!.text, /missing data file/);
+    assert.equal(out.content[0]!.text, 'missing data file: parts/ghost/part.json', 'relative to the data folder');
   });
 });
 
