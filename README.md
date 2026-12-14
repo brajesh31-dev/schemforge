@@ -20,10 +20,11 @@ npm run check:fast  # format, lint, type check and the backlog and harness check
 
 ## The folder format
 
-Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/<version>/version.json` and `bom.json`, and one `parts/<id>/part.json` library for every blueprint. Schemas: `src/schemas.ts`; folder checks: `src/validate.ts`.
+Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v<version>/version.json` and `bom.json`, and one `parts/<id>/part.json` library for every blueprint. Schemas: `src/schemas.ts`; folder checks: `src/validate.ts`. A data folder needs at least one of `parts/` and `blueprints/`, so a wrong path fails.
 
-- A BOM row is `{kind: "printed", part: "<id>@<revision>", qty}` or `{kind: "bought", model, qty}`; a printed row must name a part and revision that exist.
-- A part's `revisions` count up from 1 with no gap; each lists `files` as `{sha256: "sha256:<64 hex>", name}`.
+- `blueprint.json` may list its `versions` (the designer's ids, such as `5.1`); `version.json`'s `id` is that id, and its folder is `v<id>`. A version may name its motor `positions` (`m1`…`m4`).
+- A BOM row is `{kind: "printed", part: "<id>@<revision>", qty, positions?}` or `{kind: "bought", model, qty}`; a printed row must name a part and revision that exist, and its positions must be the version's.
+- A part's `revisions` count up from 1 with no gap; each may name its `material` and lists `files` as `{sha256: "sha256:<64 hex>", name}`, `name` a plain file name, no hash twice.
 - A version is `draft` or `frozen`. A frozen `version.json` carries `bomSha256`, the hash of `bom.json`'s bytes, and the validator fails when the BOM no longer matches (owner 2026-12-10, Q2).
 
 ## Where things are

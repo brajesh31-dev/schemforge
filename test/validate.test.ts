@@ -32,8 +32,8 @@ function makeFolder(frozen = false): string {
   const root = mkdtempSync(join(tmpdir(), 'blueprints-test-'));
   write(root, 'blueprints/toy-glider/blueprint.json', '{"schema":1,"id":"toy-glider","name":"Toy"}');
   const version = frozen
-    ? { schema: 1, id: 'v1.0', status: 'frozen', bomSha256: sha256Of(Buffer.from(BOM)) }
-    : { schema: 1, id: 'v1.0', status: 'draft' };
+    ? { schema: 1, id: '1.0', status: 'frozen', bomSha256: sha256Of(Buffer.from(BOM)) }
+    : { schema: 1, id: '1.0', status: 'draft' };
   write(root, 'blueprints/toy-glider/v1.0/version.json', JSON.stringify(version));
   write(root, 'blueprints/toy-glider/v1.0/bom.json', BOM);
   write(
@@ -63,10 +63,13 @@ test('a valid draft folder and a valid frozen folder have no problems', () => {
   withFolder(true, (root) => assert.deepEqual(validateFolder(root), []));
 });
 
-test('an empty folder is valid: nothing to check', () => {
+test('a folder with neither parts/ nor blueprints/ fails, so a wrong CI path is not green', () => {
   const root = mkdtempSync(join(tmpdir(), 'blueprints-test-'));
   try {
-    assert.deepEqual(validateFolder(root), []);
+    assert.deepEqual(validateFolder(root), [`${root}: no parts/ or blueprints/ folder here`]);
+    assert.deepEqual(validateFolder(join(root, 'missing')), [
+      `${join(root, 'missing')}: no parts/ or blueprints/ folder here`,
+    ]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -132,11 +135,11 @@ test('missing files, malformed JSON and ids that differ from their folder are pr
 
 test('a version whose id differs from its folder and a schema error carry their file name', () => {
   withFolder(false, (root) => {
-    write(root, 'blueprints/toy-glider/v1.0/version.json', '{"schema":1,"id":"v2.0","status":"draft"}');
+    write(root, 'blueprints/toy-glider/v1.0/version.json', '{"schema":1,"id":"2.0","status":"draft"}');
     write(root, 'blueprints/toy-glider/v1.0/bom.json', '{"schema":1}');
     assert.deepEqual(validateFolder(root), [
       'blueprints/toy-glider/v1.0/bom.json: rows: required',
-      'blueprints/toy-glider/v1.0/version.json: id "v2.0" must match the folder "v1.0"',
+      'blueprints/toy-glider/v1.0/version.json: id "2.0" must match the folder "v1.0" (v<id>)',
     ]);
   });
 });
@@ -154,4 +157,75 @@ test('the command exits 0 on a valid folder and 1 with the problems on an invali
   const none = spawnSync('node', ['src/cli.ts'], { encoding: 'utf8' });
   assert.equal(none.status, 2);
   assert.match(none.stderr, /usage/);
+});
+
+test("the worked example's fields: versions, positions and material", () => {
+  withFolder(false, (root) => {
+    write(
+      root,
+      'blueprints/toy-glider/blueprint.json',
+      '{"schema":1,"id":"toy-glider","name":"Toy","versions":["1.0"]}',
+    );
+    write(
+      root,
+      'blueprints/toy-glider/v1.0/version.json',
+      '{"schema":1,"id":"1.0","status":"draft","positions":["m1","m2"]}',
+    );
+    write(
+      root,
+      'blueprints/toy-glider/v1.0/bom.json',
+      '{"schema":1,"rows":[{"kind":"printed","part":"wing-rib@1","qty":2,"positions":["m1","m2"]}]}',
+    );
+    write(
+      root,
+      'parts/wing-rib/part.json',
+      JSON.stringify({
+        schema: 1,
+        id: 'wing-rib',
+        name: 'Wing rib',
+        revisions: [{ revision: 1, material: 'TPU', files: [{ sha256: HASH, name: 'rib.stl' }] }],
+      }),
+    );
+    assert.deepEqual(validateFolder(root), []);
+    write(
+      root,
+      'blueprints/toy-glider/blueprint.json',
+      '{"schema":1,"id":"toy-glider","name":"Toy","versions":["2.0"]}',
+    );
+    write(
+      root,
+      'blueprints/toy-glider/v1.0/bom.json',
+      '{"schema":1,"rows":[{"kind":"printed","part":"wing-rib@1","qty":2,"positions":["m1","m9"]}]}',
+    );
+    assert.deepEqual(validateFolder(root), [
+      'blueprints/toy-glider/blueprint.json: versions does not list "1.0"',
+      'blueprints/toy-glider/v1.0/bom.json: rows[0].positions: "m9" is not in version.json positions',
+    ]);
+  });
+});
+
+test('a file name with a folder or .., and the same hash twice, are problems', () => {
+  withFolder(false, (root) => {
+    write(
+      root,
+      'parts/wing-rib/part.json',
+      JSON.stringify({
+        schema: 1,
+        id: 'wing-rib',
+        name: 'Wing rib',
+        revisions: [
+          {
+            revision: 1,
+            files: [
+              { sha256: HASH, name: '../../x.stl' },
+              { sha256: HASH, name: '..' },
+            ],
+          },
+        ],
+      }),
+    );
+    const problems = validateFolder(root);
+    assert.equal(problems.filter((p) => p.includes('.name:')).length, 2);
+    assert.ok(problems.some((p) => p.endsWith('files: the same sha256 twice')));
+  });
 });

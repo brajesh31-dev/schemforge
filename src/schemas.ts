@@ -4,23 +4,28 @@
 export type Problems = string[];
 export type Result<T> = { ok: true; value: T } | { ok: false; problems: Problems };
 
-export type Blueprint = { schema: 1; id: string; name: string; description?: string };
+export type Blueprint = { schema: 1; id: string; name: string; description?: string; versions?: string[] };
 export type VersionStatus = 'draft' | 'frozen';
 export type Version = {
   schema: 1;
   id: string;
   status: VersionStatus;
+  positions?: string[];
   bomSha256?: string;
   notes?: string;
 };
-export type BomRow = { kind: 'printed'; part: string; qty: number } | { kind: 'bought'; model: string; qty: number };
+export type BomRow =
+  { kind: 'printed'; part: string; qty: number; positions?: string[] } | { kind: 'bought'; model: string; qty: number };
 export type Bom = { schema: 1; rows: BomRow[] };
 export type PartFile = { sha256: string; name: string };
-export type PartRevision = { revision: number; files: PartFile[] };
+export type PartRevision = { revision: number; files: PartFile[]; material?: string };
 export type Part = { schema: 1; id: string; name: string; revisions: PartRevision[] };
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const VERSION_ID = /^v\d+(?:\.\d+)*$/;
+// The designer's version id (`5.1`); its folder is `v<id>` (`v5.1`), as the evaluation's worked example shows.
+const VERSION_ID = /^\d+(?:\.\d+)*$/;
+// A file's plain name: no folder, no `..`.
+const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
 const PART_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)@([1-9]\d*)$/;
 
@@ -67,21 +72,36 @@ function checkQty(value: Obj, path: string, problems: Problems): void {
   }
 }
 
+// A non-empty list of distinct non-empty strings, each matching `re` when given.
+function checkList(value: Obj, key: string, path: string, problems: Problems, re?: RegExp): void {
+  if (!(key in value)) return;
+  const list = value[key];
+  if (
+    !Array.isArray(list) ||
+    list.length === 0 ||
+    list.some((item) => typeof item !== 'string' || item.trim() === '' || (re !== undefined && !re.test(item))) ||
+    new Set(list).size !== list.length
+  ) {
+    problems.push(`${path}${key}: must be a non-empty list of distinct names${re ? ` matching ${re}` : ''}`);
+  }
+}
+
 export function parseBlueprint(input: unknown): Result<Blueprint> {
   if (!isObject(input)) return { ok: false, problems: ['blueprint.json: must be an object'] };
   const problems: Problems = [];
-  checkKeys(input, '', ['schema', 'id', 'name'], ['description'], problems);
+  checkKeys(input, '', ['schema', 'id', 'name'], ['description', 'versions'], problems);
   checkSchemaVersion(input, '', problems);
   checkString(input, 'id', '', problems, SLUG);
   checkString(input, 'name', '', problems);
   if ('description' in input) checkString(input, 'description', '', problems);
+  checkList(input, 'versions', '', problems, VERSION_ID);
   return finish(problems, input);
 }
 
 export function parseVersion(input: unknown): Result<Version> {
   if (!isObject(input)) return { ok: false, problems: ['version.json: must be an object'] };
   const problems: Problems = [];
-  checkKeys(input, '', ['schema', 'id', 'status'], ['bomSha256', 'notes'], problems);
+  checkKeys(input, '', ['schema', 'id', 'status'], ['bomSha256', 'notes', 'positions'], problems);
   checkSchemaVersion(input, '', problems);
   checkString(input, 'id', '', problems, VERSION_ID);
   if ('status' in input && input.status !== 'draft' && input.status !== 'frozen') {
@@ -89,6 +109,7 @@ export function parseVersion(input: unknown): Result<Version> {
   }
   checkString(input, 'bomSha256', '', problems, SHA256);
   if ('notes' in input) checkString(input, 'notes', '', problems);
+  checkList(input, 'positions', '', problems);
   // Q2: a frozen version pins its BOM by hash, so a later change to bom.json is detectable.
   if (input.status === 'frozen' && !('bomSha256' in input)) {
     problems.push('bomSha256: required when status is "frozen"');
@@ -113,9 +134,10 @@ export function parseBom(input: unknown): Result<Bom> {
         if (!isObject(row)) {
           problems.push(`rows[${i}]: must be an object`);
         } else if (row.kind === 'printed') {
-          checkKeys(row, path, ['kind', 'part', 'qty'], [], problems);
+          checkKeys(row, path, ['kind', 'part', 'qty'], ['positions'], problems);
           checkString(row, 'part', path, problems, PART_REF);
           checkQty(row, path, problems);
+          checkList(row, 'positions', path, problems);
         } else if (row.kind === 'bought') {
           checkKeys(row, path, ['kind', 'model', 'qty'], [], problems);
           checkString(row, 'model', path, problems);
@@ -146,7 +168,8 @@ export function parsePart(input: unknown): Result<Part> {
           problems.push(`revisions[${i}]: must be an object`);
           return;
         }
-        checkKeys(rev, path, ['revision', 'files'], [], problems);
+        checkKeys(rev, path, ['revision', 'files'], ['material'], problems);
+        if ('material' in rev) checkString(rev, 'material', path, problems);
         // Revisions count up from 1 with no gap: a new upload is the next revision, never an overwrite.
         if ('revision' in rev && rev.revision !== i + 1) {
           problems.push(`${path}revision: must be ${i + 1} (revisions count up from 1)`);
@@ -164,8 +187,10 @@ export function parsePart(input: unknown): Result<Part> {
           }
           checkKeys(file, filePath, ['sha256', 'name'], [], problems);
           checkString(file, 'sha256', filePath, problems, SHA256);
-          checkString(file, 'name', filePath, problems);
+          checkString(file, 'name', filePath, problems, FILE_NAME);
         });
+        const hashes = rev.files.map((file: unknown) => (isObject(file) ? file.sha256 : undefined));
+        if (new Set(hashes).size !== hashes.length) problems.push(`${path}files: the same sha256 twice`);
       });
     }
   }

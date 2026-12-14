@@ -13,8 +13,8 @@ function problemsOf(result: { ok: boolean; problems?: string[] }): string[] {
 
 test('a valid blueprint, version, BOM and part parse', () => {
   assert.equal(parseBlueprint({ schema: 1, id: 'toy-glider', name: 'Toy glider' }).ok, true);
-  assert.equal(parseVersion({ schema: 1, id: 'v0.1', status: 'draft' }).ok, true);
-  assert.equal(parseVersion({ schema: 1, id: 'v1.0', status: 'frozen', bomSha256: HASH }).ok, true);
+  assert.equal(parseVersion({ schema: 1, id: '0.1', status: 'draft' }).ok, true);
+  assert.equal(parseVersion({ schema: 1, id: '1.0', status: 'frozen', bomSha256: HASH }).ok, true);
   assert.equal(
     parseBom({
       schema: 1,
@@ -48,21 +48,21 @@ test('a blueprint rejects a non-object, a bad id, a missing name and unknown fie
 test('a version needs a known status, a version id and, when frozen, the BOM hash', () => {
   assert.deepEqual(problemsOf(parseVersion(null)), ['version.json: must be an object']);
   assert.ok(
-    problemsOf(parseVersion({ schema: 1, id: 'v0.1', status: 'done' })).includes('status: must be "draft" or "frozen"'),
+    problemsOf(parseVersion({ schema: 1, id: '0.1', status: 'done' })).includes('status: must be "draft" or "frozen"'),
   );
   assert.ok(problemsOf(parseVersion({ schema: 1, id: 'one', status: 'draft' })).some((p) => p.startsWith('id:')));
   assert.ok(
-    problemsOf(parseVersion({ schema: 1, id: 'v1', status: 'frozen' })).includes(
+    problemsOf(parseVersion({ schema: 1, id: '1', status: 'frozen' })).includes(
       'bomSha256: required when status is "frozen"',
     ),
   );
   assert.ok(
-    problemsOf(parseVersion({ schema: 1, id: 'v1', status: 'draft', bomSha256: HASH })).includes(
+    problemsOf(parseVersion({ schema: 1, id: '1', status: 'draft', bomSha256: HASH })).includes(
       'bomSha256: only a frozen version has one',
     ),
   );
   assert.ok(
-    problemsOf(parseVersion({ schema: 1, id: 'v1', status: 'frozen', bomSha256: 'sha256:abc' })).some((p) =>
+    problemsOf(parseVersion({ schema: 1, id: '1', status: 'frozen', bomSha256: 'sha256:abc' })).some((p) =>
       p.startsWith('bomSha256:'),
     ),
   );

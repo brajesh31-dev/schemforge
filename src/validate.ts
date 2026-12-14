@@ -74,6 +74,10 @@ function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, proble
 // Returns every problem found under `root`; an empty list means the folder is valid.
 export function validateFolder(root: string): Problems {
   const problems: Problems = [];
+  // A wrong path in the data repository's CI must fail, not pass as an empty folder.
+  if (!existsSync(join(root, 'parts')) && !existsSync(join(root, 'blueprints'))) {
+    return [`${root}: no parts/ or blueprints/ folder here`];
+  }
 
   const parts = new Map<string, Part>();
   for (const id of dirs(join(root, 'parts'))) {
@@ -97,10 +101,21 @@ export function validateFolder(root: string): Problems {
       const bomLabel = `blueprints/${id}/${versionDir}/bom.json`;
       const version = load(join(base, versionDir, 'version.json'), versionLabel, parseVersion, problems);
       const bom = load(join(base, versionDir, 'bom.json'), bomLabel, parseBom, problems);
-      if (version.value && version.value.id !== versionDir) {
-        problems.push(`${versionLabel}: id "${version.value.id}" must match the folder "${versionDir}"`);
+      if (version.value && `v${version.value.id}` !== versionDir) {
+        problems.push(`${versionLabel}: id "${version.value.id}" must match the folder "${versionDir}" (v<id>)`);
+      }
+      if (value?.versions && version.value && !value.versions.includes(version.value.id)) {
+        problems.push(`${label}: versions does not list "${version.value.id}"`);
       }
       if (bom.value) checkBomParts(bom.value, parts, bomLabel, problems);
+      // A row's positions are the version's motor positions (m1…m4).
+      bom.value?.rows.forEach((row, i) => {
+        if (row.kind !== 'printed' || !row.positions) return;
+        const known = version.value?.positions ?? [];
+        for (const position of row.positions)
+          if (!known.includes(position))
+            problems.push(`${bomLabel}: rows[${i}].positions: "${position}" is not in version.json positions`);
+      });
       // Q2: a frozen version rejects any change to its BOM.
       if (version.value?.status === 'frozen' && bom.bytes) {
         if (sha256Of(bom.bytes) !== version.value.bomSha256) {

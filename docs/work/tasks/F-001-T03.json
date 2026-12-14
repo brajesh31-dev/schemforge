@@ -4,7 +4,7 @@
   "parent": "F-001",
   "title": "Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data",
   "goal": "One checked format before any tool reads it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Schemas for blueprint.json, version.json, bom.json, parts/<id>/part.json and sha256 file references, as the evaluation's worked example shows",
@@ -36,7 +36,7 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
     "reviewed": "2026-12-10",
     "agentHours": 2,
