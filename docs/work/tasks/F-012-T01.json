@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-012-T01",
+  "parent": "F-012",
+  "title": "Run the token, architecture and skills reviews and write the dated reports",
+  "goal": "Run the token, architecture and skills reviews and write the dated reports",
+  "status": "implemented",
+  "acceptance": [
+    "docs/reviews/token, docs/reviews/architecture and docs/reviews/skills each hold a dated report; check:freshness no longer lists them",
+    "2026-12-14, implemented on main 10ff748: docs/reviews/token/2026-12-14.md (no usage data; 3,544 tokens always loaded; no rule change), docs/reviews/architecture/2026-12-14.md (retain code and data apart, files by SHA-256 outside Git with gated writes, MCP read tools, builds in FPVBuddy; watch: git-annex or Git LFS, OKH manifest fields, field-level BOM diffs; reject: CycloneDX as the BOM format), docs/reviews/skills/2026-12-14.md. Skill candidate outcomes, all Not a skill: harness reconcile (the shared apply-harness skill covers it), part design drafts (shared CAD skills; revisit after F-006-T01 runs twice), entering a blueprint (revisit after two blueprints), records-only PRs (tools/new.mjs). No new backlog record beyond this one."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 14,
+      "note": "first periodic reviews"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
