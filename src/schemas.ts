@@ -19,7 +19,16 @@ export type BomRow =
 export type Bom = { schema: 1; rows: BomRow[] };
 export type PartFile = { sha256: string; name: string };
 export type PartProcess = 'printed' | 'milled';
-export type PartRevision = { revision: number; files: PartFile[]; material?: string; cutFile?: PartFile };
+// A parametric part (F-006-T01): `source` is the build123d model (a Python file in the files folder) and
+// `parameters` its named dimensions in millimetres; the revision's files hold its STL, 3MF and STEP exports.
+export type PartModel = { source: PartFile; parameters: Record<string, number> };
+export type PartRevision = {
+  revision: number;
+  files: PartFile[];
+  material?: string;
+  cutFile?: PartFile;
+  model?: PartModel;
+};
 // `process` absent means printed; a milled part's every revision names its cut file (DXF or SVG).
 export type Part = { schema: 1; id: string; name: string; process?: PartProcess; revisions: PartRevision[] };
 // Milling profiles (F-008-T01), data in blueprints-data: machines/<id>/machine.json,
@@ -45,6 +54,10 @@ const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
 // A milled part's cut file is a DXF or an SVG.
 const CUT_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.(?:dxf|svg)$/i;
+// A model source is a Python file; a parameter is named as a Python variable is.
+const MODEL_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.py$/i;
+const PARAMETER_NAME = /^[a-z][a-z0-9_]*$/;
+const MODEL_EXPORTS = ['stl', '3mf', 'step'];
 const PART_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)@([1-9]\d*)$/;
 
 type Obj = Record<string, unknown>;
@@ -169,6 +182,49 @@ export function parseBom(input: unknown): Result<Bom> {
   return finish(problems, input);
 }
 
+// A revision with a model: a source, at least one named parameter, and an STL, a 3MF and a STEP among its files.
+function checkModel(rev: Obj, path: string, problems: Problems): void {
+  const model = rev.model;
+  const modelPath = `${path}model.`;
+  if (!isObject(model)) {
+    problems.push(`${path}model: must be an object`);
+    return;
+  }
+  checkKeys(model, modelPath, ['source', 'parameters'], [], problems);
+  if ('source' in model) {
+    if (!isObject(model.source)) {
+      problems.push(`${modelPath}source: must be an object`);
+    } else {
+      checkKeys(model.source, `${modelPath}source.`, ['sha256', 'name'], [], problems);
+      checkString(model.source, 'sha256', `${modelPath}source.`, problems, SHA256);
+      checkString(model.source, 'name', `${modelPath}source.`, problems, MODEL_FILE_NAME);
+    }
+  }
+  if ('parameters' in model) {
+    const params = model.parameters;
+    if (!isObject(params) || Object.keys(params).length === 0) {
+      problems.push(`${modelPath}parameters: must be an object with at least one named parameter`);
+    } else {
+      for (const [name, value] of Object.entries(params)) {
+        if (!PARAMETER_NAME.test(name))
+          problems.push(`${modelPath}parameters.${name}: name must match ${PARAMETER_NAME}`);
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          problems.push(`${modelPath}parameters.${name}: must be a number`);
+        }
+      }
+    }
+  }
+  if (!Array.isArray(rev.files)) return;
+  const exts = rev.files.map((file: unknown) =>
+    isObject(file) && typeof file.name === 'string'
+      ? file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase()
+      : '',
+  );
+  for (const ext of MODEL_EXPORTS) {
+    if (!exts.includes(ext)) problems.push(`${path}files: a model revision needs a .${ext} export`);
+  }
+}
+
 export function parsePart(input: unknown): Result<Part> {
   if (!isObject(input)) return { ok: false, problems: ['part.json: must be an object'] };
   const problems: Problems = [];
@@ -190,7 +246,8 @@ export function parsePart(input: unknown): Result<Part> {
           problems.push(`revisions[${i}]: must be an object`);
           return;
         }
-        checkKeys(rev, path, ['revision', 'files'], ['material', 'cutFile'], problems);
+        checkKeys(rev, path, ['revision', 'files'], ['material', 'cutFile', 'model'], problems);
+        if ('model' in rev) checkModel(rev, path, problems);
         if ('material' in rev) checkString(rev, 'material', path, problems);
         if (milled && !('cutFile' in rev)) problems.push(`${path}cutFile: required for a milled part`);
         if (!milled && 'cutFile' in rev) problems.push(`${path}cutFile: only a milled part has one`);
