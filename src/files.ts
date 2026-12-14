@@ -237,6 +237,13 @@ export async function unlinkFile(
     throw new Error(`${part.id}@${rev.revision} does not list ${input.sha256}`);
   }
   if (rev.files.length === 1) throw new Error(`${part.id}@${rev.revision} would be left with no file`);
+  // Checked before the card, so the unlink never leaves an invalid part (a model revision keeps its exports).
+  checkPart({
+    ...part,
+    revisions: part.revisions.map((r) =>
+      r === rev ? { ...r, files: r.files.filter((file) => file.sha256 !== input.sha256) } : r,
+    ),
+  });
   const card: ApprovalCard = {
     action: 'unlink',
     summary: `Unlink ${input.sha256} from ${part.id}@${rev.revision} (the bytes stay)`,
