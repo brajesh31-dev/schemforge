@@ -22,7 +22,7 @@ const SPARES: Spare[] = [
 
 // One JSON-RPC answer per POST, as a stateless Streamable HTTP server does; `sse` answers as an event stream.
 async function fakeFpvBuddy(
-  options: { spares?: unknown; sse?: boolean; toolError?: boolean; status?: number } = {},
+  options: { spares?: unknown; sse?: boolean; toolError?: boolean; status?: number; huge?: boolean } = {},
 ): Promise<Fake> {
   const seen: Fake['seen'] = [];
   const server = createServer((req, res) => {
@@ -32,6 +32,9 @@ async function fakeFpvBuddy(
       const message = JSON.parse(body) as { id?: number; method: string; params?: { name?: string } };
       seen.push({ method: message.method, headers: req.headers });
       if (options.status) return void res.writeHead(options.status).end('no');
+      // Review: an answer over the bound is refused while it streams, not after it is all read.
+      if (options.huge)
+        return void res.writeHead(200, { 'content-type': 'application/json' }).end('x'.repeat(2_000_001));
       if (message.id === undefined) return void res.writeHead(202).end();
       let result: unknown = {};
       if (message.method === 'initialize') {
@@ -184,6 +187,7 @@ test('bom_check failures are tool errors: no address, unreachable, refused, a to
     [{ toolError: true }, /list_spares failed: store closed/],
     [{ spares: [{ componentModel: 'X', newCount: -1, usedCount: 0 }] }, /list_spares: unexpected answer/],
     [{ spares: 'none' }, /list_spares: unexpected answer/],
+    [{ huge: true }, /FPVBuddy's answer is too large/],
   ] as const) {
     const fake = await fakeFpvBuddy(options);
     try {
