@@ -10,7 +10,7 @@
     "Owner 2026-12-14 in chat, asked whether screws, standoffs, straps and wires go in the BOM: \"should screws, standoffs, straps and wires go in the list? yes, you will get from technical drawing.\"",
     "The image from F-001-T05 is stored in the files folder as `<sha256>.<ext>` (F-003) and referenced from AOS 5 v5.1 in voidbrain/blueprints-data; the validator passes; nothing of it enters this public repository",
     "Screws, standoffs, straps and wires are read from the drawing and added as BOM rows; what the drawing does not show is listed as an owner question",
-    "Assumption to check against the drawing, not confirmed by the owner: the TPU protections are the 4 motor feet, the rear tail, the GPS and buzzer covers and the camera cage bands (listed 2026-12-10); a difference is corrected in the BOM and recorded on F-001"
+    "Assumption to check against the drawing, not confirmed by the owner: the TPU protections are the 4 motor feet, the rear tail, the GPS and buzzer covers and the camera cage bands (listed 2026-12-10); a difference is corrected in the BOM and recorded on F-001. The STL names handed over in F-001-T09 settle it (F-001-T10)"
   ],
   "dependsOn": [
     "F-001-T04",
