@@ -184,7 +184,9 @@ test('machine, tool and workflow profiles parse and reject bad data', () => {
   assert.ok(machine.includes('workAreaMm.z: required'));
   assert.ok(machine.includes('workAreaMm.w: unknown field'));
   assert.ok(
-    problemsOf(parseMachine({ schema: 1, id: 'm', name: 'M', workAreaMm: 3 })).includes('workAreaMm: must be an object'),
+    problemsOf(parseMachine({ schema: 1, id: 'm', name: 'M', workAreaMm: 3 })).includes(
+      'workAreaMm: must be an object',
+    ),
   );
 
   assert.deepEqual(problemsOf(parseTool([])), ['tool.json: must be an object']);

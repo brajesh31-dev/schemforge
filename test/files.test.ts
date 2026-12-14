@@ -201,10 +201,7 @@ test('a cut file counts as a reference, so a purge card lists it', async () => {
 test("an upload to a milled part is the new revision's cut file; another kind of file is refused", async () => {
   const C = Buffer.from('invented bytes C');
   const refused = milled(true);
-  await assert.rejects(
-    uploadFile(refused.store, { part: 'plate', name: 'plate-v2.stl', bytes: C }),
-    /cut file/,
-  );
+  await assert.rejects(uploadFile(refused.store, { part: 'plate', name: 'plate-v2.stl', bytes: C }), /cut file/);
   assert.equal(refused.cards.length, 0);
 
   const { store } = milled(true);
@@ -219,9 +216,6 @@ test("an upload to a milled part is the new revision's cut file; another kind of
 
 test('unlink refuses the cut file of a milled revision', async () => {
   const { store, cards } = milled(true);
-  await assert.rejects(
-    unlinkFile(store, { part: 'plate', revision: 1, sha256: hashOf(B) }),
-    /cut file of plate@1/,
-  );
+  await assert.rejects(unlinkFile(store, { part: 'plate', revision: 1, sha256: hashOf(B) }), /cut file of plate@1/);
   assert.equal(cards.length, 0);
 });
