@@ -4,7 +4,7 @@
   "parent": "F-002",
   "title": "Gauntlet cases for blueprint_lookup and bom_check (blueprints-v1), Italian and English",
   "goal": "A model's use of blueprint_lookup and bom_check is measured before NERV relies on it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "evals/gauntlet/blueprints-v1.json, as gauntlet-protocol's project-pack guide says: @voidbrain/gauntlet-protocol pinned as an exact devDependency, gauntlet validate --pack=evals/gauntlet/blueprints-v1.json in CI (and --tools against a committed tools/list snapshot of the server once the protocol release supports it)",
     "Cases for blueprint_lookup and bom_check over invented blueprints, each request in Italian and English with the same expected tool call, for example \"quanti piedini servono per lo Smoke?\" and \"what is still missing for the Smoke build?\"; an unclear request (no blueprint named, two matches) expects one question and no call; regression and holdout splits, the holdouts marked contamination-exposed. part_file is covered by nerv:F-120-T21 and is not repeated here",

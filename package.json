@@ -15,6 +15,7 @@
     "validate": "node src/cli.ts",
     "backup": "node src/backup-cli.ts",
     "typecheck": "tsc --noEmit",
+    "check:gauntlet": "gauntlet validate --pack=evals/gauntlet/blueprints-v1.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -63,6 +64,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "@voidbrain/gauntlet-protocol": "file:vendor/voidbrain-gauntlet-protocol-0.11.1.tgz",
     "eslint": "10.15.0",
     "prettier": "3.10.1",
     "typescript": "6.0.3",

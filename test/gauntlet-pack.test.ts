@@ -15,8 +15,8 @@ const toolOf = (c: Case): string | undefined => {
 };
 
 test('the committed tools snapshot is the server’s own tools/list (a renamed tool fails here, not in a run)', async () => {
-  const live = JSON.parse((await handleMessage('/x', '/y', '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')) ?? '{}');
-  assert.deepEqual(read('evals/gauntlet/tools.json'), live.result);
+  const live = await handleMessage('/x', '/y', '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
+  assert.deepEqual(read('evals/gauntlet/tools.json'), live?.result);
 });
 
 test('every case has an Italian and an English twin that expect the same decision', () => {
@@ -40,11 +40,26 @@ test('the pack covers blueprint_lookup, bom_check and a question without a call,
   assert.deepEqual([...new Set(pack.cases.map((c) => c.split))].sort(), ['holdout', 'regression']);
 });
 
-test('gauntlet validates the pack against the tools snapshot', () => {
-  const run = spawnSync(
-    'npx',
-    ['gauntlet', 'validate', '--pack=evals/gauntlet/blueprints-v1.json', '--tools=evals/gauntlet/tools.json'],
-    { encoding: 'utf8' },
-  );
+test('gauntlet validates the pack', () => {
+  const run = spawnSync('npx', ['gauntlet', 'validate', '--pack=evals/gauntlet/blueprints-v1.json'], {
+    encoding: 'utf8',
+  });
   assert.equal(run.status, 0, run.stderr);
+});
+
+// gauntlet-protocol 0.11.1 has no --tools check yet, so this test does it: every expected call names a tool and
+// arguments the snapshot has.
+test('every expected tool call names a tool and arguments of the snapshot', () => {
+  const tools = (
+    read('evals/gauntlet/tools.json') as { tools: { name: string; inputSchema: { properties: object } }[] }
+  ).tools;
+  for (const c of pack.cases) {
+    const v = c.expected.value as { tool?: string; arguments?: object };
+    if (!v.tool) continue;
+    const tool = tools.find((t) => t.name === v.tool);
+    assert.ok(tool, `${c.id}: unknown tool ${v.tool}`);
+    for (const arg of Object.keys(v.arguments ?? {})) {
+      assert.ok(arg in tool.inputSchema.properties, `${c.id}: ${v.tool} has no argument ${arg}`);
+    }
+  }
 });

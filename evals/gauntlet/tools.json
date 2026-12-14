@@ -1,0 +1,80 @@
+{
+  "tools": [
+    {
+      "name": "blueprint_lookup",
+      "description": "A blueprint version: its printed parts (count, material, positions) and bought parts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "bom_check",
+      "description": "What a version's bought parts still lack: fpv and rc rows against FPVBuddy's spares, other rows against their owned count. Read-only; the answer carries the text of one inbox item when something is missing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "part_file",
+      "description": "A printed part's files by part id or name and/or position (m1 to m4); paths are named by SHA-256.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          },
+          "part": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "m1",
+              "m2",
+              "m3",
+              "m4"
+            ]
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

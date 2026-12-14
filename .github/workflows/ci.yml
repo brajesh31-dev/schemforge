@@ -28,6 +28,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Gauntlet pack validates against the pinned gauntlet-protocol (F-002-T03)
+        run: npm run check:gauntlet
+
       # Known vulnerabilities in production dependencies: warn by default, `audit.dependencies` in .harness.json (F-106).
       - run: npm run deps:audit
 
