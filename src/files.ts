@@ -73,7 +73,7 @@ function writePart(store: Store, part: Part): void {
   writeAtomic(partFile(store, part.id), `${JSON.stringify(part, null, 2)}\n`);
 }
 
-function extOf(name: string): string {
+export function extOf(name: string): string {
   const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '';
   if (!EXT.test(ext)) throw new Error(`"${name}" needs a plain extension (letters and digits, such as stl)`);
   return ext;

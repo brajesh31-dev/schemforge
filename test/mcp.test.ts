@@ -1,11 +1,12 @@
 // Invented data only: a made-up "toy-glider" design. Tests run across the MCP tool layer and the store.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { uploadFile } from '../src/files.ts';
 import { handleMessage } from '../src/mcp.ts';
 import type { BlueprintInfo, PartFileInfo } from '../src/store.ts';
 
@@ -141,20 +142,62 @@ test('blueprint_lookup returns the newest version with counts, materials and pos
   });
 });
 
-test('part_file resolves by name, id or position and returns hash-named paths', async () => {
+test('part_file resolves by name, id or position and returns stored <hex>.<ext> paths', async () => {
   await withData(async (root) => {
     const byName = (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'tail FIN' })).structuredContent;
     assert.equal(byName.revision, 2);
     assert.equal(byName.files[0].name, 'fin.stl');
-    assert.equal(byName.files[0].path, `/files/${'e'.repeat(64)}`);
+    assert.equal(byName.files[0].path, `/files/${'e'.repeat(64)}.stl`);
     const byPosition = (await call(root, 'part_file', { blueprint: 'toy-glider', position: 'm3' })).structuredContent;
     assert.equal(byPosition.part, 'wing-rib');
-    assert.equal(byPosition.files[0].path, `/files/${HEX}`);
+    assert.equal(byPosition.files[0].path, `/files/${HEX}.stl`);
     assert.equal(
       (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'wing-rib', position: 'm2' })).isError,
       undefined,
     );
   });
+});
+
+test('part_file returns the path of a file stored by uploadFile, which exists', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'blueprints-join-'));
+  try {
+    const dataRoot = join(root, 'data');
+    const filesRoot = join(root, 'files');
+    mkdirSync(filesRoot);
+    write(dataRoot, 'blueprints/toy-glider/blueprint.json', { schema: 1, id: 'toy-glider', name: 'Toy glider' });
+    write(dataRoot, 'blueprints/toy-glider/v1.0/version.json', { schema: 1, id: '1.0', status: 'draft' });
+    write(dataRoot, 'blueprints/toy-glider/v1.0/bom.json', {
+      schema: 1,
+      rows: [{ kind: 'printed', part: 'bracket@2', qty: 1 }],
+    });
+    write(dataRoot, 'parts/bracket/part.json', {
+      schema: 1,
+      id: 'bracket',
+      name: 'Bracket',
+      revisions: [{ revision: 1, files: [{ sha256: `sha256:${HEX}`, name: 'bracket.stl' }] }],
+    });
+    const store = { dataRoot, filesRoot, approve: async () => true };
+    const { sha256 } = await uploadFile(store, {
+      part: 'bracket',
+      name: 'Bracket.STL',
+      bytes: Buffer.from('invented'),
+    });
+    const reply = await handleMessage(
+      dataRoot,
+      filesRoot,
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'part_file', arguments: { blueprint: 'toy-glider', part: 'bracket' } },
+      }),
+    );
+    const info = (reply?.result as { structuredContent: PartFileInfo }).structuredContent;
+    assert.equal(info.files[0]!.path, join(filesRoot, `${sha256.slice(7)}.stl`));
+    assert.ok(existsSync(info.files[0]!.path));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('invalid or unmatched input is a tool error, never a path or a crash', async () => {

@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { extOf } from './files.ts';
 import { parseBlueprint, parseBom, parsePart, parseVersion, splitPartRef, type Part, type Result } from './schemas.ts';
 
 export class ToolError extends Error {}
@@ -145,8 +146,17 @@ export function blueprintLookup(root: string, input: unknown): BlueprintInfo {
   };
 }
 
+// A stored file's extension; a name without a plain one is a data problem, reported as a tool error.
+function extensionOf(name: string): string {
+  try {
+    return extOf(name);
+  } catch (error) {
+    throw new ToolError((error as Error).message);
+  }
+}
+
 // Resolves a part by id or name (case-insensitive) and, when given, a position m1 to m4, to its files.
-// Files are named by hash in `filesRoot`, outside Git.
+// Files are stored as `<sha256 hex>.<ext>` in `filesRoot`, outside Git.
 export function partFile(root: string, filesRoot: string, input: unknown): PartFileInfo {
   const args = checkInput(input, ['blueprint', 'version', 'part', 'position']);
   const query = checkText(args, 'part');
@@ -169,7 +179,7 @@ export function partFile(root: string, filesRoot: string, input: unknown): PartF
   const files = rev.files.map((file) => ({
     name: file.name,
     sha256: file.sha256,
-    path: join(filesRoot, file.sha256.slice('sha256:'.length)),
+    path: join(filesRoot, `${file.sha256.slice('sha256:'.length)}.${extensionOf(file.name)}`),
   }));
   return { ...match, files };
 }

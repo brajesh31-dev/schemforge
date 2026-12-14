@@ -4,7 +4,7 @@
   "parent": "B-001",
   "title": "part_file returns the stored path with its extension, failing test first",
   "goal": "part_file returns the stored path with its extension, failing test first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A test that uploads through src/files.ts and calls part_file fails on main, then passes: the path is `<files-folder>/<sha256 hex>.<ext>` and exists",
     "README's part_file line names the extension"
