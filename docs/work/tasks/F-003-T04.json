@@ -4,7 +4,7 @@
   "parent": "F-003",
   "title": "Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded",
   "goal": "The owner only loads a checked job; the agent writes it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-14 stewarding F-003-T02: the copy command exists, but a job cannot install a launchd job on the Mac or choose the off-host folder",
     "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\". Decided 2026-12-14: the off-host folder is `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (shared pattern `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/<repo>/`, one folder per repository: grover:F-026-T03, fpvbuddy:F-016-T02)",

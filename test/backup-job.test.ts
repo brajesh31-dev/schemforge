@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-const section = readme.slice(readme.indexOf('### The nightly copy and the restore drill'), readme.indexOf('## Where things are'));
+const section = readme.slice(
+  readme.indexOf('### The nightly copy and the restore drill'),
+  readme.indexOf('## Where things are'),
+);
 const plist = /```xml\n([\s\S]*?)```/.exec(section)?.[1] ?? '';
 
 test('the README names the iCloud off-host folder and the steps that install the job', () => {
