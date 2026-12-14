@@ -52,6 +52,10 @@
     {
       "pr": 20,
       "note": "implemented; awaiting CI"
+    },
+    {
+      "pr": 34,
+      "note": "closing sweep 2026-12-14"
     }
   ]
 }
