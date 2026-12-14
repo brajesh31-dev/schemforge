@@ -163,6 +163,11 @@ test('a model revision names its source and parameters and has an STL, a 3MF and
   );
   assert.ok(problemsOf(parsePart(part({ model: 3 }))).includes('revisions[0].model: must be an object'));
   assert.ok(problemsOf(parsePart(part({ model: {} }))).includes('revisions[0].model.source: required'));
+  const milled = {
+    ...part({ model, cutFile: { sha256: HASH, name: 'arm.dxf' } }),
+    process: 'milled',
+  };
+  assert.ok(problemsOf(parsePart(milled)).includes('revisions[0].model: only a printed part has one'));
 });
 
 test('a milled part names its cut file by hash; a printed part has none', () => {
