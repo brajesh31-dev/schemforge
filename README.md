@@ -25,6 +25,8 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 - `blueprint.json` may list its `versions` (the designer's ids, such as `5.1`); `version.json`'s `id` is that id, and its folder is `v<id>`. A version may name its motor `positions` (`m1`…`m4`).
 - A BOM row is `{kind: "printed", part: "<id>@<revision>", qty, positions?}` or `{kind: "bought", model, qty}`; a printed row must name a part and revision that exist, and its positions must be the version's.
 - A part's `revisions` count up from 1 with no gap; each may name its `material` and lists `files` as `{sha256: "sha256:<64 hex>", name}`, `name` a plain file name, no hash twice.
+- A part's `process` is `printed` (the default when absent) or `milled`. Every revision of a milled part names its `cutFile` (`{sha256, name}`, `name` ending `.dxf` or `.svg`); a printed part has none. The cut file's bytes live in the files folder, named by hash like any other. An upload to a milled part must be a DXF or SVG and becomes the new revision's cut file; unlink never removes a cut file, and a purge card lists the revisions whose cut file it is.
+- Milling profiles are data too: `machines/<id>/machine.json` (`name`, `workAreaMm` x, y, z), `tools/<id>/tool.json` (`name`, `kind` `end-mill`, `drill` or `v-bit`, `diameterMm`) and `workflows/<id>/workflow.json` (`name`, `machine`, `material`, and `steps` of `{name, operation: "drill" | "cut", tool}`); a workflow must name a machine and tools that exist, and each `id` matches its folder.
 - A version folder may also hold `wiring.json` and `layout.json` (the drawing a build view needs). `wiring.json` is `{schema, parts: [{id, name, pads: [{id, label}]}], wires: [{from, to}]}`; a wire end is `<part id>.<pad id>` and must name an existing pad, the two ends differ, and two pads are joined at most once (either way round); `parts` is not empty. `layout.json` is `{schema, positions: [{id, x, y}], stacks: [{id, parts}]}`: `positions` are exactly `m1` to `m4` in Betaflight order (m1 rear right, m2 front right, m3 rear left, m4 front left), `x`, `y` in millimetres from the frame centre in the aircraft (flight-controller) convention, x forward, y right, z down (owner 2026-12-14; the top view stores no z), each motor in its own quadrant; a stack lists wiring part ids from the bottom up, and each must be in `wiring.json`, which a `layout.json` needs.
 - A version is `draft` or `frozen`. A frozen `version.json` carries `bomSha256`, the hash of `bom.json`'s bytes, and the validator fails when the BOM no longer matches (owner 2026-12-10, Q2).
 
@@ -46,6 +48,37 @@ Side and print profile name are not in the format yet, so these tools do not ret
 - `purgeFile`: deletes the bytes for good, on an owner card that lists the `part@revision` entries still referring to the file.
 
 The MCP tools that expose these come with the server (F-002).
+
+### The nightly copy and the restore drill
+
+`src/backup.ts` and `src/backup-cli.ts` (F-003-T02) copy the files folder to the off-host folder chosen for 🚁 FPVBuddy (Q1b). Each source file is checked against the hash in its name before the copy, and each copy after it; a file already in the target is checked and never overwritten, so a damaged one is reported, not replaced. The command exits 1 and lists the problems when any check fails:
+
+```bash
+npm run backup -- backup <files-folder> <off-host-folder>    # the nightly copy
+npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill: off-host copy back to the files folder
+```
+
+Backup refuses an off-host folder that does not exist (a disk or share not mounted) instead of creating it; restore creates the files folder. Entries that are not stored files are listed as skipped.
+
+The nightly schedule is the owner's step (F-003-T04): `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`, with the checkout, files folder and off-host folder filled in, then `launchctl bootstrap gui/$(id -u) <that plist>`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>io.voidbrain.blueprints-backup</string>
+  <key>WorkingDirectory</key><string>/path/to/Blueprints</string>
+  <key>ProgramArguments</key><array>
+    <string>/opt/homebrew/bin/node</string><string>src/backup-cli.ts</string><string>backup</string>
+    <string>/path/to/files-folder</string><string>/path/to/off-host-folder</string>
+  </array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/blueprints-backup.log</string>
+  <key>StandardErrorPath</key><string>/tmp/blueprints-backup.log</string>
+</dict></plist>
+```
+
+The restore drill is the owner's step (F-003-T03): restore into an empty folder, then run the validator and open a part.
 
 ## Where things are
 

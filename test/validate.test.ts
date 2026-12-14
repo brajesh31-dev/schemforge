@@ -63,6 +63,37 @@ test('a valid draft folder and a valid frozen folder have no problems', () => {
   withFolder(true, (root) => assert.deepEqual(validateFolder(root), []));
 });
 
+test('a workflow must name a machine and tools that exist; folder ids match', () => {
+  withFolder(false, (root) => {
+    const workflow = (machine: string, tool: string) =>
+      JSON.stringify({
+        schema: 1,
+        id: 'plate-2mm',
+        name: 'Plate',
+        machine,
+        material: 'carbon 2 mm',
+        steps: [{ name: 'Cut outline', operation: 'cut', tool }],
+      });
+    const machine = (id: string) => JSON.stringify({ schema: 1, id, name: 'Toy', workAreaMm: { x: 1, y: 1, z: 1 } });
+    write(root, 'machines/toy-mill/machine.json', machine('toy-mill'));
+    write(root, 'tools/flat-1/tool.json', '{"schema":1,"id":"flat-1","name":"Flat","kind":"end-mill","diameterMm":1}');
+    write(root, 'workflows/plate-2mm/workflow.json', workflow('toy-mill', 'flat-1'));
+    assert.deepEqual(validateFolder(root), []);
+
+    write(root, 'workflows/plate-2mm/workflow.json', workflow('no-mill', 'no-tool'));
+    assert.deepEqual(validateFolder(root), [
+      'workflows/plate-2mm/workflow.json: machine: unknown machine "no-mill"',
+      'workflows/plate-2mm/workflow.json: steps[0].tool: unknown tool "no-tool"',
+    ]);
+
+    write(root, 'tools/flat-1/tool.json', '{"schema":1,"id":"flat-2","name":"Flat","kind":"end-mill","diameterMm":1}');
+    write(root, 'machines/toy-mill/machine.json', machine('other'));
+    const problems = validateFolder(root);
+    assert.ok(problems.includes('tools/flat-1/tool.json: id "flat-2" must match the folder "flat-1"'));
+    assert.ok(problems.includes('machines/toy-mill/machine.json: id "other" must match the folder "toy-mill"'));
+  });
+});
+
 test('a folder with neither parts/ nor blueprints/ fails, so a wrong CI path is not green', () => {
   const root = mkdtempSync(join(tmpdir(), 'blueprints-test-'));
   try {

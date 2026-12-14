@@ -18,8 +18,24 @@ export type BomRow =
   { kind: 'printed'; part: string; qty: number; positions?: string[] } | { kind: 'bought'; model: string; qty: number };
 export type Bom = { schema: 1; rows: BomRow[] };
 export type PartFile = { sha256: string; name: string };
-export type PartRevision = { revision: number; files: PartFile[]; material?: string };
-export type Part = { schema: 1; id: string; name: string; revisions: PartRevision[] };
+export type PartProcess = 'printed' | 'milled';
+export type PartRevision = { revision: number; files: PartFile[]; material?: string; cutFile?: PartFile };
+// `process` absent means printed; a milled part's every revision names its cut file (DXF or SVG).
+export type Part = { schema: 1; id: string; name: string; process?: PartProcess; revisions: PartRevision[] };
+// Milling profiles (F-008-T01), data in blueprints-data: machines/<id>/machine.json,
+// tools/<id>/tool.json and workflows/<id>/workflow.json.
+export type Machine = { schema: 1; id: string; name: string; workAreaMm: { x: number; y: number; z: number } };
+export type ToolKind = 'end-mill' | 'drill' | 'v-bit';
+export type Tool = { schema: 1; id: string; name: string; kind: ToolKind; diameterMm: number };
+export type WorkflowStep = { name: string; operation: 'drill' | 'cut'; tool: string };
+export type Workflow = {
+  schema: 1;
+  id: string;
+  name: string;
+  machine: string;
+  material: string;
+  steps: WorkflowStep[];
+};
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // The designer's version id (`5.1`); its folder is `v<id>` (`v5.1`), as the evaluation's worked example shows.
@@ -27,6 +43,8 @@ const VERSION_ID = /^\d+(?:\.\d+)*$/;
 // A file's plain name: no folder, no `..`.
 const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
+// A milled part's cut file is a DXF or an SVG.
+const CUT_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.(?:dxf|svg)$/i;
 const PART_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)@([1-9]\d*)$/;
 
 type Obj = Record<string, unknown>;
@@ -154,10 +172,14 @@ export function parseBom(input: unknown): Result<Bom> {
 export function parsePart(input: unknown): Result<Part> {
   if (!isObject(input)) return { ok: false, problems: ['part.json: must be an object'] };
   const problems: Problems = [];
-  checkKeys(input, '', ['schema', 'id', 'name', 'revisions'], [], problems);
+  checkKeys(input, '', ['schema', 'id', 'name', 'revisions'], ['process'], problems);
   checkSchemaVersion(input, '', problems);
   checkString(input, 'id', '', problems, SLUG);
   checkString(input, 'name', '', problems);
+  if ('process' in input && input.process !== 'printed' && input.process !== 'milled') {
+    problems.push('process: must be "printed" or "milled"');
+  }
+  const milled = input.process === 'milled';
   if ('revisions' in input) {
     if (!Array.isArray(input.revisions) || input.revisions.length === 0) {
       problems.push('revisions: must be a non-empty array');
@@ -168,8 +190,19 @@ export function parsePart(input: unknown): Result<Part> {
           problems.push(`revisions[${i}]: must be an object`);
           return;
         }
-        checkKeys(rev, path, ['revision', 'files'], ['material'], problems);
+        checkKeys(rev, path, ['revision', 'files'], ['material', 'cutFile'], problems);
         if ('material' in rev) checkString(rev, 'material', path, problems);
+        if (milled && !('cutFile' in rev)) problems.push(`${path}cutFile: required for a milled part`);
+        if (!milled && 'cutFile' in rev) problems.push(`${path}cutFile: only a milled part has one`);
+        if ('cutFile' in rev) {
+          if (!isObject(rev.cutFile)) {
+            problems.push(`${path}cutFile: must be an object`);
+          } else {
+            checkKeys(rev.cutFile, `${path}cutFile.`, ['sha256', 'name'], [], problems);
+            checkString(rev.cutFile, 'sha256', `${path}cutFile.`, problems, SHA256);
+            checkString(rev.cutFile, 'name', `${path}cutFile.`, problems, CUT_FILE_NAME);
+          }
+        }
         // Revisions count up from 1 with no gap: a new upload is the next revision, never an overwrite.
         if ('revision' in rev && rev.revision !== i + 1) {
           problems.push(`${path}revision: must be ${i + 1} (revisions count up from 1)`);
@@ -191,6 +224,77 @@ export function parsePart(input: unknown): Result<Part> {
         });
         const hashes = rev.files.map((file: unknown) => (isObject(file) ? file.sha256 : undefined));
         if (new Set(hashes).size !== hashes.length) problems.push(`${path}files: the same sha256 twice`);
+      });
+    }
+  }
+  return finish(problems, input);
+}
+
+function checkPositive(value: Obj, key: string, path: string, problems: Problems): void {
+  if (!(key in value)) return;
+  if (typeof value[key] !== 'number' || !Number.isFinite(value[key]) || value[key] <= 0) {
+    problems.push(`${path}${key}: must be a number above 0`);
+  }
+}
+
+export function parseMachine(input: unknown): Result<Machine> {
+  if (!isObject(input)) return { ok: false, problems: ['machine.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'id', 'name', 'workAreaMm'], [], problems);
+  checkSchemaVersion(input, '', problems);
+  checkString(input, 'id', '', problems, SLUG);
+  checkString(input, 'name', '', problems);
+  if ('workAreaMm' in input) {
+    const area = input.workAreaMm;
+    if (!isObject(area)) {
+      problems.push('workAreaMm: must be an object');
+    } else {
+      checkKeys(area, 'workAreaMm.', ['x', 'y', 'z'], [], problems);
+      for (const axis of ['x', 'y', 'z']) checkPositive(area, axis, 'workAreaMm.', problems);
+    }
+  }
+  return finish(problems, input);
+}
+
+export function parseTool(input: unknown): Result<Tool> {
+  if (!isObject(input)) return { ok: false, problems: ['tool.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'id', 'name', 'kind', 'diameterMm'], [], problems);
+  checkSchemaVersion(input, '', problems);
+  checkString(input, 'id', '', problems, SLUG);
+  checkString(input, 'name', '', problems);
+  if ('kind' in input && input.kind !== 'end-mill' && input.kind !== 'drill' && input.kind !== 'v-bit') {
+    problems.push('kind: must be "end-mill", "drill" or "v-bit"');
+  }
+  checkPositive(input, 'diameterMm', '', problems);
+  return finish(problems, input);
+}
+
+export function parseWorkflow(input: unknown): Result<Workflow> {
+  if (!isObject(input)) return { ok: false, problems: ['workflow.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'id', 'name', 'machine', 'material', 'steps'], [], problems);
+  checkSchemaVersion(input, '', problems);
+  checkString(input, 'id', '', problems, SLUG);
+  checkString(input, 'name', '', problems);
+  checkString(input, 'machine', '', problems, SLUG);
+  checkString(input, 'material', '', problems);
+  if ('steps' in input) {
+    if (!Array.isArray(input.steps) || input.steps.length === 0) {
+      problems.push('steps: must be a non-empty array');
+    } else {
+      input.steps.forEach((step: unknown, i: number) => {
+        const path = `steps[${i}].`;
+        if (!isObject(step)) {
+          problems.push(`steps[${i}]: must be an object`);
+          return;
+        }
+        checkKeys(step, path, ['name', 'operation', 'tool'], [], problems);
+        checkString(step, 'name', path, problems);
+        checkString(step, 'tool', path, problems, SLUG);
+        if ('operation' in step && step.operation !== 'drill' && step.operation !== 'cut') {
+          problems.push(`${path}operation: must be "drill" or "cut"`);
+        }
       });
     }
   }

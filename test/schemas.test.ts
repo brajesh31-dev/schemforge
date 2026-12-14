@@ -2,7 +2,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { parseBlueprint, parseBom, parsePart, parseVersion, splitPartRef } from '../src/schemas.ts';
+import {
+  parseBlueprint,
+  parseBom,
+  parseMachine,
+  parsePart,
+  parseTool,
+  parseVersion,
+  parseWorkflow,
+  splitPartRef,
+} from '../src/schemas.ts';
 
 const HASH = `sha256:${'a'.repeat(64)}`;
 
@@ -118,6 +127,82 @@ test('a part rejects empty revisions, gaps, bad hashes and empty file lists', ()
   assert.ok(problems.includes('revisions[3].files[0]: must be an object'));
   assert.ok(problems.some((p) => p.startsWith('revisions[3].files[1].sha256:')));
   assert.ok(problems.includes('revisions[3].files[1].name: must be a non-empty string'));
+});
+
+test('a milled part names its cut file by hash; a printed part has none', () => {
+  const files = [{ sha256: HASH, name: 'plate.step' }];
+  const cutFile = { sha256: HASH, name: 'plate.dxf' };
+  const part = (process: string | undefined, rev: object) => ({
+    schema: 1,
+    id: 'plate',
+    name: 'Plate',
+    ...(process ? { process } : {}),
+    revisions: [{ revision: 1, files, ...rev }],
+  });
+  assert.equal(parsePart(part('milled', { cutFile })).ok, true);
+  assert.equal(parsePart(part('milled', { cutFile: { ...cutFile, name: 'plate.SVG' } })).ok, true);
+  assert.equal(parsePart(part('printed', {})).ok, true);
+  assert.equal(parsePart(part(undefined, {})).ok, true);
+  assert.ok(problemsOf(parsePart(part('milled', {}))).includes('revisions[0].cutFile: required for a milled part'));
+  assert.ok(
+    problemsOf(parsePart(part('printed', { cutFile }))).includes('revisions[0].cutFile: only a milled part has one'),
+  );
+  assert.ok(
+    problemsOf(parsePart(part(undefined, { cutFile }))).includes('revisions[0].cutFile: only a milled part has one'),
+  );
+  assert.ok(problemsOf(parsePart(part('carved', {}))).includes('process: must be "printed" or "milled"'));
+  const bad = problemsOf(parsePart(part('milled', { cutFile: { sha256: 'sha256:x', name: 'plate.stl', extra: 1 } })));
+  assert.ok(bad.some((p) => p.startsWith('revisions[0].cutFile.sha256:')));
+  assert.ok(bad.some((p) => p.startsWith('revisions[0].cutFile.name:')));
+  assert.ok(bad.includes('revisions[0].cutFile.extra: unknown field'));
+  assert.ok(
+    problemsOf(parsePart(part('milled', { cutFile: 'plate.dxf' }))).includes('revisions[0].cutFile: must be an object'),
+  );
+});
+
+test('machine, tool and workflow profiles parse and reject bad data', () => {
+  const area = { x: 300, y: 180, z: 45 };
+  assert.equal(parseMachine({ schema: 1, id: 'toy-mill', name: 'Toy mill', workAreaMm: area }).ok, true);
+  assert.equal(parseTool({ schema: 1, id: 'flat-1', name: 'Flat 1 mm', kind: 'end-mill', diameterMm: 1 }).ok, true);
+  const workflow = {
+    schema: 1,
+    id: 'plate-2mm',
+    name: 'Plate 2 mm',
+    machine: 'toy-mill',
+    material: 'carbon 2 mm',
+    steps: [
+      { name: 'Drill holes', operation: 'drill', tool: 'drill-3' },
+      { name: 'Cut outline', operation: 'cut', tool: 'flat-1' },
+    ],
+  };
+  assert.equal(parseWorkflow(workflow).ok, true);
+
+  assert.deepEqual(problemsOf(parseMachine(1)), ['machine.json: must be an object']);
+  const machine = problemsOf(parseMachine({ schema: 1, id: 'm', name: 'M', workAreaMm: { x: 0, y: 'a', w: 1 } }));
+  assert.ok(machine.includes('workAreaMm.x: must be a number above 0'));
+  assert.ok(machine.includes('workAreaMm.y: must be a number above 0'));
+  assert.ok(machine.includes('workAreaMm.z: required'));
+  assert.ok(machine.includes('workAreaMm.w: unknown field'));
+  assert.ok(
+    problemsOf(parseMachine({ schema: 1, id: 'm', name: 'M', workAreaMm: 3 })).includes(
+      'workAreaMm: must be an object',
+    ),
+  );
+
+  assert.deepEqual(problemsOf(parseTool([])), ['tool.json: must be an object']);
+  const tool = problemsOf(parseTool({ schema: 1, id: 't', name: 'T', kind: 'saw', diameterMm: -1 }));
+  assert.ok(tool.includes('kind: must be "end-mill", "drill" or "v-bit"'));
+  assert.ok(tool.includes('diameterMm: must be a number above 0'));
+
+  assert.deepEqual(problemsOf(parseWorkflow(null)), ['workflow.json: must be an object']);
+  assert.ok(problemsOf(parseWorkflow({ ...workflow, steps: [] })).includes('steps: must be a non-empty array'));
+  const steps = problemsOf(
+    parseWorkflow({ ...workflow, steps: [7, { name: '', operation: 'glue', tool: 'Bad Tool' }] }),
+  );
+  assert.ok(steps.includes('steps[0]: must be an object'));
+  assert.ok(steps.includes('steps[1].name: must be a non-empty string'));
+  assert.ok(steps.includes('steps[1].operation: must be "drill" or "cut"'));
+  assert.ok(steps.some((p) => p.startsWith('steps[1].tool:')));
 });
 
 test('splitPartRef reads id@revision and refuses anything else', () => {
