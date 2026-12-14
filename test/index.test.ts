@@ -21,6 +21,7 @@ test('the entry point exports the parsers, the validator and the file writes', (
     'splitPartRef',
     'unlinkFile',
     'uploadFile',
+    'uploadModel',
     'validateFolder',
   ]);
 });
