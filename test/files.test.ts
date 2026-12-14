@@ -10,6 +10,7 @@ import {
   referencesTo,
   unlinkFile,
   uploadFile,
+  uploadModel,
   validateFolder,
   type ApprovalCard,
   type Store,
@@ -52,6 +53,51 @@ test('upload stores <sha256>.<ext> and adds a new part revision after approval',
   );
   assert.deepEqual(validateFolder(store.dataRoot), []);
   assert.deepEqual(referencesTo(store, hashOf(B)), ['bracket@2']);
+});
+
+test('a model upload stores source and exports by hash as the next revision; a changed parameter is another', async () => {
+  const { store, cards } = setup(true);
+  const exports = ['stl', '3mf', 'step'].map((ext) => ({ name: `bracket.${ext}`, bytes: Buffer.from(`1 ${ext}`) }));
+  const source = { name: 'bracket.py', bytes: Buffer.from('length = 40') };
+  const first = await uploadModel(store, { part: 'bracket', source, parameters: { length: 40 }, exports });
+  assert.equal(first.revision, 2);
+  assert.equal(first.sha256['bracket.py'], hashOf(source.bytes));
+  assert.equal(cards.length, 1);
+  assert.equal(readdirSync(store.filesRoot).length, 5);
+  assert.deepEqual(validateFolder(store.dataRoot), []);
+  assert.deepEqual(referencesTo(store, hashOf(source.bytes)), ['bracket@2']);
+  assert.deepEqual(referencesTo(store, hashOf(exports[2]!.bytes)), ['bracket@2']);
+
+  const longer = exports.map((file) => ({ ...file, bytes: Buffer.from(`2 ${file.name}`) }));
+  const second = await uploadModel(store, {
+    part: 'bracket',
+    source: { ...source, bytes: Buffer.from('length = 45') },
+    parameters: { length: 45 },
+    exports: longer,
+  });
+  assert.equal(second.revision, 3);
+  assert.deepEqual(validateFolder(store.dataRoot), []);
+  assert.equal(readdirSync(store.filesRoot).length, 9);
+});
+
+test('a model upload missing an export or without approval writes nothing', async () => {
+  const source = { name: 'bracket.py', bytes: Buffer.from('length = 40') };
+  const stl = { name: 'bracket.stl', bytes: Buffer.from('stl') };
+  const refused = setup(true);
+  await assert.rejects(
+    uploadModel(refused.store, { part: 'bracket', source, parameters: { length: 40 }, exports: [stl] }),
+    /needs a \.3mf export/,
+  );
+  assert.equal(refused.cards.length, 0);
+  assert.equal(readdirSync(refused.store.filesRoot).length, 1);
+
+  const unapproved = setup(false);
+  const exports = ['stl', '3mf', 'step'].map((ext) => ({ name: `bracket.${ext}`, bytes: Buffer.from(ext) }));
+  await assert.rejects(
+    uploadModel(unapproved.store, { part: 'bracket', source, parameters: { length: 40 }, exports }),
+    /not approved/,
+  );
+  assert.equal(readdirSync(unapproved.store.filesRoot).length, 1);
 });
 
 test('upload without approval writes nothing', async () => {
@@ -218,4 +264,21 @@ test('unlink refuses the cut file of a milled revision', async () => {
   const { store, cards } = milled(true);
   await assert.rejects(unlinkFile(store, { part: 'plate', revision: 1, sha256: hashOf(B) }), /cut file of plate@1/);
   assert.equal(cards.length, 0);
+});
+
+test("unlink refuses a model revision's STL, 3MF or STEP export, which the model needs", async () => {
+  const { store, cards } = setup(true);
+  const exports = ['stl', '3mf', 'step', 'png'].map((ext) => ({
+    name: `bracket.${ext}`,
+    bytes: Buffer.from(`m ${ext}`),
+  }));
+  const source = { name: 'bracket.py', bytes: Buffer.from('length = 40') };
+  const { revision } = await uploadModel(store, { part: 'bracket', source, parameters: { length: 40 }, exports });
+  await assert.rejects(
+    unlinkFile(store, { part: 'bracket', revision, sha256: hashOf(exports[0]!.bytes) }),
+    /needs a \.stl export/,
+  );
+  assert.equal(cards.length, 1);
+  await unlinkFile(store, { part: 'bracket', revision, sha256: hashOf(exports[3]!.bytes) });
+  assert.deepEqual(validateFolder(store.dataRoot), []);
 });

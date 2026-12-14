@@ -129,6 +129,47 @@ test('a part rejects empty revisions, gaps, bad hashes and empty file lists', ()
   assert.ok(problems.includes('revisions[3].files[1].name: must be a non-empty string'));
 });
 
+test('a model revision names its source and parameters and has an STL, a 3MF and a STEP', () => {
+  const exports = ['stl', '3mf', 'step'].map((ext, i) => ({
+    sha256: `sha256:${String(i).repeat(64)}`,
+    name: `arm.${ext}`,
+  }));
+  const model = { source: { sha256: HASH, name: 'arm.py' }, parameters: { length: 40, hole_diameter: 3.4 } };
+  const part = (rev: object) => ({
+    schema: 1,
+    id: 'arm',
+    name: 'Arm',
+    revisions: [{ revision: 1, files: exports, ...rev }],
+  });
+  assert.equal(parsePart(part({ model })).ok, true);
+  const bad = problemsOf(
+    parsePart(
+      part({
+        files: [exports[0]],
+        model: { source: { sha256: HASH, name: 'arm.txt' }, parameters: { Length: 'x', ok: Infinity } },
+      }),
+    ),
+  );
+  assert.ok(bad.includes('revisions[0].files: a model revision needs a .3mf export'));
+  assert.ok(bad.includes('revisions[0].files: a model revision needs a .step export'));
+  assert.ok(bad.some((p) => p.startsWith('revisions[0].model.source.name:')));
+  assert.ok(bad.some((p) => p.startsWith('revisions[0].model.parameters.Length: name must match')));
+  assert.ok(bad.includes('revisions[0].model.parameters.Length: must be a number'));
+  assert.ok(bad.includes('revisions[0].model.parameters.ok: must be a number'));
+  assert.ok(
+    problemsOf(parsePart(part({ model: { source: model.source, parameters: {} } }))).includes(
+      'revisions[0].model.parameters: must be an object with at least one named parameter',
+    ),
+  );
+  assert.ok(problemsOf(parsePart(part({ model: 3 }))).includes('revisions[0].model: must be an object'));
+  assert.ok(problemsOf(parsePart(part({ model: {} }))).includes('revisions[0].model.source: required'));
+  const milled = {
+    ...part({ model, cutFile: { sha256: HASH, name: 'arm.dxf' } }),
+    process: 'milled',
+  };
+  assert.ok(problemsOf(parsePart(milled)).includes('revisions[0].model: only a printed part has one'));
+});
+
 test('a milled part names its cut file by hash; a printed part has none', () => {
   const files = [{ sha256: HASH, name: 'plate.step' }];
   const cutFile = { sha256: HASH, name: 'plate.dxf' };

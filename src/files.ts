@@ -114,7 +114,11 @@ export function referencesTo(store: Store, sha256: string): string[] {
       continue;
     }
     for (const rev of part.revisions) {
-      if (rev.files.some((file) => file.sha256 === sha256) || rev.cutFile?.sha256 === sha256) {
+      if (
+        rev.files.some((file) => file.sha256 === sha256) ||
+        rev.cutFile?.sha256 === sha256 ||
+        rev.model?.source.sha256 === sha256
+      ) {
         refs.push(`${part.id}@${rev.revision}`);
       }
     }
@@ -158,21 +162,64 @@ export async function uploadFile(
   const now = readPart(store, input.part);
   if (now.revisions.length !== part.revisions.length) throw new Error(`part "${part.id}" changed during the approval`);
 
+  putBytes(store, sha256, ext, input.bytes);
+  now.revisions.push(next);
+  writePart(store, now);
+  return { sha256, revision };
+}
+
+// Stores the bytes as `<sha256>.<ext>`. Same hash means the same bytes: an existing file is kept, never
+// overwritten, once its bytes check out.
+function putBytes(store: Store, sha256: string, ext: string, bytes: Buffer): void {
   mkdirSync(store.filesRoot, { recursive: true });
   const hex = hexOf(sha256);
   const stored = storedName(store, hex);
   if (stored) {
-    // Same hash means the same bytes: an existing file is kept, never overwritten, once its bytes check out.
     const path = join(store.filesRoot, stored);
     if (!lstatSync(path).isFile() || sha256Of(readFileSync(path)) !== sha256) {
       throw new Error(`${stored} in the files folder does not match its hash`);
     }
   } else {
-    writeAtomic(join(store.filesRoot, `${hex}.${ext}`), input.bytes, 'wx');
+    writeAtomic(join(store.filesRoot, `${hex}.${ext}`), bytes, 'wx');
   }
+}
+
+type Named = { name: string; bytes: Buffer };
+
+// Adds a parametric part's next revision (F-006-T01): the build123d source, its named parameters and the
+// STL, 3MF and STEP the model exported, every file stored by hash. Needs approval.
+export async function uploadModel(
+  store: Store,
+  input: { part: string; source: Named; parameters: Record<string, number>; exports: Named[]; material?: string },
+): Promise<{ revision: number; sha256: Record<string, string> }> {
+  const part = readPart(store, input.part);
+  const all = [input.source, ...input.exports].map((file) => ({
+    ...file,
+    ext: extOf(file.name),
+    sha256: sha256Of(file.bytes),
+  }));
+  const revision = part.revisions.length + 1;
+  const toFile = (file: (typeof all)[number]): PartFile => ({ sha256: file.sha256, name: file.name });
+  const next = {
+    revision,
+    files: all.slice(1).map(toFile),
+    ...(input.material ? { material: input.material } : {}),
+    model: { source: toFile(all[0]!), parameters: input.parameters },
+  };
+  // Checked before the card, so an invalid model never reaches approval or the disk.
+  checkPart({ ...part, revisions: [...part.revisions, next] });
+  const card: ApprovalCard = {
+    action: 'upload',
+    summary: `Add model ${input.source.name} with ${all.length - 1} exports as ${part.id}@${revision}`,
+    refers: [],
+  };
+  if (!(await store.approve(card))) throw new Error('upload was not approved');
+  const now = readPart(store, input.part);
+  if (now.revisions.length !== part.revisions.length) throw new Error(`part "${part.id}" changed during the approval`);
+  for (const file of all) putBytes(store, file.sha256, file.ext, file.bytes);
   now.revisions.push(next);
   writePart(store, now);
-  return { sha256, revision };
+  return { revision, sha256: Object.fromEntries(all.map((file) => [file.name, file.sha256])) };
 }
 
 // Removes the reference to a file from one revision. The bytes stay in the files folder. Needs approval.
@@ -190,6 +237,13 @@ export async function unlinkFile(
     throw new Error(`${part.id}@${rev.revision} does not list ${input.sha256}`);
   }
   if (rev.files.length === 1) throw new Error(`${part.id}@${rev.revision} would be left with no file`);
+  // Checked before the card, so the unlink never leaves an invalid part (a model revision keeps its exports).
+  checkPart({
+    ...part,
+    revisions: part.revisions.map((r) =>
+      r === rev ? { ...r, files: r.files.filter((file) => file.sha256 !== input.sha256) } : r,
+    ),
+  });
   const card: ApprovalCard = {
     action: 'unlink',
     summary: `Unlink ${input.sha256} from ${part.id}@${rev.revision} (the bytes stay)`,
