@@ -28,10 +28,20 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 - A version folder may also hold `wiring.json` and `layout.json` (the drawing a build view needs). `wiring.json` is `{schema, parts: [{id, name, pads: [{id, label}]}], wires: [{from, to}]}`; a wire end is `<part id>.<pad id>` and must name an existing pad, and the two ends differ. `layout.json` is `{schema, positions: [{id, x, y}], stacks: [{id, parts}]}`: `positions` are exactly `m1` to `m4` in Betaflight order (m1 rear right, m2 front right, m3 rear left, m4 front left), `x`, `y` in millimetres from the centre (x right, y front); a stack lists wiring part ids from the bottom up, and each must be in `wiring.json`, which a `layout.json` needs.
 - A version is `draft` or `frozen`. A frozen `version.json` carries `bomSha256`, the hash of `bom.json`'s bytes, and the validator fails when the BOM no longer matches (owner 2026-12-10, Q2).
 
+## The MCP server
+
+`node src/mcp.ts <data-folder> <files-folder>` speaks MCP (JSON-RPC, one message per line) over stdio, read-only, with two tools; inputs and outputs are validated and a failure is a tool error:
+
+- `blueprint_lookup {blueprint, version?}`: the version's printed parts (part id, name, revision, count, positions, material) and bought parts; the newest version when `version` is omitted.
+- `part_file {blueprint, version?, part?, position?}`: one printed part's files, found by part id or name (any case) and/or position `m1` to `m4`; each file's `path` is `<files-folder>/<sha256 hex>`. More than one match is an error that names them.
+
+Side and print profile name are not in the format yet, so these tools do not return them; they need a format change first.
+
 ## Where things are
 
 ```
-src/         the format's schemas and validator (library and command)
+src/         the format's schemas and validator, the store and the MCP server
+src/mcp.ts   the MCP server (stdio); src/store.ts the read tools it calls
 test/        node --test tests, with invented data only
 docs/        backlog, rules, style guide, agent procedures, audits, archive
 docs/work/   backlog record and step sources (docs/BACKLOG.md is built from them)
