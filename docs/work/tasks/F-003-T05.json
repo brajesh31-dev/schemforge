@@ -7,6 +7,7 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\"",
+    "Owner 2026-12-14 in chat, asked whether a personal iCloud account is fine on this work Mac: \"i will try\". The step stays the owner's; the iCloud Drive check and how to turn it on stay as written",
     "Checked 2026-12-14 by the agent: `~/Library/Mobile Documents/com~apple~CloudDocs` does not exist on this Mac, so iCloud Drive is off or the Mac is not signed in to iCloud",
     "1. Paste in Terminal: `ls -d \"$HOME/Library/Mobile Documents/com~apple~CloudDocs\"`. Expected: the path is printed. If it says `No such file or directory`: System Settings > your name > iCloud > iCloud Drive > turn on (sign in with your Apple ID first if asked), wait a minute, paste the command again",
     "2. Paste: `mkdir -p \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints\" && plutil -lint ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`. Expected: `...io.voidbrain.blueprints-backup.plist: OK`",
@@ -50,6 +51,10 @@
   "prs": [
     {
       "pr": 30,
+      "note": "owner answers 2026-12-14 recorded"
+    },
+    {
+      "pr": 31,
       "note": "owner answers 2026-12-14 recorded"
     }
   ],
