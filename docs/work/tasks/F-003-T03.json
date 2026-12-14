@@ -10,7 +10,8 @@
     "Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's part of F-003-T02: run the restore drill from the off-host copy"
   ],
   "dependsOn": [
-    "F-003-T02"
+    "F-003-T02",
+    "F-003-T04"
   ],
   "resources": [
     "src/**",

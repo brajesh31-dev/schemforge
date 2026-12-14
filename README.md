@@ -56,7 +56,27 @@ npm run backup -- backup <files-folder> <off-host-folder>    # the nightly copy
 npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill: off-host copy back to the files folder
 ```
 
-The nightly schedule is the Mac's own (a `launchd` job or a `cron` line running the first command at night); it is set up with the off-host folder, which is the owner's choice. The restore drill is the owner's step (F-003-T03): restore into an empty folder, then run the validator and open a part.
+Backup refuses an off-host folder that does not exist (a disk or share not mounted) instead of creating it; restore creates the files folder. Entries that are not stored files are listed as skipped.
+
+The nightly schedule is the owner's step (F-003-T04): `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`, with the checkout, files folder and off-host folder filled in, then `launchctl bootstrap gui/$(id -u) <that plist>`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>io.voidbrain.blueprints-backup</string>
+  <key>WorkingDirectory</key><string>/path/to/Blueprints</string>
+  <key>ProgramArguments</key><array>
+    <string>/opt/homebrew/bin/node</string><string>src/backup-cli.ts</string><string>backup</string>
+    <string>/path/to/files-folder</string><string>/path/to/off-host-folder</string>
+  </array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/blueprints-backup.log</string>
+  <key>StandardErrorPath</key><string>/tmp/blueprints-backup.log</string>
+</dict></plist>
+```
+
+The restore drill is the owner's step (F-003-T03): restore into an empty folder, then run the validator and open a part.
 
 ## Where things are
 

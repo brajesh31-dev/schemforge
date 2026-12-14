@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { copyFiles } from '../src/index.ts';
 
 const backupFiles = copyFiles; // files folder to the off-host folder
-const restoreFiles = copyFiles; // the off-host folder back to a files folder
+const restoreFiles = (from: string, to: string) => copyFiles(from, to, { create: true }); // the off-host folder back to a files folder
 
 const A = Buffer.from('invented bytes A');
 const B = Buffer.from('invented bytes B');
@@ -21,8 +21,25 @@ function setup(): { files: string; off: string } {
   mkdirSync(files);
   writeFileSync(join(files, `${hex(A)}.stl`), A);
   writeFileSync(join(files, `${hex(B)}.3mf`), B);
+  mkdirSync(join(root, 'off-host'));
   return { files, off: join(root, 'off-host') };
 }
+
+test('a missing off-host folder (a disk not mounted) is a problem, and nothing is created', () => {
+  const { files, off } = setup();
+  const missing = join(off, 'not-mounted');
+  assert.match(backupFiles(files, missing).problems.join(), /does not exist/);
+  assert.equal(existsSync(missing), false);
+});
+
+test('a link in the files folder is reported as not a plain file and not copied', () => {
+  const { files, off } = setup();
+  const name = `${'0'.repeat(64)}.stl`;
+  symlinkSync(join(files, `${hex(A)}.stl`), join(files, name));
+  const report = backupFiles(files, off);
+  assert.match(report.problems.join(), /not a plain file/);
+  assert.equal(existsSync(join(off, name)), false);
+});
 
 test('the nightly copy writes every file and a second run copies nothing', () => {
   const { files, off } = setup();

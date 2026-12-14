@@ -24,10 +24,16 @@ function isFileWithHash(path: string, hex: string): boolean {
 
 // The nightly copy is copyFiles(filesFolder, offHost); the restore drill is copyFiles(offHost, filesFolder).
 // Copies the files `from` has and `to` lacks, each checked by hash: the source before the copy, the copy after it.
-export function copyFiles(from: string, to: string): CopyReport {
+// The off-host folder must already exist (`create` false): a disk or share that is not mounted is a problem, never a
+// new local folder. The restore drill may create the files folder.
+export function copyFiles(from: string, to: string, options: { create?: boolean } = {}): CopyReport {
   const report: CopyReport = { copied: [], present: [], skipped: [], problems: [] };
   if (!existsSync(from)) {
     report.problems.push(`${from} does not exist`);
+    return report;
+  }
+  if (!existsSync(to) && !options.create) {
+    report.problems.push(`${to} does not exist (is the disk mounted?)`);
     return report;
   }
   mkdirSync(to, { recursive: true });
@@ -35,6 +41,10 @@ export function copyFiles(from: string, to: string): CopyReport {
     const hex = STORED.exec(name)?.[1];
     if (!hex) {
       report.skipped.push(name);
+      continue;
+    }
+    if (!lstatSync(join(from, name)).isFile()) {
+      report.problems.push(`${name} in ${from} is not a plain file (a link or a folder): not copied`);
       continue;
     }
     if (!isFileWithHash(join(from, name), hex)) {
