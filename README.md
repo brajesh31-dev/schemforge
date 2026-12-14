@@ -47,6 +47,17 @@ Side and print profile name are not in the format yet, so these tools do not ret
 
 The MCP tools that expose these come with the server (F-002).
 
+### The nightly copy and the restore drill
+
+`src/backup.ts` and `src/backup-cli.ts` (F-003-T02) copy the files folder to the off-host folder chosen for 🚁 FPVBuddy (Q1b). Each source file is checked against the hash in its name before the copy, and each copy after it; a file already in the target is checked and never overwritten, so a damaged one is reported, not replaced. The command exits 1 and lists the problems when any check fails:
+
+```bash
+npm run backup -- backup <files-folder> <off-host-folder>    # the nightly copy
+npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill: off-host copy back to the files folder
+```
+
+The nightly schedule is the Mac's own (a `launchd` job or a `cron` line running the first command at night); it is set up with the off-host folder, which is the owner's choice. The restore drill is the owner's step (F-003-T03): restore into an empty folder, then run the validator and open a part.
+
 ## Where things are
 
 ```
