@@ -142,15 +142,15 @@ test('blueprint_lookup returns the newest version with counts, materials and pos
   });
 });
 
-test('part_file resolves by name, id or position and returns hash-named paths', async () => {
+test('part_file resolves by name, id or position and returns stored <hex>.<ext> paths', async () => {
   await withData(async (root) => {
     const byName = (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'tail FIN' })).structuredContent;
     assert.equal(byName.revision, 2);
     assert.equal(byName.files[0].name, 'fin.stl');
-    assert.equal(byName.files[0].path, `/files/${'e'.repeat(64)}`);
+    assert.equal(byName.files[0].path, `/files/${'e'.repeat(64)}.stl`);
     const byPosition = (await call(root, 'part_file', { blueprint: 'toy-glider', position: 'm3' })).structuredContent;
     assert.equal(byPosition.part, 'wing-rib');
-    assert.equal(byPosition.files[0].path, `/files/${HEX}`);
+    assert.equal(byPosition.files[0].path, `/files/${HEX}.stl`);
     assert.equal(
       (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'wing-rib', position: 'm2' })).isError,
       undefined,
