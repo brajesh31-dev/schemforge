@@ -90,10 +90,10 @@ test('unlink removes only the reference and keeps the bytes', async () => {
   assert.ok(existsSync(join(store.filesRoot, `${hashOf(A).slice(7)}.stl`)));
 });
 
-test('unlink needs approval, a listed file and keeps one file per revision', async () => {
-  const denied = setup(false);
+test('unlink keeps one file per revision and needs a listed file and a known revision', async () => {
+  const last = setup(true);
   await assert.rejects(
-    unlinkFile(denied.store, { part: 'bracket', revision: 1, sha256: hashOf(A) }),
+    unlinkFile(last.store, { part: 'bracket', revision: 1, sha256: hashOf(A) }),
     /left with no file/,
   );
   const { store } = setup(true);
@@ -125,4 +125,46 @@ test('purge without approval keeps the bytes; an unknown or malformed hash fails
   assert.equal(readdirSync(store.filesRoot).length, 1);
   await assert.rejects(purgeFile(store, { sha256: hashOf(B) }), /not in the files folder/);
   await assert.rejects(purgeFile(store, { sha256: 'abc' }), /not a sha256/);
+});
+
+test('a part id is checked before it becomes a path', async () => {
+  const { store, cards } = setup(true);
+  await assert.rejects(uploadFile(store, { part: '../../x', name: 'x.stl', bytes: B }), /not a part id/);
+  await assert.rejects(unlinkFile(store, { part: '../bracket', revision: 1, sha256: hashOf(A) }), /not a part id/);
+  assert.equal(cards.length, 0);
+});
+
+test('an invalid file name is refused before the card, leaving no orphan bytes', async () => {
+  const { store, cards } = setup(true);
+  await assert.rejects(uploadFile(store, { part: 'bracket', name: 'a/b.stl', bytes: B }), /invalid part/);
+  assert.equal(cards.length, 0);
+  assert.equal(readdirSync(store.filesRoot).length, 1);
+});
+
+test('a stored file whose bytes do not match its hash is never referenced', async () => {
+  const { store } = setup(true);
+  writeFileSync(join(store.filesRoot, `${hashOf(B).slice(7)}.stl`), 'truncated');
+  await assert.rejects(uploadFile(store, { part: 'bracket', name: 'b.stl', bytes: B }), /does not match its hash/);
+  assert.deepEqual(referencesTo(store, hashOf(B)), []);
+});
+
+test('a part changed while the card was open is not overwritten', async () => {
+  const { store } = setup(true);
+  const path = join(store.dataRoot, 'parts', 'bracket', 'part.json');
+  store.approve = async () => {
+    const part = JSON.parse(readFileSync(path, 'utf8'));
+    part.revisions.push({ revision: 2, files: [{ sha256: hashOf(A), name: 'other.stl' }] });
+    writeFileSync(path, JSON.stringify(part));
+    return true;
+  };
+  await assert.rejects(uploadFile(store, { part: 'bracket', name: 'b.stl', bytes: B }), /changed during the approval/);
+  assert.equal(JSON.parse(readFileSync(path, 'utf8')).revisions.length, 2);
+});
+
+test('a purge card lists an unreadable part instead of failing', async () => {
+  const { store, cards } = setup(true);
+  mkdirSync(join(store.dataRoot, 'parts', 'broken'));
+  writeFileSync(join(store.dataRoot, 'parts', 'broken', 'part.json'), '{');
+  await purgeFile(store, { sha256: hashOf(A) });
+  assert.deepEqual(cards[0]!.refers, ['bracket@1', 'broken (unreadable part.json)']);
 });

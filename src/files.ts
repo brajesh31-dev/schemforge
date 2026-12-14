@@ -2,7 +2,16 @@
 // overwritten; upload and unlink are write tools that run only after an approval; bytes are removed
 // only by a purge the owner approves on a card that lists what still refers to the file.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 import { parsePart, type Part, type PartFile } from './schemas.ts';
@@ -23,9 +32,27 @@ export type Store = {
 
 const EXT = /^[a-z0-9]{1,10}$/;
 const HEX = /^[0-9a-f]{64}$/;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function partFile(store: Store, id: string): string {
+  // The id is checked before it becomes a path: no `..`, no separator.
+  if (!SLUG.test(id)) throw new Error(`not a part id: "${id}"`);
   return join(store.dataRoot, 'parts', id, 'part.json');
+}
+
+// Writes next to the target and renames, so a crash never leaves a partial file under the final name.
+function writeAtomic(file: string, data: string | Buffer, flag?: 'wx'): void {
+  const temp = `${file}.${process.pid}.tmp`;
+  writeFileSync(temp, data);
+  if (flag === 'wx' && existsSync(file)) {
+    rmSync(temp);
+    throw new Error(`${file} already exists`);
+  }
+  renameSync(temp, file);
+}
+
+function sha256Of(bytes: Buffer): string {
+  return `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 }
 
 function readPart(store: Store, id: string): Part {
@@ -36,10 +63,14 @@ function readPart(store: Store, id: string): Part {
   return result.value;
 }
 
-function writePart(store: Store, part: Part): void {
+function checkPart(part: Part): void {
   const result = parsePart(part);
   if (!result.ok) throw new Error(`refusing to write an invalid part: ${result.problems.join('; ')}`);
-  writeFileSync(partFile(store, part.id), `${JSON.stringify(part, null, 2)}\n`);
+}
+
+function writePart(store: Store, part: Part): void {
+  checkPart(part);
+  writeAtomic(partFile(store, part.id), `${JSON.stringify(part, null, 2)}\n`);
 }
 
 function extOf(name: string): string {
@@ -60,18 +91,28 @@ function storedName(store: Store, hex: string): string | undefined {
   return readdirSync(store.filesRoot).find((entry) => entry.startsWith(`${hex}.`));
 }
 
-function allParts(store: Store): Part[] {
+function allParts(store: Store): (Part | string)[] {
   const dir = join(store.dataRoot, 'parts');
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(partFile(store, entry.name)))
-    .map((entry) => readPart(store, entry.name));
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => {
+      try {
+        return readPart(store, entry.name);
+      } catch {
+        return entry.name;
+      }
+    });
 }
 
-// Every `part@revision` whose files list the hash.
+// Every `part@revision` whose files list the hash; a part that cannot be read is listed as such, never skipped.
 export function referencesTo(store: Store, sha256: string): string[] {
   const refs: string[] = [];
   for (const part of allParts(store)) {
+    if (typeof part === 'string') {
+      refs.push(`${part} (unreadable part.json)`);
+      continue;
+    }
     for (const rev of part.revisions) {
       if (rev.files.some((file) => file.sha256 === sha256)) refs.push(`${part.id}@${rev.revision}`);
     }
@@ -79,34 +120,47 @@ export function referencesTo(store: Store, sha256: string): string[] {
   return refs;
 }
 
-// Stores the bytes under their hash and adds them as the part's next revision. Needs approval.
+// Stores the bytes under their hash and adds them as the part's next revision, which holds only this file.
+// Needs approval.
 export async function uploadFile(
   store: Store,
   input: { part: string; name: string; bytes: Buffer; material?: string },
 ): Promise<{ sha256: string; revision: number }> {
   const part = readPart(store, input.part);
   const ext = extOf(input.name);
-  const sha256 = `sha256:${createHash('sha256').update(input.bytes).digest('hex')}`;
+  const sha256 = sha256Of(input.bytes);
   const latest = part.revisions[part.revisions.length - 1]!;
   if (latest.files.some((file) => file.sha256 === sha256)) {
     throw new Error(`part "${part.id}" revision ${latest.revision} already has this file`);
   }
   const revision = part.revisions.length + 1;
+  const file: PartFile = { sha256, name: input.name };
+  const next = { revision, files: [file], ...(input.material ? { material: input.material } : {}) };
+  // The new part is checked before the card, so an invalid name or material never reaches approval or the disk.
+  checkPart({ ...part, revisions: [...part.revisions, next] });
   const card: ApprovalCard = {
     action: 'upload',
     summary: `Add ${input.name} (${sha256}) as ${part.id}@${revision}`,
     refers: [],
   };
   if (!(await store.approve(card))) throw new Error('upload was not approved');
+  const now = readPart(store, input.part);
+  if (now.revisions.length !== part.revisions.length) throw new Error(`part "${part.id}" changed during the approval`);
 
   mkdirSync(store.filesRoot, { recursive: true });
-  // Same hash means the same bytes: an existing file is kept as it is, never overwritten.
-  if (!storedName(store, hexOf(sha256))) {
-    writeFileSync(join(store.filesRoot, `${hexOf(sha256)}.${ext}`), input.bytes, { flag: 'wx' });
+  const hex = hexOf(sha256);
+  const stored = storedName(store, hex);
+  if (stored) {
+    // Same hash means the same bytes: an existing file is kept, never overwritten, once its bytes check out.
+    const path = join(store.filesRoot, stored);
+    if (!lstatSync(path).isFile() || sha256Of(readFileSync(path)) !== sha256) {
+      throw new Error(`${stored} in the files folder does not match its hash`);
+    }
+  } else {
+    writeAtomic(join(store.filesRoot, `${hex}.${ext}`), input.bytes, 'wx');
   }
-  const file: PartFile = { sha256, name: input.name };
-  part.revisions.push({ revision, files: [file], ...(input.material ? { material: input.material } : {}) });
-  writePart(store, part);
+  now.revisions.push(next);
+  writePart(store, now);
   return { sha256, revision };
 }
 
