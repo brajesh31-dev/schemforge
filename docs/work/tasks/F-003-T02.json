@@ -4,7 +4,7 @@
   "parent": "F-003",
   "title": "Nightly copy to the off-host folders, checked by hash; restore drill",
   "goal": "A lost Mac does not lose the part files",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "A nightly copy of the files folder to the off-host folder chosen for FPVBuddy (fpvbuddy:F-016-T02, Q1b)",
@@ -47,5 +47,10 @@
   "areas": [
     "designs-and-mcp"
   ],
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 24
+    }
+  ]
 }
