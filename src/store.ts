@@ -7,8 +7,8 @@ import { parseBlueprint, parseBom, parsePart, parseVersion, splitPartRef, type P
 
 export class ToolError extends Error {}
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const VERSION_ID = /^\d+(?:\.\d+)*$/;
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const VERSION_ID = /^\d+(?:\.\d+)*$/;
 const POSITION = /^m[1-4]$/;
 
 export type PartInfo = {
@@ -44,7 +44,7 @@ function readJson<T>(file: string, parse: (input: unknown) => Result<T>): T {
   return result.value;
 }
 
-function checkText(input: Record<string, unknown>, key: string, re?: RegExp): string | undefined {
+export function checkText(input: Record<string, unknown>, key: string, re?: RegExp): string | undefined {
   const value = input[key];
   if (value === undefined) return undefined;
   if (typeof value !== 'string' || value.trim() === '' || (re && !re.test(value))) {
@@ -53,7 +53,7 @@ function checkText(input: Record<string, unknown>, key: string, re?: RegExp): st
   return value;
 }
 
-function checkInput(input: unknown, allowed: string[]): Record<string, unknown> {
+export function checkInput(input: unknown, allowed: string[]): Record<string, unknown> {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     throw new ToolError('input: must be an object');
   }
@@ -94,7 +94,7 @@ function loadParts(root: string, ids: string[]): Map<string, Part> {
   return parts;
 }
 
-function load(root: string, blueprintId: string | undefined, versionId: string | undefined) {
+export function load(root: string, blueprintId: string | undefined, versionId: string | undefined) {
   if (!blueprintId) throw new ToolError('blueprint: required');
   const version = pickVersion(root, blueprintId, versionId);
   const base = join(root, 'blueprints', blueprintId);
