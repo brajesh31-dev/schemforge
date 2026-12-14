@@ -6,6 +6,7 @@ import * as blueprints from '../src/index.ts';
 test('the entry point exports the parsers, the validator and the file writes', () => {
   assert.deepEqual(Object.keys(blueprints).sort(), [
     'copyFiles',
+    'extOf',
     'parseBlueprint',
     'parseBom',
     'parseLayout',
