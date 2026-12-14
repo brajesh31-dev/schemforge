@@ -27,10 +27,11 @@ const WIRING = {
 const LAYOUT = {
   schema: 1,
   positions: [
-    { id: 'm1', x: 40, y: -40 },
+    // x forward, y right, millimetres from the frame centre (aircraft convention, owner 2026-12-14)
+    { id: 'm1', x: -40, y: 40 },
     { id: 'm2', x: 40, y: 40 },
     { id: 'm3', x: -40, y: -40 },
-    { id: 'm4', x: -40, y: 40 },
+    { id: 'm4', x: 40, y: -40 },
   ],
   stacks: [{ id: 'main', parts: ['toy-board'] }],
 };
@@ -81,13 +82,17 @@ test('a wire must join two different pads that exist', () => {
     { from: 'toy-board.m1', to: 'toy-board.m1' },
     { from: 'toy-board.nope', to: 'ghost.w1' },
     { from: 'not a pad', to: 'toy-board.gnd' },
+    { from: 'toy-board.m1', to: 'toy-motor-a.w1' },
+    { from: 'toy-motor-a.w1', to: 'toy-board.m1' },
   ];
   assert.deepEqual(problemsOf(parseWiring({ ...WIRING, wires })), [
     'wires[0].to: a wire needs two pads',
     'wires[1].from: unknown pad "toy-board.nope"',
     'wires[1].to: unknown pad "ghost.w1"',
     'wires[2].from: "not a pad" does not match /^([a-z0-9]+(?:-[a-z0-9]+)*)\\.([a-z0-9]+(?:-[a-z0-9]+)*)$/',
+    'wires[4]: joins the same pads as an earlier wire',
   ]);
+  assert.deepEqual(problemsOf(parseWiring({ ...WIRING, parts: [], wires: [] })), ['parts: must be a non-empty array']);
 });
 
 test('layout needs m1 to m4 in Betaflight order, numeric coordinates and distinct stacks', () => {
@@ -101,6 +106,21 @@ test('layout needs m1 to m4 in Betaflight order, numeric coordinates and distinc
     'positions[1].id: must be "m2" (Betaflight order m1 to m4)',
     'positions[3].x: must be a number',
   ]);
+  // Each motor sits in its own quadrant of x forward, y right; a flipped sign or a zero is refused.
+  const sides = ['rear right', 'front right', 'rear left', 'front left'];
+  LAYOUT.positions.forEach((motor, i) => {
+    for (const wrong of [
+      { ...motor, x: -motor.x },
+      { ...motor, y: -motor.y },
+      { ...motor, x: 0 },
+      { ...motor, y: 0 },
+    ]) {
+      const positions = LAYOUT.positions.map((p, j) => (j === i ? wrong : p));
+      assert.deepEqual(problemsOf(parseLayout({ ...LAYOUT, positions })), [
+        `positions[${i}]: ${motor.id} is ${sides[i]}, so x must be ${motor.x > 0 ? 'above' : 'below'} 0 and y ${motor.y > 0 ? 'above' : 'below'} 0 (x forward, y right)`,
+      ]);
+    }
+  });
   const stacks = [
     { id: 'main', parts: ['toy-board', 'toy-board'] },
     { id: 'main', parts: [] },
@@ -134,7 +154,7 @@ test('across the folder: the drawing files are optional, parse, and layout stack
       ...LAYOUT,
       stacks: [{ id: 'main', parts: ['ghost'] }],
     });
-    write(root, 'blueprints/toy-glider/v1.0/wiring.json', { schema: 1, parts: [] });
+    write(root, 'blueprints/toy-glider/v1.0/wiring.json', { schema: 1, parts: [WIRING.parts[0]] });
     assert.deepEqual(validateFolder(root), ['blueprints/toy-glider/v1.0/wiring.json: wires: required']);
 
     write(root, 'blueprints/toy-glider/v1.0/wiring.json', { ...WIRING, parts: [WIRING.parts[0]], wires: [] });

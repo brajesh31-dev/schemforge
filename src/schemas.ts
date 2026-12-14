@@ -205,12 +205,16 @@ export type Wiring = { schema: 1; parts: WiringPart[]; wires: WiringWire[] };
 
 // layout.json (F-005-T01): the top view. `positions` are the motors m1 to m4 in Betaflight order
 // (m1 rear right, m2 front right, m3 rear left, m4 front left) with x, y in millimetres from the
-// centre (x to the right, y to the front); a stack lists wiring part ids from the bottom up.
+// frame centre, in the aircraft (flight-controller) convention: x forward, y right, z down (owner
+// 2026-12-14, "ok aircraft"; the top view stores no z); a stack lists wiring part ids from the bottom up.
 export type LayoutPosition = { id: string; x: number; y: number };
 export type LayoutStack = { id: string; parts: string[] };
 export type Layout = { schema: 1; positions: LayoutPosition[]; stacks: LayoutStack[] };
 
 const MOTOR_POSITIONS = ['m1', 'm2', 'm3', 'm4'];
+// The quadrant of each motor in x forward, y right: [sign of x, sign of y].
+const MOTOR_QUADRANTS: Record<string, [number, number]> = { m1: [-1, 1], m2: [1, 1], m3: [-1, -1], m4: [1, -1] };
+const MOTOR_SIDES: Record<string, string> = { m1: 'rear right', m2: 'front right', m3: 'rear left', m4: 'front left' };
 
 // A wire end: `<part id>.<pad id>`.
 const PAD_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.([a-z0-9]+(?:-[a-z0-9]+)*)$/;
@@ -222,8 +226,8 @@ export function parseWiring(input: unknown): Result<Wiring> {
   checkSchemaVersion(input, '', problems);
   const pads = new Set<string>();
   if ('parts' in input) {
-    if (!Array.isArray(input.parts)) {
-      problems.push('parts: must be an array');
+    if (!Array.isArray(input.parts) || input.parts.length === 0) {
+      problems.push('parts: must be a non-empty array');
     } else {
       const ids = new Set<string>();
       input.parts.forEach((part: unknown, i: number) => {
@@ -267,6 +271,7 @@ export function parseWiring(input: unknown): Result<Wiring> {
     if (!Array.isArray(input.wires)) {
       problems.push('wires: must be an array');
     } else {
+      const pairs = new Set<string>();
       input.wires.forEach((wire: unknown, i: number) => {
         const path = `wires[${i}].`;
         if (!isObject(wire)) {
@@ -281,6 +286,12 @@ export function parseWiring(input: unknown): Result<Wiring> {
           }
         }
         if (wire.from !== undefined && wire.from === wire.to) problems.push(`${path}to: a wire needs two pads`);
+        // A wire has no direction: the same two pads, either way round, are one wire.
+        if (typeof wire.from === 'string' && typeof wire.to === 'string') {
+          const pair = [wire.from, wire.to].sort().join(' ');
+          if (pairs.has(pair)) problems.push(`wires[${i}]: joins the same pads as an earlier wire`);
+          pairs.add(pair);
+        }
       });
     }
   }
@@ -309,6 +320,18 @@ export function parseLayout(input: unknown): Result<Layout> {
         }
         for (const axis of ['x', 'y']) {
           if (axis in position && !Number.isFinite(position[axis])) problems.push(`${path}${axis}: must be a number`);
+        }
+        const quadrant = MOTOR_QUADRANTS[MOTOR_POSITIONS[i]!]!;
+        const { x, y } = position as { x?: unknown; y?: unknown };
+        if (
+          position.id === MOTOR_POSITIONS[i] &&
+          Number.isFinite(x) &&
+          Number.isFinite(y) &&
+          (Math.sign(x as number) !== quadrant[0] || Math.sign(y as number) !== quadrant[1])
+        ) {
+          problems.push(
+            `positions[${i}]: ${MOTOR_POSITIONS[i]} is ${MOTOR_SIDES[MOTOR_POSITIONS[i]!]}, so x must be ${quadrant[0] > 0 ? 'above' : 'below'} 0 and y ${quadrant[1] > 0 ? 'above' : 'below'} 0 (x forward, y right)`,
+          );
         }
       });
     }
