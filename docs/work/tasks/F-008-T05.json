@@ -34,7 +34,12 @@
     "ownerKind": "procedure"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 30,
+      "note": "owner answers 2026-12-14 recorded"
+    }
+  ],
   "areas": [
     "designs-and-mcp"
   ],

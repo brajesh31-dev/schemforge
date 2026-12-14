@@ -56,5 +56,11 @@
       "kind": "distinct",
       "why": "The owner uploads the mounting drawing; this step builds the BOM from FPVBuddy and does not wait for it."
     }
+  ],
+  "prs": [
+    {
+      "pr": 30,
+      "note": "owner answers 2026-12-14 recorded"
+    }
   ]
 }
