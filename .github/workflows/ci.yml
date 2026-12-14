@@ -93,6 +93,9 @@ jobs:
       - name: No merge conflict markers in tracked files
         run: npm run check:conflict-markers
 
+      - name: Archive blocks and closure index (F-135, B-160)
+        run: npm run check:archive-recap
+
       - name: Harness template, for the release check below
         # check-harness compares this project with the template's release tags; the template is public, so no token.
         run: |
