@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-003-T04",
+  "parent": "F-003",
+  "title": "Owner: schedule the nightly copy to the off-host folder with launchd",
+  "goal": "Owner: schedule the nightly copy to the off-host folder with launchd",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-14 stewarding F-003-T02: the copy command exists, but a job cannot install a launchd job on the Mac or choose the off-host folder",
+    "The off-host folder is the one the owner chooses for 🚁 FPVBuddy (fpvbuddy:F-016-T02, Q1b); none is chosen yet",
+    "The owner writes ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist as in README.md, \"The nightly copy and the restore drill\", with the files folder and the off-host folder filled in, runs `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`, then `launchctl kickstart gui/$(id -u)/io.voidbrain.blueprints-backup`; expected: /tmp/blueprints-backup.log ends with `backup: N copied, …` and no problem line"
+  ],
+  "dependsOn": [
+    "F-003-T02"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "mcp"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-14: one plist and two launchctl commands; not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "category": "owner-check",
+  "prs": [],
+  "relates": [
+    {
+      "step": "F-003-T02",
+      "kind": "distinct",
+      "why": "One actor per step: the agent built the copy command; the owner schedules it on the Mac."
+    }
+  ]
+}
