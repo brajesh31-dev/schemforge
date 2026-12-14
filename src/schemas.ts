@@ -251,6 +251,7 @@ export function parsePart(input: unknown): Result<Part> {
         if ('material' in rev) checkString(rev, 'material', path, problems);
         if (milled && !('cutFile' in rev)) problems.push(`${path}cutFile: required for a milled part`);
         if (!milled && 'cutFile' in rev) problems.push(`${path}cutFile: only a milled part has one`);
+        if (milled && 'model' in rev) problems.push(`${path}model: only a printed part has one`);
         if ('cutFile' in rev) {
           if (!isObject(rev.cutFile)) {
             problems.push(`${path}cutFile: must be an object`);
