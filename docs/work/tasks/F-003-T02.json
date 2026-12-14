@@ -9,7 +9,8 @@
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "A nightly copy of the files folder to the off-host folder chosen for FPVBuddy (fpvbuddy:F-016-T02, Q1b)",
     "Every copied file checked against its hash",
-    "The owner runs one restore drill and confirms it"
+    "The owner runs one restore drill and confirms it",
+    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: the owner runs"
   ],
   "dependsOn": [
     "F-003-T01"

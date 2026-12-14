@@ -4,12 +4,13 @@
   "parent": "F-001",
   "title": "Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data",
   "goal": "One checked format before any tool reads it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Schemas for blueprint.json, version.json, bom.json, parts/<id>/part.json and sha256 file references, as the evaluation's worked example shows",
     "A validator (library and command) the private data repository can run in its CI",
-    "Tests for valid and invalid invented data; a frozen version rejects changes to its BOM (Q2)"
+    "Tests for valid and invalid invented data; a frozen version rejects changes to its BOM (Q2)",
+    "2026-12-14, closed (closing sweep): #20 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (3 test and 4 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06"
   ],
   "dependsOn": [
     "F-001-T02"
@@ -37,9 +38,9 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-10",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },
@@ -51,6 +52,10 @@
     {
       "pr": 20,
       "note": "implemented; awaiting CI"
+    },
+    {
+      "pr": 34,
+      "note": "closing sweep 2026-12-14"
     }
   ]
 }
