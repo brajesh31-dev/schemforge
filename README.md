@@ -36,6 +36,16 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 
 Side and print profile name are not in the format yet, so these tools do not return them; they need a format change first.
 
+## The files folder
+
+`src/files.ts` (F-003-T01). A part file is stored in the Mac files folder as `<sha256>.<ext>` and never overwritten. Each write takes an approval (`Store.approve`, a card the owner answers) and does nothing without a yes:
+
+- `uploadFile`: stores the bytes under their hash and adds them as the part's next revision; a file with the same hash is kept as it is.
+- `unlinkFile`: removes the reference from one revision only; the bytes stay, and a revision keeps at least one file.
+- `purgeFile`: deletes the bytes for good, on an owner card that lists the `part@revision` entries still referring to the file.
+
+The MCP tools that expose these come with the server (F-002).
+
 ## Where things are
 
 ```
