@@ -1,6 +1,6 @@
 // Validator for a data folder (F-001-T03). Layout under the root:
 //   blueprints/<id>/blueprint.json
-//   blueprints/<id>/<version>/version.json and bom.json
+//   blueprints/<id>/<version>/version.json and bom.json (wiring.json and layout.json optional)
 //   parts/<id>/part.json            (one library for every blueprint)
 //   machines/<id>/machine.json, tools/<id>/tool.json, workflows/<id>/workflow.json   (milling profiles)
 import { createHash } from 'node:crypto';
@@ -10,10 +10,12 @@ import { join } from 'node:path';
 import {
   parseBlueprint,
   parseBom,
+  parseLayout,
   parseMachine,
   parsePart,
   parseTool,
   parseVersion,
+  parseWiring,
   parseWorkflow,
   splitPartRef,
   type Bom,
@@ -147,6 +149,26 @@ export function validateFolder(root: string): Problems {
           if (!known.includes(position))
             problems.push(`${bomLabel}: rows[${i}].positions: "${position}" is not in version.json positions`);
       });
+      // The drawing files are optional; when present they must parse and agree (F-005-T01).
+      const dir = join(base, versionDir);
+      const wiringLabel = `blueprints/${id}/${versionDir}/wiring.json`;
+      const layoutLabel = `blueprints/${id}/${versionDir}/layout.json`;
+      const wiring = existsSync(join(dir, 'wiring.json'))
+        ? load(join(dir, 'wiring.json'), wiringLabel, parseWiring, problems).value
+        : undefined;
+      const layout = existsSync(join(dir, 'layout.json'))
+        ? load(join(dir, 'layout.json'), layoutLabel, parseLayout, problems).value
+        : undefined;
+      if (layout && !existsSync(join(dir, 'wiring.json'))) {
+        problems.push(`${layoutLabel}: wiring.json is missing`);
+      }
+      if (layout && wiring) {
+        const known = new Set(wiring.parts.map((part) => part.id));
+        layout.stacks.forEach((stack, i) => {
+          for (const part of stack.parts)
+            if (!known.has(part)) problems.push(`${layoutLabel}: stacks[${i}].parts: "${part}" is not in wiring.json`);
+        });
+      }
       // Q2: a frozen version rejects any change to its BOM.
       if (version.value?.status === 'frozen' && bom.bytes) {
         if (sha256Of(bom.bytes) !== version.value.bomSha256) {
