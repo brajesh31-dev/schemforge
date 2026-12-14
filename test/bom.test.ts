@@ -92,13 +92,20 @@ async function withData(rows: unknown[], run: (root: string) => Promise<void>): 
 }
 
 async function bomCheck(root: string, args: unknown, fpvbuddy?: string) {
-  const line = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'bom_check', arguments: args } });
+  const line = JSON.stringify({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'tools/call',
+    params: { name: 'bom_check', arguments: args },
+  });
   const reply = await handleMessage(root, '/files', line, fpvbuddy ? { fpvbuddy } : {});
   return (reply?.result ?? {}) as { isError?: boolean; structuredContent?: unknown; content: { text: string }[] };
 }
 
 // The answer 𖣂 NERV reads (nerv:F-159-T07 keeps a byte copy of this file in its join test).
-const CONTRACT = JSON.parse(readFileSync(new URL('fixtures/bom-check-answer.json', import.meta.url), 'utf8')) as unknown;
+const CONTRACT = JSON.parse(
+  readFileSync(new URL('fixtures/bom-check-answer.json', import.meta.url), 'utf8'),
+) as unknown;
 
 test('bom_check: fpv and rc rows against FPVBuddy spares (new and used, any case), others against owned', async () => {
   const fake = await fakeFpvBuddy();
