@@ -168,3 +168,54 @@ test('a purge card lists an unreadable part instead of failing', async () => {
   await purgeFile(store, { sha256: hashOf(A) });
   assert.deepEqual(cards[0]!.refers, ['bracket@1', 'broken (unreadable part.json)']);
 });
+
+// F-008-T01: "plate" is milled; its revision 1 has model A and cut file B (B only as the cut file).
+function milled(answer: boolean): { store: Store; cards: ApprovalCard[] } {
+  const made = setup(answer);
+  const part = {
+    schema: 1,
+    id: 'plate',
+    name: 'Plate',
+    process: 'milled',
+    revisions: [
+      {
+        revision: 1,
+        files: [{ sha256: hashOf(A), name: 'plate.stl' }],
+        cutFile: { sha256: hashOf(B), name: 'plate.dxf' },
+      },
+    ],
+  };
+  mkdirSync(join(made.store.dataRoot, 'parts', 'plate'));
+  writeFileSync(join(made.store.dataRoot, 'parts', 'plate', 'part.json'), JSON.stringify(part));
+  writeFileSync(join(made.store.filesRoot, `${hashOf(B).slice(7)}.dxf`), B);
+  return made;
+}
+
+test('a cut file counts as a reference, so a purge card lists it', async () => {
+  const { store, cards } = milled(false);
+  assert.deepEqual(referencesTo(store, hashOf(B)), ['plate@1']);
+  await assert.rejects(purgeFile(store, { sha256: hashOf(B) }), /not approved/);
+  assert.deepEqual(cards[0]!.refers, ['plate@1']);
+});
+
+test("an upload to a milled part is the new revision's cut file; another kind of file is refused", async () => {
+  const C = Buffer.from('invented bytes C');
+  const refused = milled(true);
+  await assert.rejects(uploadFile(refused.store, { part: 'plate', name: 'plate-v2.stl', bytes: C }), /cut file/);
+  assert.equal(refused.cards.length, 0);
+
+  const { store } = milled(true);
+  assert.deepEqual(await uploadFile(store, { part: 'plate', name: 'plate-v2.svg', bytes: C }), {
+    sha256: hashOf(C),
+    revision: 2,
+  });
+  const part = JSON.parse(readFileSync(join(store.dataRoot, 'parts', 'plate', 'part.json'), 'utf8'));
+  assert.deepEqual(part.revisions[1].cutFile, { sha256: hashOf(C), name: 'plate-v2.svg' });
+  assert.deepEqual(validateFolder(store.dataRoot), []);
+});
+
+test('unlink refuses the cut file of a milled revision', async () => {
+  const { store, cards } = milled(true);
+  await assert.rejects(unlinkFile(store, { part: 'plate', revision: 1, sha256: hashOf(B) }), /cut file of plate@1/);
+  assert.equal(cards.length, 0);
+});

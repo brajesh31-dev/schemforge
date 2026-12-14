@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-008-T04",
+  "parent": "F-008",
+  "title": "A BOM row of kind printed names a printed part only",
+  "goal": "The BOM says how each part is made without contradiction",
+  "status": "planned",
+  "acceptance": [
+    "validateFolder refuses a BOM row of kind printed that names a milled part (or the README records the owner's choice that it may), with a test"
+  ],
+  "dependsOn": [
+    "F-008-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Found in the F-008-T01 review 2026-12-14. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

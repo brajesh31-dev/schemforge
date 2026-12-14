@@ -105,7 +105,7 @@ function allParts(store: Store): (Part | string)[] {
     });
 }
 
-// Every `part@revision` whose files list the hash; a part that cannot be read is listed as such, never skipped.
+// Every `part@revision` whose files or cut file list the hash; a part that cannot be read is listed as such, never skipped.
 export function referencesTo(store: Store, sha256: string): string[] {
   const refs: string[] = [];
   for (const part of allParts(store)) {
@@ -114,13 +114,16 @@ export function referencesTo(store: Store, sha256: string): string[] {
       continue;
     }
     for (const rev of part.revisions) {
-      if (rev.files.some((file) => file.sha256 === sha256)) refs.push(`${part.id}@${rev.revision}`);
+      if (rev.files.some((file) => file.sha256 === sha256) || rev.cutFile?.sha256 === sha256) {
+        refs.push(`${part.id}@${rev.revision}`);
+      }
     }
   }
   return refs;
 }
 
 // Stores the bytes under their hash and adds them as the part's next revision, which holds only this file.
+// A milled part's new revision needs a cut file, so the file must be a DXF or SVG and becomes its cut file.
 // Needs approval.
 export async function uploadFile(
   store: Store,
@@ -135,7 +138,15 @@ export async function uploadFile(
   }
   const revision = part.revisions.length + 1;
   const file: PartFile = { sha256, name: input.name };
-  const next = { revision, files: [file], ...(input.material ? { material: input.material } : {}) };
+  if (part.process === 'milled' && ext !== 'dxf' && ext !== 'svg') {
+    throw new Error(`a revision of milled part "${part.id}" needs its cut file: upload a DXF or SVG`);
+  }
+  const next = {
+    revision,
+    files: [file],
+    ...(input.material ? { material: input.material } : {}),
+    ...(part.process === 'milled' ? { cutFile: file } : {}),
+  };
   // The new part is checked before the card, so an invalid name or material never reaches approval or the disk.
   checkPart({ ...part, revisions: [...part.revisions, next] });
   const card: ApprovalCard = {
@@ -172,6 +183,9 @@ export async function unlinkFile(
   const part = readPart(store, input.part);
   const rev = part.revisions.find((r) => r.revision === input.revision);
   if (!rev) throw new Error(`part "${part.id}" has no revision ${input.revision}`);
+  if (rev.cutFile?.sha256 === input.sha256) {
+    throw new Error(`${input.sha256} is the cut file of ${part.id}@${rev.revision}, which a milled revision keeps`);
+  }
   if (!rev.files.some((file) => file.sha256 === input.sha256)) {
     throw new Error(`${part.id}@${rev.revision} does not list ${input.sha256}`);
   }

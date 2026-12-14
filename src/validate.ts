@@ -2,6 +2,7 @@
 //   blueprints/<id>/blueprint.json
 //   blueprints/<id>/<version>/version.json and bom.json (wiring.json and layout.json optional)
 //   parts/<id>/part.json            (one library for every blueprint)
+//   machines/<id>/machine.json, tools/<id>/tool.json, workflows/<id>/workflow.json   (milling profiles)
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,9 +11,12 @@ import {
   parseBlueprint,
   parseBom,
   parseLayout,
+  parseMachine,
   parsePart,
+  parseTool,
   parseVersion,
   parseWiring,
+  parseWorkflow,
   splitPartRef,
   type Bom,
   type Part,
@@ -88,6 +92,33 @@ export function validateFolder(root: string): Problems {
     if (!value) continue;
     if (value.id !== id) problems.push(`${label}: id "${value.id}" must match the folder "${id}"`);
     parts.set(id, value);
+  }
+
+  const machines = new Set<string>();
+  for (const id of dirs(join(root, 'machines'))) {
+    const label = `machines/${id}/machine.json`;
+    const { value } = load(join(root, 'machines', id, 'machine.json'), label, parseMachine, problems);
+    if (!value) continue;
+    if (value.id !== id) problems.push(`${label}: id "${value.id}" must match the folder "${id}"`);
+    machines.add(id);
+  }
+  const tools = new Set<string>();
+  for (const id of dirs(join(root, 'tools'))) {
+    const label = `tools/${id}/tool.json`;
+    const { value } = load(join(root, 'tools', id, 'tool.json'), label, parseTool, problems);
+    if (!value) continue;
+    if (value.id !== id) problems.push(`${label}: id "${value.id}" must match the folder "${id}"`);
+    tools.add(id);
+  }
+  for (const id of dirs(join(root, 'workflows'))) {
+    const label = `workflows/${id}/workflow.json`;
+    const { value } = load(join(root, 'workflows', id, 'workflow.json'), label, parseWorkflow, problems);
+    if (!value) continue;
+    if (value.id !== id) problems.push(`${label}: id "${value.id}" must match the folder "${id}"`);
+    if (!machines.has(value.machine)) problems.push(`${label}: machine: unknown machine "${value.machine}"`);
+    value.steps.forEach((step, i) => {
+      if (!tools.has(step.tool)) problems.push(`${label}: steps[${i}].tool: unknown tool "${step.tool}"`);
+    });
   }
 
   for (const id of dirs(join(root, 'blueprints'))) {
