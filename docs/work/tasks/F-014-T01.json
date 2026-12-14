@@ -4,10 +4,11 @@
   "parent": "F-014",
   "title": "Copy the changed files from v14.2.0 and move the stamp",
   "goal": "Copy the changed files from v14.2.0 and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.2.0; checks and CI green",
-    "2026-12-14, implemented: 14.1.0 -> 14.2.0; check-harness --strict matches v14.2.0. Copied byte for byte from the tag: docs/agents/skills.md, tools/behaviour.mjs; .harness.json version moved; maintenance review recorded where its inputs changed"
+    "2026-12-14, implemented: 14.1.0 -> 14.2.0; check-harness --strict matches v14.2.0. Copied byte for byte from the tag: docs/agents/skills.md, tools/behaviour.mjs; .harness.json version moved; maintenance review recorded where its inputs changed",
+    "2026-12-14, closed (closing sweep): #19 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (0 test and 1 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,8 +26,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
     "agentHours": 0
   },

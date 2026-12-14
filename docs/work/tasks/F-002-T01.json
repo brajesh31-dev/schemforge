@@ -4,12 +4,13 @@
   "parent": "F-002",
   "title": "blueprint_lookup and part_file (part, side, position, count, material, profile name)",
   "goal": "NERV and FPVBuddy can ask for a blueprint and a part's file",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "An MCP server on the Mac, like FPVBuddy's, with `blueprint_lookup` and `part_file`",
     "Validated inputs and outputs; part names resolve by position m1 to m4",
-    "Tests across tool and store with invented data"
+    "Tests across tool and store with invented data",
+    "2026-12-14, closed (closing sweep): #21 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (1 test and 2 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06"
   ],
   "dependsOn": [
     "F-001-T03"
@@ -36,10 +37,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-10",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },
