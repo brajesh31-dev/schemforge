@@ -265,3 +265,20 @@ test('unlink refuses the cut file of a milled revision', async () => {
   await assert.rejects(unlinkFile(store, { part: 'plate', revision: 1, sha256: hashOf(B) }), /cut file of plate@1/);
   assert.equal(cards.length, 0);
 });
+
+test("unlink refuses a model revision's STL, 3MF or STEP export, which the model needs", async () => {
+  const { store, cards } = setup(true);
+  const exports = ['stl', '3mf', 'step', 'png'].map((ext) => ({
+    name: `bracket.${ext}`,
+    bytes: Buffer.from(`m ${ext}`),
+  }));
+  const source = { name: 'bracket.py', bytes: Buffer.from('length = 40') };
+  const { revision } = await uploadModel(store, { part: 'bracket', source, parameters: { length: 40 }, exports });
+  await assert.rejects(
+    unlinkFile(store, { part: 'bracket', revision, sha256: hashOf(exports[0]!.bytes) }),
+    /needs a \.stl export/,
+  );
+  assert.equal(cards.length, 1);
+  await unlinkFile(store, { part: 'bracket', revision, sha256: hashOf(exports[3]!.bytes) });
+  assert.deepEqual(validateFolder(store.dataRoot), []);
+});
