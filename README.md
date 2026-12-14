@@ -47,6 +47,37 @@ Side and print profile name are not in the format yet, so these tools do not ret
 
 The MCP tools that expose these come with the server (F-002).
 
+### The nightly copy and the restore drill
+
+`src/backup.ts` and `src/backup-cli.ts` (F-003-T02) copy the files folder to the off-host folder chosen for 🚁 FPVBuddy (Q1b). Each source file is checked against the hash in its name before the copy, and each copy after it; a file already in the target is checked and never overwritten, so a damaged one is reported, not replaced. The command exits 1 and lists the problems when any check fails:
+
+```bash
+npm run backup -- backup <files-folder> <off-host-folder>    # the nightly copy
+npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill: off-host copy back to the files folder
+```
+
+Backup refuses an off-host folder that does not exist (a disk or share not mounted) instead of creating it; restore creates the files folder. Entries that are not stored files are listed as skipped.
+
+The nightly schedule is the owner's step (F-003-T04): `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`, with the checkout, files folder and off-host folder filled in, then `launchctl bootstrap gui/$(id -u) <that plist>`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>io.voidbrain.blueprints-backup</string>
+  <key>WorkingDirectory</key><string>/path/to/Blueprints</string>
+  <key>ProgramArguments</key><array>
+    <string>/opt/homebrew/bin/node</string><string>src/backup-cli.ts</string><string>backup</string>
+    <string>/path/to/files-folder</string><string>/path/to/off-host-folder</string>
+  </array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/blueprints-backup.log</string>
+  <key>StandardErrorPath</key><string>/tmp/blueprints-backup.log</string>
+</dict></plist>
+```
+
+The restore drill is the owner's step (F-003-T03): restore into an empty folder, then run the validator and open a part.
+
 ## Where things are
 
 ```
