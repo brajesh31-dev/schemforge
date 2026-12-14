@@ -68,6 +68,10 @@
     {
       "pr": 31,
       "note": "owner answers 2026-12-14 recorded"
+    },
+    {
+      "pr": 36,
+      "note": "files may be empty; AOS 5 v5.1 BOM data in blueprints-data#5"
     }
   ]
 }
