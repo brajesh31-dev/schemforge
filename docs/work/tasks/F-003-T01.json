@@ -4,7 +4,7 @@
   "parent": "F-003",
   "title": "Files by SHA-256, never overwritten; upload and unlink write tools gated by approval; purge only on an owner card",
   "goal": "Part files are safe from silent replacement and loss",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Files stored as `<sha256>.<ext>` in the Mac files folder; a new upload is a new hash and a new part revision (Q6a)",
@@ -46,5 +46,11 @@
   "areas": [
     "designs-and-mcp"
   ],
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 22,
+      "note": "implemented; started by a NERV API job"
+    }
+  ]
 }

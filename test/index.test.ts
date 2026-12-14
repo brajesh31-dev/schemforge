@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import * as blueprints from '../src/index.ts';
 
-test('the entry point exports the parsers and the validator', () => {
+test('the entry point exports the parsers, the validator and the file writes', () => {
   assert.deepEqual(Object.keys(blueprints).sort(), [
     'parseBlueprint',
     'parseBom',
@@ -12,8 +12,12 @@ test('the entry point exports the parsers and the validator', () => {
     'parseTool',
     'parseVersion',
     'parseWorkflow',
+    'purgeFile',
+    'referencesTo',
     'sha256Of',
     'splitPartRef',
+    'unlinkFile',
+    'uploadFile',
     'validateFolder',
   ]);
 });
