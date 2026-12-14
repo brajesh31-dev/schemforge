@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash",
   "goal": "A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "F-006-T01 a part written as a parametric build123d model in the blueprint, its parameters named, exporting STL, 3MF and STEP by hash into the files folder (F-003); T02 the agent changes a parameter on request and the new revision is a new part revision (part@rev), previewed beside the old one"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 3,
       "note": "recorded"
+    },
+    {
+      "pr": 29,
+      "note": "implemented; started by a NERV API job, stewarded; the example's run is F-006-T03"
     }
   ],
   "areas": [
