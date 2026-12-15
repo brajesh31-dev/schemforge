@@ -40,6 +40,10 @@
     {
       "pr": 59,
       "note": "fix waits on a harness release carrying B-182"
+    },
+    {
+      "pr": 61,
+      "note": "queue Q3: skipped, waits on a reconcile to Harness v14.6.1"
     }
   ],
   "areas": [
