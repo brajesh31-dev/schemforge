@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 7 | 0 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 8 | 0 |
 <!-- archive-recap:end -->
 
 <a id="archive-week-2026-12-14"></a>
@@ -253,6 +253,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-15: Closed 2026-12-15: #55 merged 2026-12-15; main's .harness.json is at 14.5.1 on the merge commit ba4ccf75. 2026-12-15: opened; first step F-019-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-021
+
+**Reconcile Harness 14.5.1 -> 14.5.2**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: merged in PR #57 (e444fbe), CI green on that main commit: the 14.5.2 reconcile is on main.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.2 (2026-12-15) is a patch released at agent speed: 15 copied tools (archive-recap, backlog-dependencies, backlog-queue, check-audits, code-map, friction, maintenance, new, overlap, reconcile-preview, task-claims, usage-launch, verification, work-items, work-usage) compared import.meta.url with argv[1] without realpath, so started through a symlinked path they printed nothing and exited 0; they now compare real paths (B-186). This repository is on 14.5.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.5.2; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: merged in PR #57 (e444fbe), CI green on that main commit: the 14.5.2 reconcile is on main. 2026-12-15: opened; first step F-021-T01.
 
 **Estimates:** No remaining effort.
 

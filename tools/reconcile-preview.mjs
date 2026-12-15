@@ -28,6 +28,7 @@ export function preview(root, template, to) {
     execFileSync('git', ['--no-optional-locks', '-C', template, ...args], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: 256 * 1024 * 1024, // B-188: past Node's 1 MiB default
     }).trimEnd();
   const stamp = JSON.parse(readFileSync(resolve(root, '.harness.json'), 'utf8'));
   const tags = git('tag', '--list', 'v*', '--sort=-v:refname')
@@ -40,8 +41,10 @@ export function preview(root, template, to) {
       return execFileSync('git', ['--no-optional-locks', '-C', template, 'show', `${ref}:${path}`], {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
+        maxBuffer: 256 * 1024 * 1024, // B-188: past Node's 1 MiB default; an overflow fails, never reads as missing
       });
-    } catch {
+    } catch (e) {
+      if (e.code === 'ENOBUFS') throw Error(`${ref}:${path} is over 256 MiB, too large to read`);
       return null;
     }
   };

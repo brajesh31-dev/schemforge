@@ -1,7 +1,7 @@
 // Is the backlog behind the default branch, are merged branches left over, does this branch change harness files or files
 // the impact map names, do declared evaluation dependencies have pending cases, is the last audit too old, and is the harness template newer? Prints what to do first (AGENTS: session start). Ordinary reminders are warnings; required maintenance and invalid/enforced audit evidence fail.
 // --github formats reminders for GitHub Actions.
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -10,10 +10,16 @@ import { couplingsTouched, describe, plan } from './impact-map.mjs';
 const github = process.argv.includes('--github');
 // Quiet by default: findings, then one line for the maintenance evidence; --verbose prints its full JSON.
 const verbose = process.argv.includes('--verbose');
+// B-188: a long history passes Node's 1 MiB default; a read that still overflows fails, never reads as missing
 const git = (...args) => {
   try {
-    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch {
+    return execFileSync('git', args, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 256 * 1024 * 1024,
+    }).trim();
+  } catch (e) {
+    if (e.code === 'ENOBUFS') throw Error(`git ${args.join(' ')}: the output is over 256 MiB, too large to read`);
     return null;
   }
 };
@@ -46,13 +52,19 @@ const branch =
 const tip = git('rev-parse', '--verify', '--quiet', `origin/${branch}`) ? `origin/${branch}` : branch;
 if (tip === branch) warn(`No origin/${branch}: comparing with the local ${branch}, which may be behind GitHub.`);
 
+// B-188: a merged-PR or run list passes Node's 1 MiB default; an overflow fails, never reads as "no PRs"
 const gh = (...args) => {
   try {
     return (
-      execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15_000 }).trim() ||
-      null
+      execFileSync('gh', args, {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: 15_000,
+        maxBuffer: 256 * 1024 * 1024,
+      }).trim() || null
     );
-  } catch {
+  } catch (e) {
+    if (e.code === 'ENOBUFS') throw Error(`gh ${args.join(' ')}: the output is over 256 MiB, too large to read`);
     return null;
   }
 };
@@ -109,7 +121,11 @@ else if (live) {
     .filter((f) => /reconciliation-\d{4}\.md$/.test(f))
     .map((f) => readFileSync(f, 'utf8'))
     .join('\n');
-  const recordText = [...files(dir('records', 'docs/work/records')), ...archive]
+  // B-189-T03: a record's note fragments (docs/work/notes/<ID>/*.md, beside the records folder) name PRs as its prose does
+  const notes = files(join(dir('records', 'docs/work/records'), '..', 'notes'))
+    .filter((d) => statSync(d).isDirectory())
+    .flatMap(files);
+  const recordText = [...files(dir('records', 'docs/work/records')), ...notes, ...archive]
     .map((f) => readFileSync(f, 'utf8'))
     .join('\n');
   const names = (text, pr) => new RegExp(`(?<![\\w/])#${pr}\\b|/pull/${pr}\\b`).test(text);

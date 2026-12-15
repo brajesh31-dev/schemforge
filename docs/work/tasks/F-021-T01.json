@@ -4,7 +4,7 @@
   "parent": "F-021",
   "title": "Copy the changed files from v14.5.2 and move the stamp",
   "goal": "Copy the changed files from v14.5.2 and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.5.2; checks and CI green",
     "2026-12-15, implemented: 14.5.1 -> 14.5.2; check-harness --strict matches v14.5.2. Copied byte for byte from the tag: tools/archive-recap.mjs, tools/backlog-dependencies.mjs, tools/backlog-queue.mjs, tools/check-audits.mjs, tools/code-map.mjs, tools/friction.mjs, tools/maintenance.mjs, tools/new.mjs, tools/overlap.mjs, tools/reconcile-preview.mjs, tools/task-claims.mjs, tools/usage-launch.mjs, tools/verification.mjs, tools/work-items.mjs and tools/work-usage.mjs (they compare real paths, so a symlinked start runs them, B-186); .harness.json version moved; maintenance review recorded (tools/task-claims.mjs, tools/usage-launch.mjs, tools/work-items.mjs and tools/work-usage.mjs, inputs, changed)"
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
