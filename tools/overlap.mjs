@@ -7,7 +7,7 @@
 // among its step's neighbours while scoring below the look-alikes a fixed threshold would flag. new.mjs shows the same
 // neighbours when it writes a step (F-129-T02).
 // Across repositories the solution coordinator's cross-project audit looks (docs/backlog/review.md, "Overlapping plans").
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -175,7 +175,14 @@ export function check(root, { all = false, base = 'origin/main' } = {}) {
   return { ok: !findings.length, lines };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+const isMain = () => {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '');
+  } catch {
+    return false;
+  }
+};
+if (isMain()) {
   const args = process.argv.slice(2);
   const at = args.indexOf('--base');
   const r = check(new URL('../', import.meta.url), {

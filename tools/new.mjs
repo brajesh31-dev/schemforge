@@ -1,7 +1,7 @@
 // One generator for the documents the rules used to describe in prose (F-119): `node tools/new.mjs <kind> [options]`.
 // Each kind is one template below; the checks (check:work, check:backlog) still enforce every format.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { basename, join, relative, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { basename, join, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { settings, TASK_CATEGORIES, MARK_KINDS, validMarks } from './work-items.mjs';
@@ -968,7 +968,14 @@ const USAGE = `node tools/new.mjs <kind> [options]
              prints the handoff note (each list once per item, or "none")
 Then run npm run work:build and the checks (record, step).`;
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const isMain = () => {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '');
+  } catch {
+    return false;
+  }
+};
+if (isMain()) {
   const [kind, target, ...rest] = process.argv.slice(2);
   try {
     if (kind === 'record') {

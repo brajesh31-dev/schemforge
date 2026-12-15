@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 6 | 0 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 7 | 0 |
 <!-- archive-recap:end -->
 
 <a id="archive-week-2026-12-14"></a>
@@ -217,6 +217,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-15: Closed 2026-12-15: #54 merged 2026-12-15; main's .harness.json is at 14.5.0 on the merge commit 9807962d. 2026-12-15: opened; first step F-018-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-019
+
+**Reconcile Harness 14.5.0 -> 14.5.1**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: Closed 2026-12-15: #55 merged 2026-12-15; main's .harness.json is at 14.5.1 on the merge commit ba4ccf75.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.1 (2026-12-15) is a patch released at agent speed: the lander (tools/merge-when-green.mjs) lands ready PRs within ten rounds even while other listed PRs keep getting new heads, and docs/agents/parallel-work-landing.md says so (B-184). This repository is on 14.5.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.5.1; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: Closed 2026-12-15: #55 merged 2026-12-15; main's .harness.json is at 14.5.1 on the merge commit ba4ccf75. 2026-12-15: opened; first step F-019-T01.
 
 **Estimates:** No remaining effort.
 
