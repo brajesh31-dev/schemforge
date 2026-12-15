@@ -47,6 +47,10 @@
     {
       "pr": 28,
       "note": "planned"
+    },
+    {
+      "pr": 45,
+      "note": "queue GBP: app"
     }
   ]
 }
