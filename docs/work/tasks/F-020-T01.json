@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-020-T01",
+  "parent": "F-020",
+  "title": "Warn on implausible aero inputs: mass against wing loading, CG against the reference chord",
+  "goal": "Warn on implausible aero inputs: mass against wing loading, CG against the reference chord",
+  "status": "planned",
+  "acceptance": [
+    "The validator or the command warns (does not fail) when the mass or the CG is outside a plausible range for the model's reference area and chord"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 56,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}

@@ -64,8 +64,17 @@ export type Workflow = {
 };
 
 // A version's vortex-lattice run inputs (F-007-T02), `aero/inputs.json`: the AVL model file in `aero/`, the mass,
-// the cruise speed, the CG (X in the model's axes, metres) and the profile drag added to every case.
-export type AeroInputs = { schema: 1; model: string; massKg: number; speedMs: number; cgXm: number; cd0: number };
+// the cruise speed, the CG (X in the model's axes, metres), the profile drag added to every case, and which of them
+// are assumed until measured.
+export type AeroInputs = {
+  schema: 1;
+  model: string;
+  massKg: number;
+  speedMs: number;
+  cgXm: number;
+  cd0: number;
+  assumptions?: string;
+};
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // The designer's version id (`5.1`); its folder is `v<id>` (`v5.1`), as the evaluation's worked example shows.
@@ -583,9 +592,10 @@ export function splitPartRef(ref: string): { id: string; revision: number } {
 export function parseAeroInputs(input: unknown): Result<AeroInputs> {
   if (!isObject(input)) return { ok: false, problems: ['inputs.json: must be an object'] };
   const problems: Problems = [];
-  checkKeys(input, '', ['schema', 'model', 'massKg', 'speedMs', 'cgXm', 'cd0'], [], problems);
+  checkKeys(input, '', ['schema', 'model', 'massKg', 'speedMs', 'cgXm', 'cd0'], ['assumptions'], problems);
   checkSchemaVersion(input, '', problems);
   checkString(input, 'model', '', problems, AVL_FILE_NAME);
   for (const key of ['massKg', 'speedMs', 'cgXm', 'cd0']) checkPositive(input, key, '', problems);
+  checkString(input, 'assumptions', '', problems);
   return finish(problems, input);
 }

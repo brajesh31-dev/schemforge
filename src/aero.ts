@@ -5,7 +5,7 @@
 // the airfoils or the inputs needs a rerun.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 import { parseAeroInputs, type AeroInputs, type Problems } from './schemas.ts';
 
@@ -15,18 +15,49 @@ export const AIR_DENSITY = 1.225; // kg/m³, sea level
 const GRAVITY = 9.81;
 const HASH_LINE = /^<!-- aero inputs (sha256:[0-9a-f]{64}) -->$/m;
 
-// One hash over every file in `aero/`, by name then bytes.
+const TEXT = /\.(avl|dat|json)$/i;
+
+// One hash over every file in `aero/` and its subfolders (everything the run copies for AVL), by path then bytes;
+// text files with CRLF line ends hash as LF, so a Windows checkout matches. A symlink or other non-regular file
+// throws: the run would follow it, the hash could not cover it.
 export function aeroInputsHash(aeroDir: string): string {
   const hash = createHash('sha256');
-  const names = readdirSync(aeroDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => entry.name)
-    .sort();
-  for (const name of names) {
-    const bytes = readFileSync(join(aeroDir, name));
+  const files: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.isFile()) files.push(relative(aeroDir, path).split(sep).join('/'));
+      else
+        throw new Error(
+          `aero/${relative(aeroDir, path).split(sep).join('/')}: not a regular file (symlinks are refused)`,
+        );
+    }
+  };
+  walk(aeroDir);
+  for (const name of files.sort()) {
+    let bytes = readFileSync(join(aeroDir, name));
+    if (TEXT.test(name)) bytes = Buffer.from(bytes.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
     hash.update(`${name}\0${bytes.length}\0`).update(bytes);
   }
   return `sha256:${hash.digest('hex')}`;
+}
+
+// Reads and checks `aero/inputs.json`; the problems carry `label`.
+export function readAeroInputs(aeroDir: string, label: string): { inputs?: AeroInputs; problems: Problems } {
+  const file = join(aeroDir, 'inputs.json');
+  if (!existsSync(file)) return { problems: [`${label}inputs.json: file is missing`] };
+  let json: unknown;
+  try {
+    json = JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return { problems: [`${label}inputs.json: not valid JSON`] };
+  }
+  const parsed = parseAeroInputs(json);
+  if (!parsed.ok) return { problems: parsed.problems.map((problem) => `${label}inputs.json: ${problem}`) };
+  if (!existsSync(join(aeroDir, parsed.value.model)))
+    return { problems: [`${label}inputs.json: model: "${parsed.value.model}" is not in aero/`] };
+  return { inputs: parsed.value, problems: [] };
 }
 
 export type Reference = { sref: number; cref: number; bref: number };
@@ -137,6 +168,7 @@ export function aeroNote(args: {
     '',
     `**Summary:** ${summaryLine(inputs, reference, cruise)}`,
     '',
+    ...(inputs.assumptions ? [`**Assumed until measured:** ${inputs.assumptions}`, ''] : []),
     '## Inputs',
     '',
     '| Input | Value |',
@@ -179,29 +211,23 @@ export function aeroNote(args: {
 export function checkAero(versionDir: string, label: string): Problems {
   const aeroDir = join(versionDir, 'aero');
   if (!existsSync(aeroDir)) return [];
-  const problems: Problems = [];
-  const inputsFile = join(aeroDir, 'inputs.json');
-  if (!existsSync(inputsFile)) {
-    problems.push(`${label}/aero/inputs.json: file is missing`);
-  } else {
-    let json: unknown;
-    try {
-      json = JSON.parse(readFileSync(inputsFile, 'utf8'));
-    } catch {
-      return [`${label}/aero/inputs.json: not valid JSON`];
-    }
-    const parsed = parseAeroInputs(json);
-    if (!parsed.ok) for (const problem of parsed.problems) problems.push(`${label}/aero/inputs.json: ${problem}`);
-    else if (!existsSync(join(aeroDir, parsed.value.model)))
-      problems.push(`${label}/aero/inputs.json: model: "${parsed.value.model}" is not in aero/`);
+  const { problems } = readAeroInputs(aeroDir, `${label}/aero/`);
+  if (problems.some((problem) => problem.endsWith('not valid JSON'))) return problems;
+  let hash: string | undefined;
+  let refused: string | undefined;
+  try {
+    hash = aeroInputsHash(aeroDir);
+  } catch (error) {
+    refused = `${label}/${(error as Error).message}`;
   }
   const note = join(versionDir, RESULTS_NOTE);
   if (!existsSync(note)) {
     problems.push(`${label}/${RESULTS_NOTE}: file is missing (run node src/aero-cli.ts)`);
-  } else if (readFileSync(note, 'utf8').match(HASH_LINE)?.[1] !== aeroInputsHash(aeroDir)) {
+  } else if (hash && readFileSync(note, 'utf8').match(HASH_LINE)?.[1] !== hash) {
     problems.push(
       `${label}/${RESULTS_NOTE}: aero/ changed since the results were written (rerun node src/aero-cli.ts)`,
     );
   }
+  if (refused) problems.push(refused);
   return problems;
 }

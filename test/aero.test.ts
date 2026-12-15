@@ -185,7 +185,7 @@ test('the summary line signs the trim deflection and shows no negative zero', ()
   );
 });
 
-test('the command fails with a plain message: usage, inputs, no avl, avl failing or hanging, no neutral point', () => {
+test('the command fails with a plain message: usage, inputs, no avl, avl failing, killed, too loud or hanging, no neutral point', () => {
   const none = spawnSync('node', ['src/aero-cli.ts'], { encoding: 'utf8' });
   assert.equal(none.status, 2);
   assert.match(none.stderr, /usage/);
@@ -205,6 +205,10 @@ test('the command fails with a plain message: usage, inputs, no avl, avl failing
     assert.match(run(join(root, 'empty')), /^avl not found on PATH; install AVL 3\.40 or later$/m);
     fakeAvl(root, 'echo "line one" >&2\necho "Error reading toy.avl" >&2\nexit 3');
     assert.match(run(withBin), /^avl exited with status 3: line one\nError reading toy\.avl$/m);
+    fakeAvl(root, 'kill -9 $$');
+    assert.match(run(withBin), /^avl stopped: SIGKILL$/m);
+    fakeAvl(root, 'head -c 17000000 /dev/zero');
+    assert.match(run(withBin), /^avl stopped: spawnSync avl ENOBUFS$/m);
     fakeAvl(root, 'exec sleep 5');
     assert.match(run(withBin, { AVL_TIMEOUT_MS: '300' }), /^avl stopped \(SIGTERM\) after 300 ms$/m);
     write(root, 'blueprints/toy-glider/v1.0/aero/inputs.json', JSON.stringify({ ...INPUTS, cd0: 0 }));
