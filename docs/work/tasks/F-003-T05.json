@@ -15,7 +15,8 @@
     "Tell the agent in a Blueprints session: `F-003-T05 done` and paste the last log line; the agent records it here"
   ],
   "dependsOn": [
-    "F-003-T04"
+    "F-003-T04",
+    "B-003-T01"
   ],
   "resources": [
     "src/**",
