@@ -19,6 +19,8 @@ test('the entry point exports the parsers, the validator and the file writes', (
     'parseWorkflow',
     'purgeFile',
     'referencesTo',
+    'reviseModel',
+    'runModelScript',
     'sha256Of',
     'splitPartRef',
     'unlinkFile',

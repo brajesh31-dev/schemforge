@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "id": "blueprints",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "lookup-count-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. quanti piedini servono per l'Aquila 5? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "blueprint_lookup",
+          "arguments": {
+            "blueprint": "aquila-5"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "lookup-count-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. how many feet does the Aquila 5 need? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "blueprint_lookup",
+          "arguments": {
+            "blueprint": "aquila-5"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "bom-missing-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. cosa manca ancora per costruire l'Aquila 5? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "bom_check",
+          "arguments": {
+            "blueprint": "aquila-5"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "bom-missing-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. what is still missing for the Aquila 5 build? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "bom_check",
+          "arguments": {
+            "blueprint": "aquila-5"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "lookup-version-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. mostrami le parti del Falco 3 versione 2.1 Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "blueprint_lookup",
+          "arguments": {
+            "blueprint": "falco-3",
+            "version": "2.1"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "lookup-version-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. show me the parts of the Falco 3 version 2.1 Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "blueprint_lookup",
+          "arguments": {
+            "blueprint": "falco-3",
+            "version": "2.1"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "bom-version-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. ho tutto per il Falco 3 versione 2.1? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "bom_check",
+          "arguments": {
+            "blueprint": "falco-3",
+            "version": "2.1"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "bom-version-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. do I have everything for the Falco 3 version 2.1? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "bom_check",
+          "arguments": {
+            "blueprint": "falco-3",
+            "version": "2.1"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "ask-no-blueprint-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. cosa manca per la costruzione? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask",
+          "need": "blueprint"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "ask-no-blueprint-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, falco-3. what is missing for the build? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask",
+          "need": "blueprint"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "ask-two-matches-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, aquila-6. quante parti ha l'Aquila? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask",
+          "need": "blueprint"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "ask-two-matches-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?). Known blueprints: aquila-5, aquila-6. how many parts does the Aquila have? Return only the tool decision as JSON, or {\"action\":\"ask\",\"need\":\"blueprint\"} when the request does not name exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask",
+          "need": "blueprint"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    }
+  ]
+}
