@@ -25,3 +25,7 @@ Closed: F-001-T06 (#7), F-009-T01 (blueprints-data#2 merged 2026-12-13, the draf
 ## 2026-12-15 — merge train #46
 
 Merge train #46: #45, #42, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-15 — merge train #50
+
+Merge train #50: #49, #48, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
