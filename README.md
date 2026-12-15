@@ -55,8 +55,6 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 
 `evals/gauntlet/blueprints-v1.json` (F-002-T03) is the Gauntlet pack for `blueprint_lookup` and `bom_check` (`part_file` is nerv:F-120-T21's): each case in Italian and English with the same expected decision, an unclear request expecting `{"action":"ask","need":"blueprint"}` and no call, regression and holdout splits (the holdouts are in a public repository, so contamination-exposed). `evals/gauntlet/tools.json` is the server's `tools/list`, and a test fails when it drifts. `npm run check:gauntlet` validates the pack with `@voidbrain/gauntlet-protocol` 0.11.1, vendored in `vendor/` because it is not on the npm registry (as in Grover).
 
-Side and print profile name are not in the format yet, so these tools do not return them; they need a format change first.
-
 ## The files folder
 
 `src/files.ts` (F-003-T01). A part file is stored in the Mac files folder as `<sha256>.<ext>` and never overwritten. Each write takes an approval (`Store.approve`, a card the owner answers) and does nothing without a yes:
