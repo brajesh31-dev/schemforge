@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T01:04:28.031Z",
+  "reviewed": "2026-12-15T08:35:45.220Z",
   "policy": "84ea164baa18992ca8d0ac7969e57c989635ab87683e35ac57d5e639f2542718",
   "inputs": {
-    "AGENTS.md": "b49d7f38f380b990b79889cbe70a0d32ecaad2b8713f58d58bdfca64740e1360",
+    "AGENTS.md": "d3ee4b01fcac8b18ea8043786bc7f21480f27560e0ac5cff653e318cb2a8e736",
     "docs/BACKLOG-RULES.md": "fedc90cc933b4e08c08bedcd215f7df8eb8e2d22410349ceb2a8e68989df53bd",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas.md": "1e086c1df235127c5a4a12dafe1e3c7973277e5e8ef2635e603007db04a264ba",
@@ -110,6 +110,12 @@
       "disposition": "backlog",
       "target": "B-002",
       "evidence": "check-conventions reports the public API re-exported by src/index.ts (export *) as unused: a harness tool defect, recorded as B-002; its CI step runs with continue-on-error until B-002 closes."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "AGENTS.md",
+      "evidence": "F-017-T01: Harness 14.2.2 -> 14.4.0 copied tools/guard.mjs (Claude Code adapter refuses an unbriefed agent, a PR update and a manual merge, B-178/B-179), tools/new.mjs (B-181), tools/ci-status.mjs and tools/check-freshness.mjs (mainWorkflows, F-146), tools/merge-when-green.mjs (B-180) and tools/check-conventions.mjs (declared public API counts as used, B-182), docs/agents/angular.md byte for byte; AGENTS push-guard line takes the template wording; no project rule changes."
     }
   ]
 }
