@@ -44,4 +44,4 @@ Closed F-018 (F-018-T01) on its merged PR #54: the 14.5.0 reconcile is on main. 
 
 ## 2026-12-15 — main `ba4ccf7`
 
-Closed F-019 (F-019-T01) on its merged PR #55: the 14.5.1 reconcile is on main. Closed in the 14.5.2 reconcile (F-020), because `check:overlap` reads the two reconcile steps as alike.
+Closed F-019 (F-019-T01) on its merged PR #55: the 14.5.1 reconcile is on main. Closed in the 14.5.2 reconcile (F-021), because `check:overlap` reads the two reconcile steps as alike.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T12:09:07.087Z",
+  "reviewed": "2026-12-15T12:23:38.200Z",
   "policy": "84ea164baa18992ca8d0ac7969e57c989635ab87683e35ac57d5e639f2542718",
   "inputs": {
     "AGENTS.md": "d3ee4b01fcac8b18ea8043786bc7f21480f27560e0ac5cff653e318cb2a8e736",
@@ -133,7 +133,7 @@
       "kind": "none",
       "disposition": "no-change",
       "target": "tools/work-items.mjs",
-      "evidence": "F-020-T01: Harness 14.5.1 -> 14.5.2 copied tools/archive-recap.mjs, tools/backlog-dependencies.mjs, tools/backlog-queue.mjs, tools/check-audits.mjs, tools/code-map.mjs, tools/friction.mjs, tools/maintenance.mjs, tools/new.mjs, tools/overlap.mjs, tools/reconcile-preview.mjs, tools/task-claims.mjs, tools/usage-launch.mjs, tools/verification.mjs, tools/work-items.mjs and tools/work-usage.mjs byte for byte (they compare real paths, so a start through a symlinked path no longer exits 0 silently, B-186); no project rule changes."
+      "evidence": "F-021-T01: Harness 14.5.1 -> 14.5.2 copied tools/archive-recap.mjs, tools/backlog-dependencies.mjs, tools/backlog-queue.mjs, tools/check-audits.mjs, tools/code-map.mjs, tools/friction.mjs, tools/maintenance.mjs, tools/new.mjs, tools/overlap.mjs, tools/reconcile-preview.mjs, tools/task-claims.mjs, tools/usage-launch.mjs, tools/verification.mjs, tools/work-items.mjs and tools/work-usage.mjs byte for byte (they compare real paths, so a start through a symlinked path no longer exits 0 silently, B-186); no project rule changes."
     }
   ]
 }

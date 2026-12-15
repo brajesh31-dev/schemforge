@@ -2,12 +2,11 @@
   "version": 1,
   "id": "F-020-T01",
   "parent": "F-020",
-  "title": "Copy the changed files from v14.5.2 and move the stamp",
-  "goal": "Copy the changed files from v14.5.2 and move the stamp",
-  "status": "implemented",
+  "title": "Warn on implausible aero inputs: mass against wing loading, CG against the reference chord",
+  "goal": "Warn on implausible aero inputs: mass against wing loading, CG against the reference chord",
+  "status": "planned",
   "acceptance": [
-    "check-harness --strict matches v14.5.2; checks and CI green",
-    "2026-12-15, implemented: 14.5.1 -> 14.5.2; check-harness --strict matches v14.5.2. Copied byte for byte from the tag: tools/archive-recap.mjs, tools/backlog-dependencies.mjs, tools/backlog-queue.mjs, tools/check-audits.mjs, tools/code-map.mjs, tools/friction.mjs, tools/maintenance.mjs, tools/new.mjs, tools/overlap.mjs, tools/reconcile-preview.mjs, tools/task-claims.mjs, tools/usage-launch.mjs, tools/verification.mjs, tools/work-items.mjs and tools/work-usage.mjs (they compare real paths, so a symlinked start runs them, B-186); .harness.json version moved; maintenance review recorded (tools/task-claims.mjs, tools/usage-launch.mjs, tools/work-items.mjs and tools/work-usage.mjs, inputs, changed)"
+    "The validator or the command warns (does not fail) when the mass or the CG is outside a plausible range for the model's reference area and chord"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,19 +24,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "1 h agent",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 1
   },
   "category": "code",
   "prs": [
     {
-      "pr": 57,
+      "pr": 56,
       "note": "recorded"
     }
   ],
   "areas": [
-    "maintenance"
+    "cad-and-analysis"
   ]
 }
