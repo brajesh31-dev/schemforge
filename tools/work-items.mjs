@@ -2526,7 +2526,14 @@ export async function openPr(
   if (commit(renamed, `docs(${label}): the PR is #${actual}, not #${predicted}`)) git(['push']);
   return { number: actual, url, predicted, followUp: true, trailers: trailers.length };
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const isMain = () => {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '');
+  } catch {
+    return false;
+  }
+};
+if (isMain()) {
   try {
     const [command, ...extra] = process.argv.slice(2);
     if (command === 'pr') {

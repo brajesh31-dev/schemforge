@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Optional change-aware verification planner. No tests, models, writes or workflows are launched.
-import { readFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, appendFileSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -247,7 +247,14 @@ export function summary(result) {
     : '';
   return `Verification: ${result.full ? 'full' : 'scoped'}, ${groups}, ${result.files.length} changed file(s)${base}. ${result.reasons.join('; ')}. (--verbose for the plan)`;
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const isMain = () => {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '');
+  } catch {
+    return false;
+  }
+};
+if (isMain()) {
   const verbose = process.argv.includes('--verbose');
   run(process.argv.slice(2).filter((arg) => arg !== '--verbose'))
     .then((value) => console.log(verbose ? JSON.stringify(value, null, 2) : summary(value)))
