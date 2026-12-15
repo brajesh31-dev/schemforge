@@ -1,12 +1,20 @@
 // Invented data only: a made-up "toy-glider" model and invented AVL output, nothing from a real blueprint.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { avlSession, checkAero, firstControl, parseAvlOutput, setReference, summaryLine } from '../src/aero.ts';
+import {
+  aeroInputsHash,
+  avlSession,
+  checkAero,
+  firstControl,
+  parseAvlOutput,
+  setReference,
+  summaryLine,
+} from '../src/aero.ts';
 import { parseAeroInputs, type AeroInputs } from '../src/schemas.ts';
 import { validateFolder } from '../src/validate.ts';
 
@@ -52,6 +60,12 @@ function write(root: string, path: string, content: string): void {
   writeFileSync(file, content);
 }
 
+// Replaces the stand-in `avl` with a shell script that reads the session and then runs `body`.
+function fakeAvl(root: string, body: string): void {
+  write(root, 'bin/avl', `#!/bin/sh\ncat > /dev/null\n${body}\n`);
+  chmodSync(join(root, 'bin/avl'), 0o755);
+}
+
 // A valid data folder whose version holds aero/; `fakeAvl` is a stand-in `avl` command on a PATH folder.
 function makeFolder(avlOutput = output(3, true)): { root: string; version: string; bin: string } {
   const root = mkdtempSync(join(tmpdir(), 'blueprints-aero-test-'));
@@ -61,8 +75,7 @@ function makeFolder(avlOutput = output(3, true)): { root: string; version: strin
   write(root, 'blueprints/toy-glider/v1.0/aero/toy.avl', MODEL);
   write(root, 'blueprints/toy-glider/v1.0/aero/inputs.json', JSON.stringify(INPUTS));
   const bin = join(root, 'bin');
-  write(root, 'bin/avl', `#!/bin/sh\ncat > /dev/null\ncat <<'EOF'\n${avlOutput}\nEOF\n`);
-  chmodSync(join(bin, 'avl'), 0o755);
+  fakeAvl(root, `cat <<'EOF'\n${avlOutput}\nEOF`);
   return { root, version: join(root, 'blueprints/toy-glider/v1.0'), bin };
 }
 
@@ -113,6 +126,11 @@ test('aero inputs: every field required, numbers above 0, the model an .avl file
     'cgXm: must be a number above 0',
   ]);
   assert.deepEqual(parseAeroInputs([]), { ok: false, problems: ['inputs.json: must be an object'] });
+  assert.equal(parseAeroInputs({ ...INPUTS, assumptions: 'Mass and CG.' }).ok, true);
+  assert.deepEqual(parseAeroInputs({ ...INPUTS, assumptions: ' ' }), {
+    ok: false,
+    problems: ['assumptions: must be a non-empty string'],
+  });
 });
 
 test('the command writes the results note, the validator accepts it, and a changed aero/ file fails until a rerun', () => {
@@ -128,7 +146,20 @@ test('the command writes the results note, the validator accepts it, and a chang
     const note = readFileSync(join(version, 'notes/aero-results.md'), 'utf8');
     assert.match(note, /\*\*Summary:\*\* Neutral point 70 mm/);
     assert.match(note, /\| Profile drag CD0, added to every case \| 0\.02 \|/);
+    assert.doesNotMatch(note, /Assumed until measured/);
     assert.equal(note.match(/^\| -?\d+ \| 0\.300 \|/gm)?.length, 9, 'one polar row per alpha');
+    assert.deepEqual(validateFolder(root), []);
+
+    write(
+      root,
+      'blueprints/toy-glider/v1.0/aero/inputs.json',
+      JSON.stringify({ ...INPUTS, assumptions: 'Mass and CG.' }),
+    );
+    assert.equal(spawnSync('node', ['src/aero-cli.ts', version], { encoding: 'utf8', env }).status, 0);
+    assert.match(
+      readFileSync(join(version, 'notes/aero-results.md'), 'utf8'),
+      /\*\*Summary:\*\* Neutral point 70 mm.*\n\n\*\*Assumed until measured:\*\* Mass and CG\.\n/,
+    );
     assert.deepEqual(validateFolder(root), []);
 
     write(root, 'blueprints/toy-glider/v1.0/aero/toy.avl', MODEL.replace('0.2000 1.0000', '0.2000 1.2000'));
@@ -154,27 +185,66 @@ test('the summary line signs the trim deflection and shows no negative zero', ()
   );
 });
 
-test('the command: usage, invalid inputs, no avl on PATH and an AVL run with no neutral point all fail', () => {
+test('the command fails with a plain message: usage, inputs, no avl, avl failing or hanging, no neutral point', () => {
   const none = spawnSync('node', ['src/aero-cli.ts'], { encoding: 'utf8' });
   assert.equal(none.status, 2);
   assert.match(none.stderr, /usage/);
   const { root, version, bin } = makeFolder(output(3, false));
   try {
-    const run = (path: string) =>
-      spawnSync(process.execPath, ['src/aero-cli.ts', version], {
+    const run = (path: string, extra: Record<string, string> = {}) => {
+      const result = spawnSync(process.execPath, ['src/aero-cli.ts', version], {
         encoding: 'utf8',
-        env: { ...process.env, PATH: path },
+        env: { ...process.env, PATH: path, ...extra },
       });
-    const noXnp = run(`${bin}:${process.env.PATH}`);
-    assert.equal(noXnp.status, 1);
-    assert.match(noXnp.stderr, /no neutral point/);
-    const noAvl = run(join(root, 'empty'));
-    assert.equal(noAvl.status, 1);
-    assert.match(noAvl.stderr, /ENOENT/);
+      assert.equal(result.status, 1);
+      assert.doesNotMatch(result.stderr, /^\s+at /m, 'no stack trace');
+      return result.stderr;
+    };
+    const withBin = `${bin}:${process.env.PATH}`;
+    assert.match(run(withBin), /no neutral point/);
+    assert.match(run(join(root, 'empty')), /^avl not found on PATH; install AVL 3\.40 or later$/m);
+    fakeAvl(root, 'echo "line one" >&2\necho "Error reading toy.avl" >&2\nexit 3');
+    assert.match(run(withBin), /^avl exited with status 3: line one\nError reading toy\.avl$/m);
+    fakeAvl(root, 'exec sleep 5');
+    assert.match(run(withBin, { AVL_TIMEOUT_MS: '300' }), /^avl stopped \(SIGTERM\) after 300 ms$/m);
     write(root, 'blueprints/toy-glider/v1.0/aero/inputs.json', JSON.stringify({ ...INPUTS, cd0: 0 }));
-    const bad = run(`${bin}:${process.env.PATH}`);
-    assert.equal(bad.status, 1);
-    assert.match(bad.stderr, /aero\/inputs\.json: cd0: must be a number above 0/);
+    assert.match(run(withBin), /^aero\/inputs\.json: cd0: must be a number above 0$/m);
+    write(root, 'blueprints/toy-glider/v1.0/aero/inputs.json', '{');
+    assert.match(run(withBin), /^aero\/inputs\.json: not valid JSON$/m);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the aero/ hash ignores CRLF line ends, covers subfolders and refuses symlinks', () => {
+  const { root, version } = makeFolder();
+  try {
+    const aero = join(version, 'aero');
+    write(root, 'blueprints/toy-glider/v1.0/aero/inputs.json', JSON.stringify(INPUTS, null, 2) + '\n');
+    const lf = aeroInputsHash(aero);
+    write(root, 'blueprints/toy-glider/v1.0/aero/toy.avl', MODEL.replace(/\n/g, '\r\n'));
+    write(
+      root,
+      'blueprints/toy-glider/v1.0/aero/inputs.json',
+      (JSON.stringify(INPUTS, null, 2) + '\n').replace(/\n/g, '\r\n'),
+    );
+    assert.equal(aeroInputsHash(aero), lf);
+    write(root, 'blueprints/toy-glider/v1.0/aero/foils/wing.dat', 'Wing\n1.0 0.0\n');
+    const withSub = aeroInputsHash(aero);
+    assert.notEqual(withSub, lf);
+    write(root, 'blueprints/toy-glider/v1.0/aero/foils/wing.dat', 'Wing\r\n1.0 0.0\r\n');
+    assert.equal(aeroInputsHash(aero), withSub);
+    write(root, 'blueprints/toy-glider/v1.0/aero/foils/wing.dat', 'Wing\n1.0 0.1\n');
+    assert.notEqual(aeroInputsHash(aero), withSub);
+    symlinkSync(join(root, 'bin/avl'), join(aero, 'foils/link.dat'));
+    assert.throws(
+      () => aeroInputsHash(aero),
+      /^Error: aero\/foils\/link\.dat: not a regular file \(symlinks are refused\)$/,
+    );
+    assert.deepEqual(checkAero(version, 'v'), [
+      'v/notes/aero-results.md: file is missing (run node src/aero-cli.ts)',
+      'v/aero/foils/link.dat: not a regular file (symlinks are refused)',
+    ]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
