@@ -6,7 +6,8 @@
   "goal": "The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint",
   "status": "planned",
   "acceptance": [
-    "F-007-T01 the flying wing's planform and airfoils as an AVL or XFLR5 model in the blueprint (open tools, run on the Mac); T02 polars, coefficients, neutral point and static margin saved as the blueprint's notes, rerun on each version; full airflow simulation (CFD) is not here: saved as an idea"
+    "F-007-T01 the flying wing's planform and airfoils as an AVL or XFLR5 model in the blueprint (open tools, run on the Mac); T02 polars, coefficients, neutral point and static margin saved as the blueprint's notes, rerun on each version; full airflow simulation (CFD) is not here: saved as an idea",
+    "Owner 2026-12-15 in chat: \"ok\" = installing AVL or XFLR5 on the owner's Mac is approved; the step is unblocked"
   ],
   "dependsOn": [],
   "resources": [
