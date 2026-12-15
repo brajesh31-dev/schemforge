@@ -29,3 +29,7 @@ Merge train #46: #45, #42, merged together from main and tested by one CI run; e
 ## 2026-12-15 — merge train #50
 
 Merge train #50: #49, #48, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-15 — main `f1b8149`
+
+Closed F-016 (F-016-T01) on its merged PR #41 and green CI: the 14.2.2 reconcile is on main. Closed in #53, the 14.4.0 reconcile, because `check:overlap` read the two reconcile steps as alike.
