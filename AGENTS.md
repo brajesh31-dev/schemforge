@@ -12,7 +12,7 @@ The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A
 
 ### Style guide
 
-- Before any UI change (templates, styles, user-facing text) read [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md): its voice, tokens, type and spacing; `var(--…)` tokens, never a new literal colour. A new token or shared component updates it in the same change.
+- Before any UI change (templates, styles, user-facing text) read the style guide with `npm run new -- style-guide`: it prints [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md) with the component entries kept one per file in `docs/style-guide/entries/`; its voice, tokens, type and spacing; `var(--…)` tokens, never a new literal colour. A new token or shared component updates it in the same change.
 
 ### Adding things
 
@@ -32,7 +32,7 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 - Asks first: material changes to an adopted upfront feature plan (BACKLOG-RULES, "Optional upfront feature plans"); a decision or check a record marks 🧑; repository settings (branch protection, required checks, secrets) and dismissing a code-scanning alert; rewriting published history or force-pushing; deleting what it did not create; a harness change it cannot place as project or template ("Changing a harness file").
 - Before it ends a session or removes a worktree, it stops every process it started there (tests, watchers, servers, landers such as `merge-when-green`): a process left running holds the folder, the ports and the machine for the next session.
 - Never: merge with a failing or pending check, or bypass the branch protection. A project narrows this list with a project line.
-- Optional push guard: `node tools/guard.mjs install` makes git refuse a push to `main`, a force-push and an archive rewrite, citing these rules (APPLY.md, "Push guard"; a Claude Code adapter does the same before the command runs). A refused operation the owner approves runs once with `HARNESS_GUARD_ALLOW=<rule>`; never set it without that approval.
+- Optional push guard: `node tools/guard.mjs install` makes git refuse a push to `main`, a force-push and an archive rewrite, citing these rules (APPLY.md, "Push guard"; a Claude Code adapter does the same before the command runs, and also refuses an agent briefed without `npm run new -- brief`, a PR updated from `main` and a merge outside the lander). A refused operation the owner approves runs once with `HARNESS_GUARD_ALLOW=<rule>`; never set it without that approval.
 - Never remove a safeguard (an ownership, evidence, privacy or safety rule) because it is old or rarely triggered, and never rewrite governing rules unattended: consolidating rules keeps every requirement ([rule review](docs/agents/rule-review.md), "Periodic rule consolidation").
 <!-- safety:end -->
 
@@ -48,6 +48,8 @@ npm run check:backlog     # active record layout and lifecycle cues
 npm run format:check      # formatter (or the script `tooling.format` names); `npm run format` fixes it
 npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
+npm run check:conventions # stack conventions (docs/agents/angular.md) and unused exports
+npm run build:web && npm run test:web && npm run test:axe # the page (web/): build, Vitest specs, axe on the build (system Chrome) <!-- project -->
 ```
 
 - Format and lint in CI too (`check:tooling`; a project with no source code records `tooling.exempt` with its reason).
@@ -73,6 +75,7 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 |---|---|
 | start a session | [session start](docs/agents/session-start.md) |
 | open, update or merge a PR | [pull requests](docs/agents/pull-requests.md) |
+| change Angular code (`web/`) | [Angular rules](docs/agents/angular.md) <!-- project --> |
 | update or close a backlog record | [backlog rules](docs/BACKLOG-RULES.md) (it names the one file a change needs) |
 | write or change documentation | [documentation](docs/backlog/documentation.md) |
 | change something an output is derived from (generated pages and data, recordings, translations, guides, a value used in two places) | [change impact](docs/agents/change-impact.md); do each row `check:freshness` lists, or record why not |

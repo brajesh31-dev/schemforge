@@ -18,17 +18,27 @@ npm run validate -- <data-folder>  # check a blueprint data folder (the private 
 npm run check:fast  # format, lint, type check and the backlog and harness checks
 ```
 
+The page (`web/`, Angular on 🧱 Bricks; one empty blueprint page so far):
+
+```bash
+npx ng serve        # the page on http://localhost:4200
+npm run build:web   # production build in dist/web
+npm run test:web    # Vitest specs
+npm run test:axe    # axe on every main route of the build (needs build:web first and Chrome installed)
+```
+
 ## The folder format
 
 Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v<version>/version.json` and `bom.json`, and one `parts/<id>/part.json` library for every blueprint. Schemas: `src/schemas.ts`; folder checks: `src/validate.ts`. A data folder needs at least one of `parts/` and `blueprints/`, so a wrong path fails.
 
 - `blueprint.json` may list its `versions` (the designer's ids, such as `5.1`); `version.json`'s `id` is that id, and its folder is `v<id>`. A version may name its motor `positions` (`m1`…`m4`).
 - A BOM row is `{kind: "printed", part: "<id>@<revision>", qty, positions?}` or `{kind: "bought", model, qty, category?, owned?}` (`category` is `fpv`, `rc` or `other`; `owned` is a count of 0 or more, not allowed on an `fpv` or `rc` row: owner 2026-12-10, Q3); a printed row must name a part and revision that exist, and its positions must be the version's.
-- A part's `revisions` count up from 1 with no gap; each may name its `material` and lists `files` as `{sha256: "sha256:<64 hex>", name}`, `name` a plain file name, no hash twice.
+- A part may name its `side`, `left` or `right` (absent: no side; F-002-T04). A part's `revisions` count up from 1 with no gap; each may name its `material`, a printed part's revision its `printProfile` (the slicer profile's name), and lists `files` as `{sha256: "sha256:<64 hex>", name}`, `name` a plain file name, no hash twice.
 - A part's `process` is `printed` (the default when absent) or `milled`. Every revision of a milled part names its `cutFile` (`{sha256, name}`, `name` ending `.dxf` or `.svg`); a printed part has none. The cut file's bytes live in the files folder, named by hash like any other. An upload to a milled part must be a DXF or SVG and becomes the new revision's cut file; unlink never removes a cut file, and a purge card lists the revisions whose cut file it is. A BOM row of kind `printed` must name a printed part; the folder check refuses one that names a milled part.
-- A parametric part (F-006-T01) is written as code: a revision may carry `model` `{source: {sha256, name}, parameters: {<name>: <number>}}`, `source` a build123d model (`name` ending `.py`, bytes in the files folder), `parameters` its named dimensions in millimetres (names like Python variables: lowercase, digits, `_`; at least one). The revision's `files` must then include an STL, a 3MF and a STEP export. Only a printed part has a model. `examples/bracket.py` is an invented model that reads its parameters and writes the three exports (run with build123d 0.14.0 in F-006-T03; `examples/check_bracket.py` checks its exports).
+- A parametric part (F-006-T01) is written as code: a revision may carry `model` `{source: {sha256, name}, parameters: {<name>: <number>}}`, `source` a build123d model (`name` ending `.py`, bytes in the files folder), `parameters` its named dimensions in millimetres (names like Python variables: lowercase, digits, `_`; at least one). The revision's `files` must then include an STL, a 3MF and a STEP export. A milled part's model (a code-CAD carbon plate, F-008-T03) exports its cut file instead: its `files` hold the DXF or SVG that is also its `cutFile`. Any revision may carry `notes`, free text such as a plate's drills and end mill. `examples/bracket.py` is an invented model that reads its parameters and writes the three exports (run with build123d 0.14.0 in F-006-T03; `examples/check_bracket.py` checks its exports). `examples/plate.py` is an invented milled plate that writes its DXF and prints its milling notes; `examples/check_plate.py` checks the outline, that every hole is a drill of the milling workflow (2 or 3 mm) and every window corner at least the 3 mm end mill's radius, and that parameters the workflow cannot cut are refused (both run in CI's `cad` job).
 - Milling profiles are data too: `machines/<id>/machine.json` (`name`, `workAreaMm` x, y, z), `tools/<id>/tool.json` (`name`, `kind` `end-mill`, `drill` or `v-bit`, `diameterMm`) and `workflows/<id>/workflow.json` (`name`, `machine`, `material`, and `steps` of `{name, operation: "drill" | "cut", tool}`); a workflow must name a machine and tools that exist, and each `id` matches its folder.
 - A version folder may also hold `wiring.json` and `layout.json` (the drawing a build view needs). `wiring.json` is `{schema, parts: [{id, name, pads: [{id, label}]}], wires: [{from, to}]}`; a wire end is `<part id>.<pad id>` and must name an existing pad, the two ends differ, and two pads are joined at most once (either way round); `parts` is not empty. `layout.json` is `{schema, positions: [{id, x, y}], stacks: [{id, parts}]}`: `positions` are exactly `m1` to `m4` in Betaflight order (m1 rear right, m2 front right, m3 rear left, m4 front left), `x`, `y` in millimetres from the frame centre in the aircraft (flight-controller) convention, x forward, y right, z down (owner 2026-12-14; the top view stores no z), each motor in its own quadrant; a stack lists wiring part ids from the bottom up, and each must be in `wiring.json`, which a `layout.json` needs.
+- A version folder may also hold `aero/`: a vortex-lattice model for [AVL](https://web.mit.edu/drela/Public/web/avl/) (`<name>.avl` with its airfoil and body `.dat` files, F-007-T01), with a note in `notes/` saying where its numbers come from, and `aero/inputs.json` `{schema: 1, model, massKg, speedMs, cgXm, cd0, assumptions?}`: the model file, the mass, the cruise speed, the CG (X in the model's axes, metres), the profile drag added to every case, and which of them are assumed until measured (printed in the note as "Assumed until measured"). `node src/aero-cli.ts <version folder>` runs AVL (`avl` on PATH; each session stops after `AVL_TIMEOUT_MS`, default 120 s) and writes `notes/aero-results.md` (F-007-T02): a summary line, the inputs, the trimmed cruise point with the neutral point and static margin, and CL, CD and CM over alpha from −4° to 12°. The note carries a hash of every file in `aero/` and its subfolders (CRLF read as LF in `.avl`, `.dat` and `.json`; a symlink is refused), and the validator fails when they differ: a change to the planform, the airfoils or the inputs needs a rerun.
 - A version is `draft` or `frozen`. A frozen `version.json` carries `bomSha256`, the hash of `bom.json`'s bytes, and the validator fails when the BOM no longer matches (owner 2026-12-10, Q2).
 
 ## The MCP server
@@ -36,19 +46,19 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]` speaks MCP (JSON-RPC, one message per line) over stdio, read-only, with three tools; inputs and outputs are validated and a failure is a tool error:
 
 - `blueprint_lookup {blueprint, version?}`: the version's printed parts (part id, name, revision, count, positions, material) and bought parts; the newest version when `version` is omitted.
-- `part_file {blueprint, version?, part?, position?}`: one printed part's files, found by part id or name (any case) and/or position `m1` to `m4`; each file's `path` is `<files-folder>/<sha256 hex>.<extension of the file's name>`, the stored file. More than one match is an error that names them.
+- `part_file {blueprint, version?, part?, position?, bytesOf?}`: one printed part's `side` (`left`, `right` or `none`), `printProfile` (the revision's profile name, or `null`) and files, found by part id or name (any case) and/or position `m1` to `m4`; each file's `path` is `<files-folder>/<sha256 hex>.<extension of the file's name>`, the stored file. More than one match is an error that names them.
+
+  Getting the file (F-002-T04, for nerv:F-121-T05): `path` is on the Mac outside 𖣂 NERV's print library, so NERV cannot read it. `bytesOf` names one of the files (any case) and that file comes back with `base64`, its bytes; nothing else is read. The server speaks stdio and has no address, so a URL was not an option. A file larger than 20 MiB (20,971,520 bytes) is an error, `<name> is larger than 20971520 bytes, the most part_file returns`; a file whose bytes are not in the files folder is the error `<name> is not in the files folder`, and a name the revision does not list is an error that lists its files. Errors never name the machine path.
 - `bom_check {blueprint, version?}` (F-002-T02): what the version's bought rows still lack. A row with `category` `fpv` or `rc` is checked against 🚁 FPVBuddy's `list_spares` over MCP Streamable HTTP at `<fpvbuddy-mcp-url>` (new plus used spares; a model matches only by the same name, in any case, so a model spelled differently in FPVBuddy shows as missing); the address is FPVBuddy's tailnet one, `https://<tailnet-name>/fpvbuddy/mcp`, because FPVBuddy accepts only that name as Host (plain http is allowed only on this machine, for local servers without that check); any other row against its `owned` count (0 when absent). FPVBuddy is asked only when such a row exists. Printed rows are not checked.
 
   The answer, the contract 𖣂 NERV reads (nerv:F-159-T07; example: `test/fixtures/bom-check-answer.json`): `{blueprint, version, missing: [{model, need, have, source: "fpvbuddy" | "owned"}], inbox}`. `inbox` is the text of the one inbox item that says what is missing, or `null` when nothing is; NERV delivers it, Blueprints never sends anything itself.
-
-Side and print profile name are not in the format yet, so these tools do not return them; they need a format change first.
 
 ## The files folder
 
 `src/files.ts` (F-003-T01). A part file is stored in the Mac files folder as `<sha256>.<ext>` and never overwritten. Each write takes an approval (`Store.approve`, a card the owner answers) and does nothing without a yes:
 
 - `uploadFile`: stores the bytes under their hash and adds them as the part's next revision; a file with the same hash is kept as it is.
-- `uploadModel`: stores a model's source and its STL, 3MF and STEP exports under their hashes and adds them, with the named parameters, as the part's next revision (a changed parameter is a new revision). An unlink that would drop one of a model revision's three exports is refused.
+- `uploadModel`: stores a model's source and its STL, 3MF and STEP exports under their hashes and adds them, with the named parameters and optional `notes`, as the part's next revision (a changed parameter is a new revision). For a milled part the exports hold exactly one DXF or SVG, which becomes the revision's cut file. An unlink that would drop one of a model revision's three exports is refused.
 - `reviseModel` (F-006-T02): changes named parameters of the latest model revision on request ("arm 5 mm longer"): it checks the names and numbers, runs the stored source through a `RunModel` (`runModelScript(<python>)` runs it as `<python> model.py <out-folder> name=value ...`, the contract of `examples/bracket.py`) and adds the exports as the next revision through `uploadModel`, so the old revision and its files stay and the owner's approval card still comes first. It runs the stored source the part's latest revision names (checked against its hash) with the interpreter given, before the approval card, which covers the new revision, not the run; a run times out after 10 minutes. The MCP write tool is F-003-T06; the side-by-side page is F-006-T04.
 - `unlinkFile`: removes the reference from one revision only; the bytes stay, and a revision keeps at least one file.
 - `purgeFile`: deletes the bytes for good, on an owner card that lists the `part@revision` entries still referring to the file.
@@ -66,17 +76,18 @@ npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill
 
 Backup refuses an off-host folder that does not exist (a disk or share not mounted) instead of creating it; restore creates the files folder. Entries that are not stored files are listed as skipped.
 
-The nightly schedule is the owner's step (F-003-T04): `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`, with the checkout, files folder and off-host folder filled in, then `launchctl bootstrap gui/$(id -u) <that plist>`:
+The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (owner 2026-12-14; not encrypted, the files hold no personal data and iCloud Drive encrypts them in transit and at rest; each copy is checked by its hash). The files folder is `~/Library/Application Support/Blueprints/files`. F-003-T04 (agent) writes `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` from the job below, with `/Users/<you>` replaced by the home folder, and checks it with `plutil -lint`; it does not load it. F-003-T05 (owner) turns on iCloud Drive if needed and loads it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>io.voidbrain.blueprints-backup</string>
-  <key>WorkingDirectory</key><string>/path/to/Blueprints</string>
+  <key>WorkingDirectory</key><string>/Users/<you>/Projects/NERV/Blueprints</string>
   <key>ProgramArguments</key><array>
     <string>/opt/homebrew/bin/node</string><string>src/backup-cli.ts</string><string>backup</string>
-    <string>/path/to/files-folder</string><string>/path/to/off-host-folder</string>
+    <string>/Users/<you>/Library/Application Support/Blueprints/files</string>
+    <string>/Users/<you>/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints</string>
   </array>
   <key>StartCalendarInterval</key><dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
   <key>StandardOutPath</key><string>/tmp/blueprints-backup.log</string>
@@ -91,6 +102,7 @@ The restore drill is the owner's step (F-003-T03): restore into an empty folder,
 ```
 src/         the format's schemas and validator, the store and the MCP server
 src/mcp.ts   the MCP server (stdio); src/store.ts the read tools it calls
+web/         the page: an Angular app on Bricks (web/src), its axe pass (web/e2e)
 test/        node --test tests, with invented data only
 docs/        backlog, rules, style guide, agent procedures, audits, archive
 docs/work/   backlog record and step sources (docs/BACKLOG.md is built from them)

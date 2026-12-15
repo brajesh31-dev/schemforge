@@ -7,6 +7,7 @@ test('the entry point exports the parsers, the validator and the file writes', (
   assert.deepEqual(Object.keys(blueprints).sort(), [
     'copyFiles',
     'extOf',
+    'parseAeroInputs',
     'parseBlueprint',
     'parseBom',
     'parseLayout',

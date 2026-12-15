@@ -1,8 +1,8 @@
 name: CI
 
 # Every pull request and push to main: the harness checks, lint, unit tests with coverage, type check.
-# Node 24 runs the TypeScript sources directly: no build step. No browser tests yet: the page (F-004) adds the e2e job
-# from the template.
+# Node 24 runs the TypeScript sources directly: no build step for src/. The page (web/, F-004-T06) builds with the
+# Angular CLI, runs its Vitest specs and an axe pass on the build in the runner's Chrome.
 # tools/ci-status.mjs reads this workflow by its name (CI); keep it.
 on:
   pull_request:
@@ -129,6 +129,18 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Stack conventions and unused exports
+        run: npm run check:conventions
+
+      - name: Page build (web/, F-004-T06)
+        run: npm run build:web
+
+      - name: Page unit tests (Vitest)
+        run: npm run test:web
+
+      - name: Accessibility (axe) on the page build, in the runner's Chrome
+        run: npm run test:axe
+
       - name: Optional backlog dependency validation
         run: |
           if test -f tools/backlog-dependencies.mjs; then
@@ -142,7 +154,8 @@ jobs:
           fi
 
   cad:
-    # F-006-T03: runs examples/bracket.py with build123d and checks the STL and 3MF against the parameters.
+    # F-006-T03: runs examples/bracket.py with build123d and checks the STL and 3MF against the parameters; F-008-T03 the
+    # plate's DXF.
     # Python 3.13: build123d's OCP wheels do not exist for 3.15 yet.
     runs-on: ubuntu-latest
     steps:
@@ -155,3 +168,6 @@ jobs:
       - run: pip install build123d==0.14.0
 
       - run: python examples/check_bracket.py
+
+      # F-008-T03: the milled carbon plate's DXF against its parameters and the milling workflow's drills and end mill.
+      - run: python examples/check_plate.py

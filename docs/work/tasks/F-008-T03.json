@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "A code-CAD carbon plate exports its DXF for the Cubiko, the drill and cut steps from the workflow",
   "goal": "A code-CAD carbon plate exports its DXF for the Cubiko, the drill and cut steps from the workflow",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A parametric plate (F-006) exports a DXF cut file by hash as a new milled revision; the drill sizes and the cut path match the milling workflow's steps (drill 2 and 3 mm, 3 mm end mill), named in the part's notes; NERV preparing the cut job for the machine is not here; tests with an invented plate"
   ],
@@ -37,6 +37,10 @@
     {
       "pr": 5,
       "note": "recorded"
+    },
+    {
+      "pr": 45,
+      "note": "queue GBP: plate DXF"
     }
   ],
   "areas": [

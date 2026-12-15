@@ -15,10 +15,15 @@
     "validate": "node src/cli.ts",
     "backup": "node src/backup-cli.ts",
     "typecheck": "tsc --noEmit",
+    "build:web": "ng build",
+    "test:web": "ng test --watch=false",
+    "test:axe": "node --test web/e2e/axe.test.mjs",
+    "check:conventions": "node tools/check-conventions.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "deps:install": "node tools/install-deps.mjs",
+    "worktree:sweep": "node tools/worktree-sweep.mjs",
     "deps:audit": "node tools/dependency-audit.mjs",
     "check:backlog": "node tools/check-backlog.mjs",
     "check:source-sizes": "node tools/check-source-sizes.mjs",
@@ -61,11 +66,28 @@
     "work:close": "node tools/work-items.mjs close"
   },
   "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.2",
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "axe-core": "4.14.0",
     "eslint": "10.15.0",
+    "jsdom": "31.0.0",
+    "playwright-core": "1.66.0",
     "prettier": "3.10.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@voidbrain/bricks": "0.33.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
   }
 }
