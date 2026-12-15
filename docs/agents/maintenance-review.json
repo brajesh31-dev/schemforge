@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T08:35:45.220Z",
+  "reviewed": "2026-12-15T09:42:32.504Z",
   "policy": "84ea164baa18992ca8d0ac7969e57c989635ab87683e35ac57d5e639f2542718",
   "inputs": {
     "AGENTS.md": "d3ee4b01fcac8b18ea8043786bc7f21480f27560e0ac5cff653e318cb2a8e736",
@@ -17,7 +17,7 @@
     "docs/agents/parallel-work-landing.md": "a896e6653e8b311576aafeda50a4f4cd94c5ab87b5e973bab6544872fa43f4fd",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "81ea54d09382d9efd68af429e021a6ba0019527100fa69bb8570c3b3826f4fed",
-    "docs/agents/parallel-work.md": "d220a9b4ed6362a5b05962d8bef3f703cc04be7988d0eb53d44060d46e2180d8",
+    "docs/agents/parallel-work.md": "576a9067719a44ffbeccfc6a2df07d4cc63ea2819328987b1db49c817c2ad013",
     "docs/agents/procedures.md": "b368b36afa6302ca2ed48ff16cfa884a0a260e9804ef5f0dd5577ab4d7d06c92",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -116,6 +116,12 @@
       "disposition": "no-change",
       "target": "AGENTS.md",
       "evidence": "F-017-T01: Harness 14.2.2 -> 14.4.0 copied tools/guard.mjs (Claude Code adapter refuses an unbriefed agent, a PR update and a manual merge, B-178/B-179), tools/new.mjs (B-181), tools/ci-status.mjs and tools/check-freshness.mjs (mainWorkflows, F-146), tools/merge-when-green.mjs (B-180) and tools/check-conventions.mjs (declared public API counts as used, B-182), docs/agents/angular.md byte for byte; AGENTS push-guard line takes the template wording; no project rule changes."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "docs/agents/parallel-work.md",
+      "evidence": "F-018-T01: Harness 14.4.0 -> 14.5.0 copied tools/check-freshness.mjs, tools/install-deps.mjs, tools/new.mjs, tools/worktree-sweep.mjs and docs/agents/parallel-work.md (\"Free the lane's disk\", F-147) byte for byte and added the worktree:sweep script; no project rule changes."
     }
   ]
 }
