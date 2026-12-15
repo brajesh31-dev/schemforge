@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T15:16:41.255Z",
+  "reviewed": "2026-12-15T01:04:28.031Z",
   "policy": "84ea164baa18992ca8d0ac7969e57c989635ab87683e35ac57d5e639f2542718",
   "inputs": {
-    "AGENTS.md": "bc6c184168105d225d0a62d6098890a21fc635aebd8937970ec00e48e3f877f2",
+    "AGENTS.md": "b49d7f38f380b990b79889cbe70a0d32ecaad2b8713f58d58bdfca64740e1360",
     "docs/BACKLOG-RULES.md": "fedc90cc933b4e08c08bedcd215f7df8eb8e2d22410349ceb2a8e68989df53bd",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas.md": "1e086c1df235127c5a4a12dafe1e3c7973277e5e8ef2635e603007db04a264ba",
@@ -102,20 +102,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "tools/work-items.mjs",
-      "evidence": "2026-12-14 (F-013-T01): Harness reconcile v14.0.0 -> v14.1.0: copied files byte-identical to the v14.1.0 tag (check-harness), the split procedure pages (parallel-work-landing, parallel-work-queues, audit-outputs) added to copied, step-fields.md adapted, template diffs carried into BACKLOG-RULES.md and steps.md."
+      "target": "tools/check-conventions.mjs",
+      "evidence": "F-004-T06: the harness Angular stack adopted at the stamped v14.2.2 (tools/check-conventions.mjs, tools/axe-routes.mjs and docs/agents/angular.md byte-identical to the tag); AGENTS.md gains the project row 'change Angular code (web/)' and the page's check commands. No safety rule removed or reworded."
     },
     {
-      "kind": "none",
-      "disposition": "no-change",
-      "target": "docs/agents/skills.md",
-      "evidence": "F-014-T01: Harness 14.1.0 -> 14.2.0 copied docs/agents/skills.md (Adopted external skills: modern-web-guidance pinned 1.0.4, telemetry off) and tools/behaviour.mjs (grader fix) byte for byte; no project rule changes."
-    },
-    {
-      "kind": "none",
-      "disposition": "no-change",
-      "target": "tools/work-items.mjs",
-      "evidence": "F-015-T01: Harness 14.2.0 -> 14.2.1 copied tools/work-items.mjs (work:pr refuses a record ID unless --all-steps), tools/verification.mjs (JSDoc) and docs/agents/pull-requests.md byte for byte; no project rule changes."
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "B-002",
+      "evidence": "check-conventions reports the public API re-exported by src/index.ts (export *) as unused: a harness tool defect, recorded as B-002; its CI step runs with continue-on-error until B-002 closes."
     }
   ]
 }

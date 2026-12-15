@@ -2,7 +2,7 @@
 
 How the product looks and talks, and how this repository's documents are written. Read it before changing UI (templates, component styles, global styles, user-facing text). The values live in code: Blueprints defines no tokens of its own; its page (F-004) will use 🧱 Bricks' tokens and themes (`@voidbrain/bricks`, its `docs/STYLE-GUIDE.md`). When this guide and the code disagree, the code is what ships: fix whichever is wrong and record the discrepancy in the backlog if it is not fixed in the same change.
 
-Blueprints is the owner's workbench for designs: a blueprint's parts list, files, wiring and notes, read by people and by agents. The page comes later (F-004), built from 🧱 Bricks parts in Bricks' look; Blueprints adds no art direction of its own. No UI ships yet.
+Blueprints is the owner's workbench for designs: a blueprint's parts list, files, wiring and notes, read by people and by agents. The page (F-004) is an Angular app in `web/`, built from 🧱 Bricks parts in Bricks' look; Blueprints adds no art direction of its own. Since F-004-T06 the shell and one empty blueprint page ship, in Bricks' `plain` theme (`data-bx-theme` on `<html>` in `web/src/index.html`) until Bricks' Blueprint theme arrives (F-004-T05).
 
 ## Documentation ownership
 
@@ -41,13 +41,20 @@ Bricks' spacing and layout foundations.
 
 ## Components
 
-None yet. Each Blueprints component composed from Bricks parts gets one short entry here when it ships.
+Each Blueprints component composed from Bricks parts gets one short entry here when it ships.
+
+- **Shell** (`web/src/app/app.ts`): a header with the product name and one `main` landmark holding the routed page; spacing and border from Bricks tokens.
+- **Blueprint page** (`web/src/app/blueprint-page.ts`): the page title (`h1`) and Bricks' `bx-empty-state` until a blueprint is open (F-004-T01 adds the parts list, notes and files).
 
 ## UI families
 
 <!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
 
-Blueprints will draw every family with 🧱 Bricks parts; Bricks keeps the family list in its own style guide. No Blueprints part and no local exception yet: each one gets a row here when it ships.
+Blueprints draws every family with 🧱 Bricks parts; Bricks keeps the family list in its own style guide. No local exception yet.
+
+| Family | Shared part | Sizes or variants | Local exception |
+|---|---|---|---|
+| Empty state | Bricks `bx-empty-state` (`@voidbrain/bricks/patterns`) | title and hint | none |
 
 ## Accessibility
 

@@ -48,6 +48,8 @@ npm run check:backlog     # active record layout and lifecycle cues
 npm run format:check      # formatter (or the script `tooling.format` names); `npm run format` fixes it
 npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
+npm run check:conventions # stack conventions (docs/agents/angular.md) and unused exports
+npm run build:web && npm run test:web && npm run test:axe # the page (web/): build, Vitest specs, axe on the build (system Chrome) <!-- project -->
 ```
 
 - Format and lint in CI too (`check:tooling`; a project with no source code records `tooling.exempt` with its reason).
@@ -73,6 +75,7 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 |---|---|
 | start a session | [session start](docs/agents/session-start.md) |
 | open, update or merge a PR | [pull requests](docs/agents/pull-requests.md) |
+| change Angular code (`web/`) | [Angular rules](docs/agents/angular.md) <!-- project --> |
 | update or close a backlog record | [backlog rules](docs/BACKLOG-RULES.md) (it names the one file a change needs) |
 | write or change documentation | [documentation](docs/backlog/documentation.md) |
 | change something an output is derived from (generated pages and data, recordings, translations, guides, a value used in two places) | [change impact](docs/agents/change-impact.md); do each row `check:freshness` lists, or record why not |

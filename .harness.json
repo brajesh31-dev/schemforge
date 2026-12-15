@@ -5,7 +5,8 @@
   },
   "version": "14.2.2",
   "stacks": [
-    "core"
+    "core",
+    "angular"
   ],
   "copied": {
     "tools/check-backlog.mjs": "core/tools/check-backlog.mjs",
@@ -80,7 +81,10 @@
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml",
     "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
     "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
-    "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md"
+    "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
+    "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
+    "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs",
+    "docs/agents/angular.md": "angular/docs/agents/angular.md"
   },
   "forked": {},
   "freshness": {
@@ -278,5 +282,11 @@
       "src/"
     ],
     "drop": 2
+  },
+  "conventions": {
+    "sourceDirs": [
+      "web/src"
+    ],
+    "pureDirs": []
   }
 }
