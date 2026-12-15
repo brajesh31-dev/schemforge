@@ -4,10 +4,11 @@
   "parent": "F-018",
   "title": "Copy the changed files from v14.5.0 and move the stamp",
   "goal": "Copy the changed files from v14.5.0 and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.5.0; checks and CI green",
-    "2026-12-15, implemented: 14.4.0 -> 14.5.0; check-harness --strict matches v14.5.0. Copied byte for byte from the tag: tools/check-freshness.mjs, tools/install-deps.mjs, tools/new.mjs, docs/agents/parallel-work.md, and the new tools/worktree-sweep.mjs (added to copied, with the worktree:sweep script from core/package-scripts.json); disk.minFreeGB left unset (default 10 GB); .harness.json version moved; maintenance review recorded (docs/agents/parallel-work.md, an input, changed)"
+    "2026-12-15, implemented: 14.4.0 -> 14.5.0; check-harness --strict matches v14.5.0. Copied byte for byte from the tag: tools/check-freshness.mjs, tools/install-deps.mjs, tools/new.mjs, docs/agents/parallel-work.md, and the new tools/worktree-sweep.mjs (added to copied, with the worktree:sweep script from core/package-scripts.json); disk.minFreeGB left unset (default 10 GB); .harness.json version moved; maintenance review recorded (docs/agents/parallel-work.md, an input, changed)",
+    "2026-12-15, closed (on the 14.5.1 reconcile branch): #54 merged 2026-12-15; main's .harness.json is at 14.5.0 on the merge commit 9807962d"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

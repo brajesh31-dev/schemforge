@@ -37,3 +37,7 @@ Closed F-016 (F-016-T01) on its merged PR #41 and green CI: the 14.2.2 reconcile
 ## 2026-12-15 — main `b27abad`
 
 Closed F-017 (F-017-T01) on its merged PR #53 and green CI: the 14.4.0 reconcile is on main. Closed in the 14.5.0 reconcile (F-018), because `check:overlap` reads the two reconcile steps as alike.
+
+## 2026-12-15 — main `9807962`
+
+Closed F-018 (F-018-T01) on its merged PR #54: the 14.5.0 reconcile is on main. Closed in the 14.5.1 reconcile (F-019), because `check:overlap` reads the two reconcile steps as alike.
