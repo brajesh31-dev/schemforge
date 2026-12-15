@@ -288,6 +288,7 @@
   },
   "conventions": {
     "sourceDirs": [
+      "src",
       "web/src"
     ],
     "pureDirs": []
