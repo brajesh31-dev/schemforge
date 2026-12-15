@@ -237,6 +237,40 @@ function milled(answer: boolean): { store: Store; cards: ApprovalCard[] } {
   return made;
 }
 
+// F-008-T03: a code-CAD plate (examples/plate.py) exports its DXF; the upload makes it the milled part's next
+// revision, the DXF its cut file, with the milling notes plate.py prints.
+test("a milled plate's model upload stores its DXF as the new revision's cut file, with its milling notes", async () => {
+  const { store, cards } = milled(true);
+  const source = { name: 'plate.py', bytes: Buffer.from('length = 60') };
+  const dxf = { name: 'plate.dxf', bytes: Buffer.from('invented DXF') };
+  const notes = 'Drill 2 mm and 3 mm holes, then cut the window and the outline with the 3 mm end mill.';
+  const result = await uploadModel(store, { part: 'plate', source, parameters: { length: 60 }, exports: [dxf], notes });
+  assert.equal(result.revision, 2);
+  assert.equal(cards.length, 1);
+  const part = JSON.parse(readFileSync(join(store.dataRoot, 'parts', 'plate', 'part.json'), 'utf8'));
+  assert.deepEqual(part.revisions[1].cutFile, { sha256: hashOf(dxf.bytes), name: 'plate.dxf' });
+  assert.deepEqual(part.revisions[1].model, {
+    source: { sha256: hashOf(source.bytes), name: 'plate.py' },
+    parameters: { length: 60 },
+  });
+  assert.equal(part.revisions[1].notes, notes);
+  assert.ok(existsSync(join(store.filesRoot, `${hashOf(dxf.bytes).slice(7)}.dxf`)));
+  assert.deepEqual(validateFolder(store.dataRoot), []);
+  assert.deepEqual(referencesTo(store, hashOf(dxf.bytes)), ['plate@2']);
+});
+
+test('a milled model upload without a DXF or SVG export is refused before any card', async () => {
+  const { store, cards } = milled(true);
+  const source = { name: 'plate.py', bytes: Buffer.from('length = 60') };
+  const step = { name: 'plate.step', bytes: Buffer.from('invented STEP') };
+  await assert.rejects(
+    uploadModel(store, { part: 'plate', source, parameters: { length: 60 }, exports: [step] }),
+    /cut file/,
+  );
+  assert.equal(cards.length, 0);
+  assert.equal(readdirSync(store.filesRoot).length, 2);
+});
+
 test('a cut file counts as a reference, so a purge card lists it', async () => {
   const { store, cards } = milled(false);
   assert.deepEqual(referencesTo(store, hashOf(B)), ['plate@1']);

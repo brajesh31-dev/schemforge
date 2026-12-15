@@ -1,6 +1,6 @@
 // Read-only store over a data folder (layout in validate.ts) and the two read tools built on it (F-002-T01):
 // `blueprintLookup` and `partFile`. Inputs are checked before any path is built; failures throw `ToolError`.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { extOf } from './files.ts';
@@ -29,8 +29,16 @@ export type BlueprintInfo = {
   printed: PartInfo[];
   bought: { model: string; qty: number }[];
 };
-export type FileInfo = { name: string; sha256: string; path: string };
-export type PartFileInfo = PartInfo & { files: FileInfo[] };
+export type FileInfo = { name: string; sha256: string; path: string; base64?: string };
+export type PartFileInfo = PartInfo & {
+  side: 'left' | 'right' | 'none';
+  printProfile: string | null;
+  files: FileInfo[];
+};
+
+// The largest file part_file returns as bytes (F-002-T04): a 3MF of a big part fits, and the base64 reply stays one
+// stdio line a client can hold.
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 function readJson<T>(file: string, parse: (input: unknown) => Result<T>): T {
   if (!existsSync(file)) throw new ToolError(`missing data file: ${file}`);
@@ -155,12 +163,23 @@ function extensionOf(name: string): string {
   }
 }
 
+// The bytes of one stored file as base64; errors name the file, never the machine path.
+function bytesOf(file: FileInfo): string {
+  if (!existsSync(file.path)) throw new ToolError(`${file.name} is not in the files folder`);
+  if (statSync(file.path).size > MAX_FILE_BYTES) {
+    throw new ToolError(`${file.name} is larger than ${MAX_FILE_BYTES} bytes, the most part_file returns`);
+  }
+  return readFileSync(file.path).toString('base64');
+}
+
 // Resolves a part by id or name (case-insensitive) and, when given, a position m1 to m4, to its files.
-// Files are stored as `<sha256 hex>.<ext>` in `filesRoot`, outside Git.
+// Files are stored as `<sha256 hex>.<ext>` in `filesRoot`, outside Git; `bytesOf` names one file (any case) whose
+// bytes come back as base64, because a client such as NERV cannot read the files folder (F-002-T04).
 export function partFile(root: string, filesRoot: string, input: unknown): PartFileInfo {
-  const args = checkInput(input, ['blueprint', 'version', 'part', 'position']);
+  const args = checkInput(input, ['blueprint', 'version', 'part', 'position', 'bytesOf']);
   const query = checkText(args, 'part');
   const position = checkText(args, 'position', POSITION);
+  const wanted = checkText(args, 'bytesOf');
   if (!query && !position) throw new ToolError('part or position: at least one is required');
   const { bom, parts } = load(root, checkText(args, 'blueprint', SLUG), checkText(args, 'version', VERSION_ID));
 
@@ -175,11 +194,17 @@ export function partFile(root: string, filesRoot: string, input: unknown): PartF
   if (others.length > 0) {
     throw new ToolError(`ambiguous: ${matches.map((m) => m.part).join(', ')}; name the part or a position`);
   }
-  const rev = parts.get(match.part)!.revisions[match.revision - 1]!;
-  const files = rev.files.map((file) => ({
+  const part = parts.get(match.part)!;
+  const rev = part.revisions[match.revision - 1]!;
+  const files: FileInfo[] = rev.files.map((file) => ({
     name: file.name,
     sha256: file.sha256,
     path: join(filesRoot, `${file.sha256.slice('sha256:'.length)}.${extensionOf(file.name)}`),
   }));
-  return { ...match, files };
+  if (wanted) {
+    const file = files.find((f) => f.name.toLowerCase() === wanted.toLowerCase());
+    if (!file) throw new ToolError(`bytesOf: no file named ${wanted}; files: ${files.map((f) => f.name).join(', ')}`);
+    file.base64 = bytesOf(file);
+  }
+  return { ...match, side: part.side ?? 'none', printProfile: rev.printProfile ?? null, files };
 }

@@ -187,10 +187,18 @@ function putBytes(store: Store, sha256: string, ext: string, bytes: Buffer): voi
 type Named = { name: string; bytes: Buffer };
 
 // Adds a parametric part's next revision (F-006-T01): the build123d source, its named parameters and the
-// STL, 3MF and STEP the model exported, every file stored by hash. Needs approval.
+// STL, 3MF and STEP the model exported, every file stored by hash. A milled part's model (a code-CAD plate,
+// F-008-T03) exports its DXF or SVG instead, which becomes the revision's cut file. Needs approval.
 export async function uploadModel(
   store: Store,
-  input: { part: string; source: Named; parameters: Record<string, number>; exports: Named[]; material?: string },
+  input: {
+    part: string;
+    source: Named;
+    parameters: Record<string, number>;
+    exports: Named[];
+    material?: string;
+    notes?: string;
+  },
 ): Promise<{ revision: number; sha256: Record<string, string> }> {
   const part = readPart(store, input.part);
   const all = [input.source, ...input.exports].map((file) => ({
@@ -200,11 +208,17 @@ export async function uploadModel(
   }));
   const revision = part.revisions.length + 1;
   const toFile = (file: (typeof all)[number]): PartFile => ({ sha256: file.sha256, name: file.name });
+  const cut = all.slice(1).filter((file) => file.ext === 'dxf' || file.ext === 'svg');
+  if (part.process === 'milled' && cut.length !== 1) {
+    throw new Error(`a model revision of milled part "${part.id}" needs one cut file: export one DXF or SVG`);
+  }
   const next = {
     revision,
     files: all.slice(1).map(toFile),
     ...(input.material ? { material: input.material } : {}),
+    ...(part.process === 'milled' ? { cutFile: toFile(cut[0]!) } : {}),
     model: { source: toFile(all[0]!), parameters: input.parameters },
+    ...(input.notes ? { notes: input.notes } : {}),
   };
   // Checked before the card, so an invalid model never reaches approval or the disk.
   checkPart({ ...part, revisions: [...part.revisions, next] });

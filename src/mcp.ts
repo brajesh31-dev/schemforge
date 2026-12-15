@@ -39,13 +39,15 @@ export const TOOLS = [
   },
   {
     name: 'part_file',
-    description: "A printed part's files by part id or name and/or position (m1 to m4); paths are named by SHA-256.",
+    description:
+      "A printed part's side (left, right or none), print profile name (null when none) and files by part id or name and/or position (m1 to m4); paths are named by SHA-256. bytesOf names one file whose bytes come back as base64 (at most 20 MB).",
     inputSchema: {
       type: 'object',
       properties: {
         ...TARGET,
         part: { type: 'string', description: 'Part id or name' },
         position: { type: 'string', enum: ['m1', 'm2', 'm3', 'm4'] },
+        bytesOf: { type: 'string', description: 'The name of one of the files, to return its bytes as base64' },
       },
       required: ['blueprint'],
       additionalProperties: false,

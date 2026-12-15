@@ -40,7 +40,9 @@ function main() {
   }
   const maxLines = Number.isInteger(setting.maxLines) && setting.maxLines > 0 ? setting.maxLines : DEFAULT_MAX_LINES;
   const exclude = Array.isArray(setting.exclude) ? setting.exclude.filter((p) => typeof p === 'string') : [];
-  const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+  const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+    .split('\0')
+    .filter(Boolean);
   const read = (path) => {
     if (statSync(path).size > MAX_BYTES) throw new Error('too large'); // skipped like a deleted file
     return readFileSync(path, 'utf8');
