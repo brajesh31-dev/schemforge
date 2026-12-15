@@ -18,6 +18,15 @@ npm run validate -- <data-folder>  # check a blueprint data folder (the private 
 npm run check:fast  # format, lint, type check and the backlog and harness checks
 ```
 
+The page (`web/`, Angular on 🧱 Bricks; one empty blueprint page so far):
+
+```bash
+npx ng serve        # the page on http://localhost:4200
+npm run build:web   # production build in dist/web
+npm run test:web    # Vitest specs
+npm run test:axe    # axe on every main route of the build (needs build:web first and Chrome installed)
+```
+
 ## The folder format
 
 Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v<version>/version.json` and `bom.json`, and one `parts/<id>/part.json` library for every blueprint. Schemas: `src/schemas.ts`; folder checks: `src/validate.ts`. A data folder needs at least one of `parts/` and `blueprints/`, so a wrong path fails.
@@ -90,6 +99,7 @@ The restore drill is the owner's step (F-003-T03): restore into an empty folder,
 ```
 src/         the format's schemas and validator, the store and the MCP server
 src/mcp.ts   the MCP server (stdio); src/store.ts the read tools it calls
+web/         the page: an Angular app on Bricks (web/src), its axe pass (web/e2e)
 test/        node --test tests, with invented data only
 docs/        backlog, rules, style guide, agent procedures, audits, archive
 docs/work/   backlog record and step sources (docs/BACKLOG.md is built from them)

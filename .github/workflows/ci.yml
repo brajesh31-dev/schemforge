@@ -1,8 +1,8 @@
 name: CI
 
 # Every pull request and push to main: the harness checks, lint, unit tests with coverage, type check.
-# Node 24 runs the TypeScript sources directly: no build step. No browser tests yet: the page (F-004) adds the e2e job
-# from the template.
+# Node 24 runs the TypeScript sources directly: no build step for src/. The page (web/, F-004-T06) builds with the
+# Angular CLI, runs its Vitest specs and an axe pass on the build in the runner's Chrome.
 # tools/ci-status.mjs reads this workflow by its name (CI); keep it.
 on:
   pull_request:
@@ -128,6 +128,21 @@ jobs:
 
       - name: Type check
         run: npm run typecheck
+
+      - name: Stack conventions and unused exports
+        # B-002: the check misreads the star re-export in src/index.ts as unused exports; visible, not blocking, until
+        # B-002 closes
+        continue-on-error: true
+        run: npm run check:conventions
+
+      - name: Page build (web/, F-004-T06)
+        run: npm run build:web
+
+      - name: Page unit tests (Vitest)
+        run: npm run test:web
+
+      - name: Accessibility (axe) on the page build, in the runner's Chrome
+        run: npm run test:axe
 
       - name: Optional backlog dependency validation
         run: |
