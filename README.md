@@ -74,17 +74,18 @@ npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill
 
 Backup refuses an off-host folder that does not exist (a disk or share not mounted) instead of creating it; restore creates the files folder. Entries that are not stored files are listed as skipped.
 
-The nightly schedule is the owner's step (F-003-T04): `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`, with the checkout, files folder and off-host folder filled in, then `launchctl bootstrap gui/$(id -u) <that plist>`:
+The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (owner 2026-12-14; not encrypted, the files hold no personal data and iCloud Drive encrypts them in transit and at rest; each copy is checked by its hash). The files folder is `~/Library/Application Support/Blueprints/files`. F-003-T04 (agent) writes `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` from the job below, with `/Users/<you>` replaced by the home folder, and checks it with `plutil -lint`; it does not load it. F-003-T05 (owner) turns on iCloud Drive if needed and loads it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>io.voidbrain.blueprints-backup</string>
-  <key>WorkingDirectory</key><string>/path/to/Blueprints</string>
+  <key>WorkingDirectory</key><string>/Users/<you>/Projects/NERV/Blueprints</string>
   <key>ProgramArguments</key><array>
     <string>/opt/homebrew/bin/node</string><string>src/backup-cli.ts</string><string>backup</string>
-    <string>/path/to/files-folder</string><string>/path/to/off-host-folder</string>
+    <string>/Users/<you>/Library/Application Support/Blueprints/files</string>
+    <string>/Users/<you>/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints</string>
   </array>
   <key>StartCalendarInterval</key><dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
   <key>StandardOutPath</key><string>/tmp/blueprints-backup.log</string>
