@@ -4,7 +4,7 @@
   "parent": "F-002",
   "title": "part_file returns the part side and print profile name, and a way for NERV to get the file",
   "goal": "NERV F-121-T05 can send a part file to the printer with the right side and print profile",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "part_file returns, per part, its side (left, right or none) and its print profile name, both from the blueprint data; a test with invented parts covers a sided part, an unsided part and a missing profile",
     "Design note in the PR and README: today `path` is on the Mac outside NERV's print library, so NERV cannot read it. The step chooses one: return the file bytes (base64, size-capped) or a stable URL NERV can fetch; the choice, its size limit and the error for a missing file are written down, with a test for the chosen form",
