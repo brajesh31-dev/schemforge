@@ -157,7 +157,8 @@ jobs:
           fi
 
   cad:
-    # F-006-T03: runs examples/bracket.py with build123d and checks the STL and 3MF against the parameters.
+    # F-006-T03: runs examples/bracket.py with build123d and checks the STL and 3MF against the parameters; F-008-T03 the
+    # plate's DXF.
     # Python 3.13: build123d's OCP wheels do not exist for 3.15 yet.
     runs-on: ubuntu-latest
     steps:
@@ -170,3 +171,6 @@ jobs:
       - run: pip install build123d==0.14.0
 
       - run: python examples/check_bracket.py
+
+      # F-008-T03: the milled carbon plate's DXF against its parameters and the milling workflow's drills and end mill.
+      - run: python examples/check_plate.py
