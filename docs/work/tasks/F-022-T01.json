@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-022-T01",
+  "parent": "F-022",
+  "title": "Copy the changed files from v14.6.1 and move the stamp",
+  "goal": "Copy the changed files from v14.6.1 and move the stamp",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.6.1; checks and CI green",
+    "2026-12-15, implemented: 14.5.2 -> 14.6.1; check-harness --strict matches v14.6.1. Copied byte for byte from the tag: tools/behaviour.mjs, check-backlog.mjs, check-conflict-markers.mjs, check-freshness.mjs, check-harness.mjs, check-pr-record.mjs, check-source-sizes.mjs, coverage-table.mjs, merge-backlog.mjs, merge-when-green.mjs, new.mjs, overlap.mjs, reconcile-draft.mjs, reconcile-preview.mjs, verification.mjs, work-items.mjs and worktree-sweep.mjs (git and gh reads up to 256 MiB, B-188; note fragments and style entries, B-189; gate rerun, B-191), docs/agents/parallel-work.md and procedures.md, and the new docs/agents/parallel-work-tasks.md (F-148, added to copied and the maintenance inputs); .harness.json version moved. No conflicts, no forked files. lander.gateJobs not set: ci.yml has no gate job (needs + if: always()). F-021 closed here (merged in #57, green CI), because check:overlap reads the two reconcile steps as alike."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

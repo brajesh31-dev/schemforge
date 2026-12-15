@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-022-T02",
+  "parent": "F-022",
+  "title": "Reconcile the adapted files by hand from the v14.5.2..v14.6.1 diff",
+  "goal": "Reconcile the adapted files by hand from the v14.5.2..v14.6.1 diff",
+  "status": "implemented",
+  "acceptance": [
+    "AGENTS.md, docs/BACKLOG-RULES.md, docs/backlog/records.md and docs/STYLE-GUIDE.md carry the template changes (note fragments, style entries) with every project line kept; no project reader of ## Notes left unchanged",
+    "2026-12-15, implemented: AGENTS.md style guide line (read it with npm run new -- style-guide), docs/BACKLOG-RULES.md index wording (note fragments), docs/backlog/records.md (new notes are files of their own) and docs/STYLE-GUIDE.md (harness comment, entries sentence and the style-entries line after the two inline project entries, which stay) taken from the template; every project line kept. No project reader of ## Notes or record .md (src/aero.ts names F-020.md only in a comment)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
