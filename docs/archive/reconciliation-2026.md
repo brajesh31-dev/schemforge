@@ -48,6 +48,6 @@ Closed F-019 (F-019-T01) on its merged PR #55: the 14.5.1 reconcile is on main. 
 
 ## 2026-12-15 — main `d058780`
 
-Harness 14.5.2 -> 14.6.1 reconciled (F-022, PR #PRNUM), no conflicts; B-002-T01 done on the same branch.
+Harness 14.5.2 -> 14.6.1 reconciled (F-022, PR #62), no conflicts; B-002-T01 done on the same branch.
 
 Closed F-021 (F-021-T01) on its merged PR #57 and green CI, because `check:overlap` reads the two reconcile steps as alike. B-002-T01: `src` back in `conventions.sourceDirs`, `conventions.publicEntries` names `src/index.ts`.

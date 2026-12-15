@@ -45,6 +45,10 @@
     {
       "pr": 61,
       "note": "queue Q3: skipped, waits on a reconcile to Harness v14.6.1"
+    },
+    {
+      "pr": 62,
+      "note": "src/index.ts declared public API, after the F-022 reconcile"
     }
   ],
   "areas": [
