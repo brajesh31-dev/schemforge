@@ -6,7 +6,8 @@
   "goal": "Report the false positive to the harness template and reconcile the fixed tool",
   "status": "planned",
   "acceptance": [
-    "check-conventions passes on main with the star re-export unchanged, and its CI step loses continue-on-error."
+    "check-conventions passes on main with the star re-export unchanged, and its CI step loses continue-on-error.",
+    "2026-12-15 (queue OT, branch queue/ot-1215): not started, waits on a harness release. The false positive is already reported and fixed in the template: project-harness B-182-T01 (closed, #550) makes angular/tools/check-conventions.mjs treat as public API what package.json exports/types name in a non-private package and what the new conventions.publicEntries setting lists, through export * and export { } from. The fix is on project-harness main but in no release tag yet (latest v14.5.3 lacks it), and copied tools are reconciled from release tags only (tools/check-harness.mjs). Next, once a release carries B-182: reconcile to it, copy tools/check-conventions.mjs, set conventions.publicEntries to [\"src/index.ts\"] in .harness.json (package.json is private, so its entries do not count) and add src back to conventions.sourceDirs, then drop the B-002 comment on the CI step."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 45,
       "note": "recorded"
+    },
+    {
+      "pr": 59,
+      "note": "fix waits on a harness release carrying B-182"
     }
   ],
   "areas": [
