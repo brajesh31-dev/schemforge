@@ -35,6 +35,10 @@
     {
       "pr": 45,
       "note": "recorded"
+    },
+    {
+      "pr": 59,
+      "note": "fix waits on a harness release carrying B-182"
     }
   ],
   "areas": [
