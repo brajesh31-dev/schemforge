@@ -189,6 +189,11 @@ test('implausible mass or CG warns: wing loading outside 5-200 g/dm², static ma
   ]);
   assert.match(plausibilityWarnings({ ...inputs, cgXm: 0.005 }, reference, 0.07)[0], /static margin of 32\.5%/);
   assert.deepEqual(plausibilityWarnings({ ...inputs, cgXm: 40 }, reference), [], 'no neutral point, no CG check');
+  for (const bad of [NaN, Infinity, 0, -0.2])
+    assert.deepEqual(plausibilityWarnings(inputs, { sref: bad, cref: bad, bref: 1 }, 0.07), [
+      'warning: cannot check wing loading: reference area or chord missing',
+      'warning: cannot check static margin: reference area or chord missing',
+    ]);
 });
 
 test('the command warns on implausible inputs and still writes the note', () => {
