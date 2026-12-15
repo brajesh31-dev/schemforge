@@ -4,7 +4,7 @@
   "parent": "F-020",
   "title": "Warn on implausible aero inputs: mass against wing loading, CG against the reference chord",
   "goal": "Warn on implausible aero inputs: mass against wing loading, CG against the reference chord",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The validator or the command warns (does not fail) when the mass or the CG is outside a plausible range for the model's reference area and chord"
   ],

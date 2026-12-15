@@ -12,6 +12,7 @@ import {
   checkAero,
   firstControl,
   parseAvlOutput,
+  plausibilityWarnings,
   setReference,
   summaryLine,
 } from '../src/aero.ts';
@@ -142,6 +143,7 @@ test('the command writes the results note, the validator accepts it, and a chang
     const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
     const run = spawnSync('node', ['src/aero-cli.ts', version], { encoding: 'utf8', env });
     assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stderr, '', 'plausible inputs: no warning');
     assert.match(run.stdout, /^Neutral point 70 mm, CG 40 mm, static margin 15\.0% of the mean chord; cruise 10 m\/s/);
     const note = readFileSync(join(version, 'notes/aero-results.md'), 'utf8');
     assert.match(note, /\*\*Summary:\*\* Neutral point 70 mm/);
@@ -166,6 +168,42 @@ test('the command writes the results note, the validator accepts it, and a chang
     assert.deepEqual(validateFolder(root), [
       'blueprints/toy-glider/v1.0/notes/aero-results.md: aero/ changed since the results were written (rerun node src/aero-cli.ts)',
     ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('implausible mass or CG warns: wing loading outside 5-200 g/dm², static margin outside 0-30%', () => {
+  const reference = { sref: 0.2, cref: 0.2, bref: 1 };
+  const inputs = INPUTS as AeroInputs;
+  assert.deepEqual(plausibilityWarnings(inputs, reference, 0.07), []);
+  assert.deepEqual(plausibilityWarnings({ ...inputs, massKg: 0.1 }, reference, 0.04), [], 'edges are plausible');
+  assert.deepEqual(plausibilityWarnings({ ...inputs, massKg: 4 }, reference, 0.1), []);
+  assert.deepEqual(plausibilityWarnings({ ...inputs, massKg: 365 }, reference), [
+    'warning: massKg 365 on 0.2 m² is a wing loading of 18250.0 g/dm², outside 5-200 g/dm²: check the mass is in kg',
+  ]);
+  assert.match(plausibilityWarnings({ ...inputs, massKg: 0.0365 }, reference)[0], /wing loading of 1\.8 g\/dm²/);
+  assert.deepEqual(plausibilityWarnings({ ...inputs, cgXm: 40 }, reference, 0.07), [
+    'warning: cgXm 40 gives a static margin of -19965.0% of the 0.2 m chord, outside 0-30%: check the CG is in ' +
+      "metres from the model's origin",
+  ]);
+  assert.match(plausibilityWarnings({ ...inputs, cgXm: 0.005 }, reference, 0.07)[0], /static margin of 32\.5%/);
+  assert.deepEqual(plausibilityWarnings({ ...inputs, cgXm: 40 }, reference), [], 'no neutral point, no CG check');
+});
+
+test('the command warns on implausible inputs and still writes the note', () => {
+  const { root, version, bin } = makeFolder();
+  try {
+    write(root, 'blueprints/toy-glider/v1.0/aero/inputs.json', JSON.stringify({ ...INPUTS, massKg: 365, cgXm: 40 }));
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+    const run = spawnSync('node', ['src/aero-cli.ts', version], { encoding: 'utf8', env });
+    assert.equal(run.status, 0, run.stderr);
+    const lines = run.stderr.trim().split('\n');
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /^warning: massKg 365 /);
+    assert.match(lines[1], /^warning: cgXm 40 /);
+    assert.match(run.stdout, /^Neutral point 70 mm/);
+    assert.deepEqual(validateFolder(root), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
