@@ -226,6 +226,30 @@ test("a revision's notes are text", () => {
   assert.ok(problemsOf(parsePart(part({ notes: 3 }))).some((p) => p.startsWith('revisions[0].notes:')));
 });
 
+test("a part's side and a printed revision's print profile (F-002-T04)", () => {
+  const part = (fields: object, rev: object, process?: string) => ({
+    schema: 1,
+    id: 'foot',
+    name: 'Foot',
+    ...(process ? { process } : {}),
+    ...fields,
+    revisions: [
+      { revision: 1, files: [], ...rev, ...(process === 'milled' ? { cutFile: { sha256: HASH, name: 'f.dxf' } } : {}) },
+    ],
+  });
+  assert.equal(parsePart(part({ side: 'left' }, { printProfile: 'PETG 0.2 mm' })).ok, true);
+  assert.equal(parsePart(part({ side: 'right' }, {})).ok, true);
+  assert.ok(problemsOf(parsePart(part({ side: 'none' }, {}))).includes('side: must be "left" or "right"'));
+  assert.ok(
+    problemsOf(parsePart(part({}, { printProfile: '' }))).some((p) => p.startsWith('revisions[0].printProfile:')),
+  );
+  assert.ok(
+    problemsOf(parsePart(part({}, { printProfile: 'PETG' }, 'milled'))).includes(
+      'revisions[0].printProfile: only a printed part has one',
+    ),
+  );
+});
+
 test('a milled part names its cut file by hash; a printed part has none', () => {
   const files = [{ sha256: HASH, name: 'plate.step' }];
   const cutFile = { sha256: HASH, name: 'plate.dxf' };

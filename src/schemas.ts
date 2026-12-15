@@ -29,6 +29,8 @@ export type PartRevision = {
   revision: number;
   files: PartFile[];
   material?: string;
+  // The slicer profile a printed revision is printed with, by name (F-002-T04).
+  printProfile?: string;
   cutFile?: PartFile;
   model?: PartModel;
   // Free text about how the revision is made, such as a milled plate's drills and end mill (F-008-T03).
@@ -36,7 +38,16 @@ export type PartRevision = {
 };
 // `process` absent means printed; a milled part's every revision names its cut file (DXF or SVG). A milled
 // revision with a model (a code-CAD plate, F-008-T03) holds the cut file among its exports.
-export type Part = { schema: 1; id: string; name: string; process?: PartProcess; revisions: PartRevision[] };
+// `side` absent means the part has no side; a left or right part names it (F-002-T04).
+export type PartSide = 'left' | 'right';
+export type Part = {
+  schema: 1;
+  id: string;
+  name: string;
+  process?: PartProcess;
+  side?: PartSide;
+  revisions: PartRevision[];
+};
 // Milling profiles (F-008-T01), data in blueprints-data: machines/<id>/machine.json,
 // tools/<id>/tool.json and workflows/<id>/workflow.json.
 export type Machine = { schema: 1; id: string; name: string; workAreaMm: { x: number; y: number; z: number } };
@@ -251,12 +262,15 @@ function checkModel(rev: Obj, path: string, milled: boolean, problems: Problems)
 export function parsePart(input: unknown): Result<Part> {
   if (!isObject(input)) return { ok: false, problems: ['part.json: must be an object'] };
   const problems: Problems = [];
-  checkKeys(input, '', ['schema', 'id', 'name', 'revisions'], ['process'], problems);
+  checkKeys(input, '', ['schema', 'id', 'name', 'revisions'], ['process', 'side'], problems);
   checkSchemaVersion(input, '', problems);
   checkString(input, 'id', '', problems, SLUG);
   checkString(input, 'name', '', problems);
   if ('process' in input && input.process !== 'printed' && input.process !== 'milled') {
     problems.push('process: must be "printed" or "milled"');
+  }
+  if ('side' in input && input.side !== 'left' && input.side !== 'right') {
+    problems.push('side: must be "left" or "right"');
   }
   const milled = input.process === 'milled';
   if ('revisions' in input) {
@@ -269,10 +283,18 @@ export function parsePart(input: unknown): Result<Part> {
           problems.push(`revisions[${i}]: must be an object`);
           return;
         }
-        checkKeys(rev, path, ['revision', 'files'], ['material', 'cutFile', 'model', 'notes'], problems);
+        checkKeys(
+          rev,
+          path,
+          ['revision', 'files'],
+          ['material', 'printProfile', 'cutFile', 'model', 'notes'],
+          problems,
+        );
         if ('model' in rev) checkModel(rev, path, milled, problems);
         if ('material' in rev) checkString(rev, 'material', path, problems);
         if ('notes' in rev) checkString(rev, 'notes', path, problems);
+        if ('printProfile' in rev) checkString(rev, 'printProfile', path, problems);
+        if (milled && 'printProfile' in rev) problems.push(`${path}printProfile: only a printed part has one`);
         if (milled && !('cutFile' in rev)) problems.push(`${path}cutFile: required for a milled part`);
         if (!milled && 'cutFile' in rev) problems.push(`${path}cutFile: only a milled part has one`);
         if ('cutFile' in rev) {

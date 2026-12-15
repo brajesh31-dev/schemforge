@@ -8,7 +8,7 @@ import { test } from 'node:test';
 
 import { uploadFile } from '../src/files.ts';
 import { handleMessage } from '../src/mcp.ts';
-import type { BlueprintInfo, PartFileInfo } from '../src/store.ts';
+import { MAX_FILE_BYTES, type BlueprintInfo, type PartFileInfo } from '../src/store.ts';
 
 const HEX = 'c'.repeat(64);
 const HEX2 = 'd'.repeat(64);
@@ -155,6 +155,72 @@ test('part_file resolves by name, id or position and returns stored <hex>.<ext> 
       (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'wing-rib', position: 'm2' })).isError,
       undefined,
     );
+  });
+});
+
+test('part_file returns the side and print profile, none and null when the data has none (F-002-T04, for nerv:F-121-T05)', async () => {
+  await withData(async (root) => {
+    write(root, 'parts/wing-rib/part.json', {
+      schema: 1,
+      id: 'wing-rib',
+      name: 'Wing rib',
+      side: 'left',
+      revisions: [
+        {
+          revision: 1,
+          material: 'TPU',
+          printProfile: 'TPU 0.2 mm',
+          files: [{ sha256: `sha256:${HEX}`, name: 'rib.stl' }],
+        },
+      ],
+    });
+    const sided = (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'wing-rib' })).structuredContent;
+    assert.equal(sided.side, 'left');
+    assert.equal(sided.printProfile, 'TPU 0.2 mm');
+    const plain = (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'tail-fin' })).structuredContent;
+    assert.equal(plain.side, 'none');
+    assert.equal(plain.printProfile, null, 'a revision without a profile');
+  });
+});
+
+test("part_file returns one file's bytes as base64 when asked, capped in size (F-002-T04)", async () => {
+  await withData(async (root) => {
+    const filesRoot = mkdtempSync(join(tmpdir(), 'blueprints-bytes-'));
+    try {
+      const ask = async (args: object) => {
+        const reply = await handleMessage(
+          root,
+          filesRoot,
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'tools/call',
+            params: { name: 'part_file', arguments: { blueprint: 'toy-glider', part: 'wing-rib', ...args } },
+          }),
+        );
+        return reply?.result as { isError?: boolean; structuredContent: PartFileInfo; content: { text: string }[] };
+      };
+      const missing = await ask({ bytesOf: 'rib.stl' });
+      assert.equal(missing.isError, true);
+      assert.equal(missing.content[0]!.text, 'rib.stl is not in the files folder');
+      assert.ok(!missing.content[0]!.text.includes(filesRoot), 'never the machine path');
+
+      writeFileSync(join(filesRoot, `${HEX}.stl`), 'invented solid');
+      const out = (await ask({ bytesOf: 'RIB.STL' })).structuredContent;
+      assert.equal(Buffer.from(out.files[0]!.base64!, 'base64').toString(), 'invented solid');
+      assert.equal((await ask({})).structuredContent.files[0]!.base64, undefined, 'no bytes unless asked');
+
+      const unknown = await ask({ bytesOf: 'wing.3mf' });
+      assert.equal(unknown.isError, true);
+      assert.match(unknown.content[0]!.text, /bytesOf: no file named wing\.3mf; files: rib\.stl/);
+
+      writeFileSync(join(filesRoot, `${HEX}.stl`), Buffer.alloc(MAX_FILE_BYTES + 1));
+      const big = await ask({ bytesOf: 'rib.stl' });
+      assert.equal(big.isError, true);
+      assert.equal(big.content[0]!.text, `rib.stl is larger than ${MAX_FILE_BYTES} bytes, the most part_file returns`);
+    } finally {
+      rmSync(filesRoot, { recursive: true, force: true });
+    }
   });
 });
 
