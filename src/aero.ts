@@ -146,13 +146,17 @@ export const STATIC_MARGIN_PCT = { min: 0, max: 30 };
 // chord (static margin).
 export function plausibilityWarnings(inputs: AeroInputs, reference: Reference, xnp?: number): string[] {
   const warnings: string[] = [];
+  const usable = (value: number): boolean => Number.isFinite(value) && value > 0;
+  const missing = 'reference area or chord missing';
   const loading = (inputs.massKg * 1000) / (reference.sref * 100);
-  if (loading < WING_LOADING_G_DM2.min || loading > WING_LOADING_G_DM2.max)
+  if (!usable(reference.sref)) warnings.push(`warning: cannot check wing loading: ${missing}`);
+  else if (loading < WING_LOADING_G_DM2.min || loading > WING_LOADING_G_DM2.max)
     warnings.push(
       `warning: massKg ${inputs.massKg} on ${reference.sref} m² is a wing loading of ${fixed(loading, 1)} g/dm², ` +
         `outside ${WING_LOADING_G_DM2.min}-${WING_LOADING_G_DM2.max} g/dm²: check the mass is in kg`,
     );
-  if (xnp !== undefined) {
+  if (xnp !== undefined && !usable(reference.cref)) warnings.push(`warning: cannot check static margin: ${missing}`);
+  else if (xnp !== undefined) {
     const margin = ((xnp - inputs.cgXm) / reference.cref) * 100;
     if (margin < STATIC_MARGIN_PCT.min || margin > STATIC_MARGIN_PCT.max)
       warnings.push(
