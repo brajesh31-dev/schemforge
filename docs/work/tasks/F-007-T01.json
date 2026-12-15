@@ -34,6 +34,10 @@
     {
       "pr": 3,
       "note": "recorded"
+    },
+    {
+      "pr": 45,
+      "note": "queue GBP: skipped"
     }
   ],
   "areas": [

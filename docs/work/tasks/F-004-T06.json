@@ -4,7 +4,7 @@
   "parent": "F-004",
   "title": "An Angular app on 🧱 @voidbrain/bricks: the page shell, build, unit tests and axe in CI",
   "goal": "Blueprints has a web app the blueprint pages are built in",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "An Angular app (latest stable) in this repository uses @voidbrain/bricks for tokens and parts; one empty blueprint page route; build, unit tests and an axe pass run locally and in CI; the stack conventions (docs/agents/angular.md) apply"
   ],
@@ -47,6 +47,10 @@
     {
       "pr": 28,
       "note": "planned"
+    },
+    {
+      "pr": 45,
+      "note": "queue GBP: app"
     }
   ]
 }

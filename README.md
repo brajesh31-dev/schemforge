@@ -18,6 +18,15 @@ npm run validate -- <data-folder>  # check a blueprint data folder (the private 
 npm run check:fast  # format, lint, type check and the backlog and harness checks
 ```
 
+The page (`web/`, Angular on 🧱 Bricks; one empty blueprint page so far):
+
+```bash
+npx ng serve        # the page on http://localhost:4200
+npm run build:web   # production build in dist/web
+npm run test:web    # Vitest specs
+npm run test:axe    # axe on every main route of the build (needs build:web first and Chrome installed)
+```
+
 ## The folder format
 
 Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v<version>/version.json` and `bom.json`, and one `parts/<id>/part.json` library for every blueprint. Schemas: `src/schemas.ts`; folder checks: `src/validate.ts`. A data folder needs at least one of `parts/` and `blueprints/`, so a wrong path fails.
@@ -26,7 +35,7 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 - A BOM row is `{kind: "printed", part: "<id>@<revision>", qty, positions?}` or `{kind: "bought", model, qty, category?, owned?}` (`category` is `fpv`, `rc` or `other`; `owned` is a count of 0 or more, not allowed on an `fpv` or `rc` row: owner 2026-12-10, Q3); a printed row must name a part and revision that exist, and its positions must be the version's.
 - A part's `revisions` count up from 1 with no gap; each may name its `material` and lists `files` as `{sha256: "sha256:<64 hex>", name}`, `name` a plain file name, no hash twice.
 - A part's `process` is `printed` (the default when absent) or `milled`. Every revision of a milled part names its `cutFile` (`{sha256, name}`, `name` ending `.dxf` or `.svg`); a printed part has none. The cut file's bytes live in the files folder, named by hash like any other. An upload to a milled part must be a DXF or SVG and becomes the new revision's cut file; unlink never removes a cut file, and a purge card lists the revisions whose cut file it is. A BOM row of kind `printed` must name a printed part; the folder check refuses one that names a milled part.
-- A parametric part (F-006-T01) is written as code: a revision may carry `model` `{source: {sha256, name}, parameters: {<name>: <number>}}`, `source` a build123d model (`name` ending `.py`, bytes in the files folder), `parameters` its named dimensions in millimetres (names like Python variables: lowercase, digits, `_`; at least one). The revision's `files` must then include an STL, a 3MF and a STEP export. Only a printed part has a model. `examples/bracket.py` is an invented model that reads its parameters and writes the three exports (run with build123d 0.14.0 in F-006-T03; `examples/check_bracket.py` checks its exports).
+- A parametric part (F-006-T01) is written as code: a revision may carry `model` `{source: {sha256, name}, parameters: {<name>: <number>}}`, `source` a build123d model (`name` ending `.py`, bytes in the files folder), `parameters` its named dimensions in millimetres (names like Python variables: lowercase, digits, `_`; at least one). The revision's `files` must then include an STL, a 3MF and a STEP export. A milled part's model (a code-CAD carbon plate, F-008-T03) exports its cut file instead: its `files` hold the DXF or SVG that is also its `cutFile`. Any revision may carry `notes`, free text such as a plate's drills and end mill. `examples/bracket.py` is an invented model that reads its parameters and writes the three exports (run with build123d 0.14.0 in F-006-T03; `examples/check_bracket.py` checks its exports). `examples/plate.py` is an invented milled plate that writes its DXF and prints its milling notes; `examples/check_plate.py` checks the outline, that every hole is a drill of the milling workflow (2 or 3 mm) and every window corner at least the 3 mm end mill's radius, and that parameters the workflow cannot cut are refused (both run in CI's `cad` job).
 - Milling profiles are data too: `machines/<id>/machine.json` (`name`, `workAreaMm` x, y, z), `tools/<id>/tool.json` (`name`, `kind` `end-mill`, `drill` or `v-bit`, `diameterMm`) and `workflows/<id>/workflow.json` (`name`, `machine`, `material`, and `steps` of `{name, operation: "drill" | "cut", tool}`); a workflow must name a machine and tools that exist, and each `id` matches its folder.
 - A version folder may also hold `wiring.json` and `layout.json` (the drawing a build view needs). `wiring.json` is `{schema, parts: [{id, name, pads: [{id, label}]}], wires: [{from, to}]}`; a wire end is `<part id>.<pad id>` and must name an existing pad, the two ends differ, and two pads are joined at most once (either way round); `parts` is not empty. `layout.json` is `{schema, positions: [{id, x, y}], stacks: [{id, parts}]}`: `positions` are exactly `m1` to `m4` in Betaflight order (m1 rear right, m2 front right, m3 rear left, m4 front left), `x`, `y` in millimetres from the frame centre in the aircraft (flight-controller) convention, x forward, y right, z down (owner 2026-12-14; the top view stores no z), each motor in its own quadrant; a stack lists wiring part ids from the bottom up, and each must be in `wiring.json`, which a `layout.json` needs.
 - A version is `draft` or `frozen`. A frozen `version.json` carries `bomSha256`, the hash of `bom.json`'s bytes, and the validator fails when the BOM no longer matches (owner 2026-12-10, Q2).
@@ -48,7 +57,7 @@ Side and print profile name are not in the format yet, so these tools do not ret
 `src/files.ts` (F-003-T01). A part file is stored in the Mac files folder as `<sha256>.<ext>` and never overwritten. Each write takes an approval (`Store.approve`, a card the owner answers) and does nothing without a yes:
 
 - `uploadFile`: stores the bytes under their hash and adds them as the part's next revision; a file with the same hash is kept as it is.
-- `uploadModel`: stores a model's source and its STL, 3MF and STEP exports under their hashes and adds them, with the named parameters, as the part's next revision (a changed parameter is a new revision). An unlink that would drop one of a model revision's three exports is refused.
+- `uploadModel`: stores a model's source and its STL, 3MF and STEP exports under their hashes and adds them, with the named parameters and optional `notes`, as the part's next revision (a changed parameter is a new revision). For a milled part the exports hold exactly one DXF or SVG, which becomes the revision's cut file. An unlink that would drop one of a model revision's three exports is refused.
 - `unlinkFile`: removes the reference from one revision only; the bytes stay, and a revision keeps at least one file.
 - `purgeFile`: deletes the bytes for good, on an owner card that lists the `part@revision` entries still referring to the file.
 
@@ -90,6 +99,7 @@ The restore drill is the owner's step (F-003-T03): restore into an empty folder,
 ```
 src/         the format's schemas and validator, the store and the MCP server
 src/mcp.ts   the MCP server (stdio); src/store.ts the read tools it calls
+web/         the page: an Angular app on Bricks (web/src), its axe pass (web/e2e)
 test/        node --test tests, with invented data only
 docs/        backlog, rules, style guide, agent procedures, audits, archive
 docs/work/   backlog record and step sources (docs/BACKLOG.md is built from them)

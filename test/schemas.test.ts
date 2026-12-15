@@ -14,6 +14,7 @@ import {
 } from '../src/schemas.ts';
 
 const HASH = `sha256:${'a'.repeat(64)}`;
+const HASH2 = `sha256:${'b'.repeat(64)}`;
 
 function problemsOf(result: { ok: boolean; problems?: string[] }): string[] {
   assert.equal(result.ok, false);
@@ -192,11 +193,37 @@ test('a model revision names its source and parameters and has an STL, a 3MF and
   );
   assert.ok(problemsOf(parsePart(part({ model: 3 }))).includes('revisions[0].model: must be an object'));
   assert.ok(problemsOf(parsePart(part({ model: {} }))).includes('revisions[0].model.source: required'));
-  const milled = {
-    ...part({ model, cutFile: { sha256: HASH, name: 'arm.dxf' } }),
+});
+
+// F-008-T03 (a deliberate change: F-006-T01 refused a model on a milled part): a code-CAD plate is milled, so its
+// model revision holds the DXF it exported, which is also its cut file, and needs no STL, 3MF or STEP.
+test('a milled part may have a model whose exports hold its cut file', () => {
+  const model = { source: { sha256: HASH, name: 'plate.py' }, parameters: { length: 60 } };
+  const cutFile = { sha256: HASH2, name: 'plate.dxf' };
+  const plate = (rev: object) => ({
+    schema: 1,
+    id: 'plate',
+    name: 'Plate',
     process: 'milled',
-  };
-  assert.ok(problemsOf(parsePart(milled)).includes('revisions[0].model: only a printed part has one'));
+    revisions: [{ revision: 1, files: [cutFile], model, cutFile, ...rev }],
+  });
+  assert.equal(parsePart(plate({})).ok, true);
+  assert.ok(
+    problemsOf(parsePart(plate({ files: [] }))).includes(
+      'revisions[0].files: a milled model revision holds its cut file among its exports',
+    ),
+  );
+});
+
+test("a revision's notes are text", () => {
+  const part = (rev: object) => ({
+    schema: 1,
+    id: 'plate',
+    name: 'Plate',
+    revisions: [{ revision: 1, files: [], ...rev }],
+  });
+  assert.equal(parsePart(part({ notes: 'Drill 2 mm and 3 mm holes, then cut with the 3 mm end mill.' })).ok, true);
+  assert.ok(problemsOf(parsePart(part({ notes: 3 }))).some((p) => p.startsWith('revisions[0].notes:')));
 });
 
 test('a milled part names its cut file by hash; a printed part has none', () => {

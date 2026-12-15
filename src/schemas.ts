@@ -31,8 +31,11 @@ export type PartRevision = {
   material?: string;
   cutFile?: PartFile;
   model?: PartModel;
+  // Free text about how the revision is made, such as a milled plate's drills and end mill (F-008-T03).
+  notes?: string;
 };
-// `process` absent means printed; a milled part's every revision names its cut file (DXF or SVG).
+// `process` absent means printed; a milled part's every revision names its cut file (DXF or SVG). A milled
+// revision with a model (a code-CAD plate, F-008-T03) holds the cut file among its exports.
 export type Part = { schema: 1; id: string; name: string; process?: PartProcess; revisions: PartRevision[] };
 // Milling profiles (F-008-T01), data in blueprints-data: machines/<id>/machine.json,
 // tools/<id>/tool.json and workflows/<id>/workflow.json.
@@ -196,7 +199,7 @@ export function parseBom(input: unknown): Result<Bom> {
 }
 
 // A revision with a model: a source, at least one named parameter, and an STL, a 3MF and a STEP among its files.
-function checkModel(rev: Obj, path: string, problems: Problems): void {
+function checkModel(rev: Obj, path: string, milled: boolean, problems: Problems): void {
   const model = rev.model;
   const modelPath = `${path}model.`;
   if (!isObject(model)) {
@@ -228,6 +231,13 @@ function checkModel(rev: Obj, path: string, problems: Problems): void {
     }
   }
   if (!Array.isArray(rev.files)) return;
+  if (milled) {
+    const cut = isObject(rev.cutFile) ? rev.cutFile.sha256 : undefined;
+    if (!rev.files.some((file: unknown) => isObject(file) && file.sha256 === cut)) {
+      problems.push(`${path}files: a milled model revision holds its cut file among its exports`);
+    }
+    return;
+  }
   const exts = rev.files.map((file: unknown) =>
     isObject(file) && typeof file.name === 'string'
       ? file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase()
@@ -259,12 +269,12 @@ export function parsePart(input: unknown): Result<Part> {
           problems.push(`revisions[${i}]: must be an object`);
           return;
         }
-        checkKeys(rev, path, ['revision', 'files'], ['material', 'cutFile', 'model'], problems);
-        if ('model' in rev) checkModel(rev, path, problems);
+        checkKeys(rev, path, ['revision', 'files'], ['material', 'cutFile', 'model', 'notes'], problems);
+        if ('model' in rev) checkModel(rev, path, milled, problems);
         if ('material' in rev) checkString(rev, 'material', path, problems);
+        if ('notes' in rev) checkString(rev, 'notes', path, problems);
         if (milled && !('cutFile' in rev)) problems.push(`${path}cutFile: required for a milled part`);
         if (!milled && 'cutFile' in rev) problems.push(`${path}cutFile: only a milled part has one`);
-        if (milled && 'model' in rev) problems.push(`${path}model: only a printed part has one`);
         if ('cutFile' in rev) {
           if (!isObject(rev.cutFile)) {
             problems.push(`${path}cutFile: must be an object`);
