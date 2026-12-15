@@ -39,6 +39,10 @@
     {
       "pr": 45,
       "note": "queue GBP: skipped"
+    },
+    {
+      "pr": 49,
+      "note": "queue BH: implemented (model in blueprints-data#7)"
     }
   ],
   "areas": [
