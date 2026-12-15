@@ -63,6 +63,19 @@ export type Workflow = {
   steps: WorkflowStep[];
 };
 
+// A version's vortex-lattice run inputs (F-007-T02), `aero/inputs.json`: the AVL model file in `aero/`, the mass,
+// the cruise speed, the CG (X in the model's axes, metres), the profile drag added to every case, and which of them
+// are assumed until measured.
+export type AeroInputs = {
+  schema: 1;
+  model: string;
+  massKg: number;
+  speedMs: number;
+  cgXm: number;
+  cd0: number;
+  assumptions?: string;
+};
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // The designer's version id (`5.1`); its folder is `v<id>` (`v5.1`), as the evaluation's worked example shows.
 const VERSION_ID = /^\d+(?:\.\d+)*$/;
@@ -74,6 +87,7 @@ const CUT_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.(?:dxf|svg)$/i;
 // A model source is a Python file; a parameter is named as a Python variable is.
 const MODEL_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.py$/i;
 const PARAMETER_NAME = /^[a-z][a-z0-9_]*$/;
+const AVL_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.avl$/;
 const MODEL_EXPORTS = ['stl', '3mf', 'step'];
 const PART_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)@([1-9]\d*)$/;
 
@@ -573,4 +587,15 @@ export function splitPartRef(ref: string): { id: string; revision: number } {
   const match = PART_REF.exec(ref);
   if (!match) throw new Error(`not a part reference: ${ref}`);
   return { id: match[1]!, revision: Number(match[2]) };
+}
+
+export function parseAeroInputs(input: unknown): Result<AeroInputs> {
+  if (!isObject(input)) return { ok: false, problems: ['inputs.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'model', 'massKg', 'speedMs', 'cgXm', 'cd0'], ['assumptions'], problems);
+  checkSchemaVersion(input, '', problems);
+  checkString(input, 'model', '', problems, AVL_FILE_NAME);
+  for (const key of ['massKg', 'speedMs', 'cgXm', 'cd0']) checkPositive(input, key, '', problems);
+  checkString(input, 'assumptions', '', problems);
+  return finish(problems, input);
 }
