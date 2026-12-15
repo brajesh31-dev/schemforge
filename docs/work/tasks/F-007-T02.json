@@ -36,6 +36,10 @@
     {
       "pr": 3,
       "note": "recorded"
+    },
+    {
+      "pr": 56,
+      "note": "queue BL3: implemented (results in blueprints-data#8)"
     }
   ],
   "areas": [
