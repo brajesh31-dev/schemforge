@@ -21,3 +21,7 @@ Reconciliation sweep #15: PRs #6–#14 (9) merged on green CI; 5 implemented ste
 PRs and records: #6: F-004; #7: F-001; #8: records-only health sweep, no record; #9: F-002, F-012; #10: F-009; #11: F-009; #12: F-001, F-010; #13: F-001, F-011; #14: F-012.
 
 Closed: F-001-T06 (#7), F-009-T01 (blueprints-data#2 merged 2026-12-13, the draft blueprint on its main), F-010-T01 (#12), F-011-T01 (#13), F-012-T01 (#14). No step stays planned with merged work: #9 only recorded F-002-T03 and #11 only noted F-009-T02, the owner's open choice.
+
+## 2026-12-15 — merge train #46
+
+Merge train #46: #45, #42, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
