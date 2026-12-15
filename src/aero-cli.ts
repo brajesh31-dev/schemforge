@@ -2,6 +2,7 @@
 // Runs AVL (the `avl` command on PATH) on the version's `aero/` model and writes `notes/aero-results.md`; prints the
 // summary line. The model's own Xref and CDp are replaced, in a temporary copy, by the CG and CD0 of `aero/inputs.json`.
 // Each AVL session stops after AVL_TIMEOUT_MS (default 120 s). A failure prints one plain message and exits 1.
+// An implausible mass or CG (F-020-T01) prints a warning on stderr and the run goes on.
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,6 +16,7 @@ import {
   avlSession,
   cruiseCl,
   firstControl,
+  plausibilityWarnings,
   parseAvlOutput,
   readAeroInputs,
   setReference,
@@ -60,12 +62,17 @@ try {
   const model = readFileSync(join(aeroDir, inputs.model), 'utf8');
   const { avl, reference } = setReference(model, inputs.cgXm, inputs.cd0);
   const control = firstControl(model);
+  // F-020-T01: the mass warns before the runs, the CG once AVL gave the neutral point.
+  const early = plausibilityWarnings(inputs, reference);
+  for (const warning of early) console.error(warning);
   cpSync(aeroDir, work, { recursive: true });
   writeFileSync(join(work, inputs.model), avl);
   const run = (session: string): string => avlRun(work, inputs.model, session);
   const polar = ALPHAS.map((alpha) => parseAvlOutput(run(avlSession({ alpha })), control));
   const cruise = parseAvlOutput(run(avlSession({ cl: cruiseCl(inputs, reference.sref) })), control);
   if (cruise.xnp === undefined) throw new Error('AVL output: no neutral point');
+  for (const warning of plausibilityWarnings(inputs, reference, cruise.xnp))
+    if (!early.includes(warning)) console.error(warning);
   mkdirSync(join(versionDir, 'notes'), { recursive: true });
   writeFileSync(join(versionDir, RESULTS_NOTE), aeroNote({ hash, inputs, reference, cruise, polar }));
   console.log(summaryLine(inputs, reference, cruise));
