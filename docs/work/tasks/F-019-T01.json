@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-019-T01",
+  "parent": "F-019",
+  "title": "Copy the changed files from v14.5.1 and move the stamp",
+  "goal": "Copy the changed files from v14.5.1 and move the stamp",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.5.1; checks and CI green",
+    "2026-12-15, implemented: 14.5.0 -> 14.5.1; check-harness --strict matches v14.5.1. Copied byte for byte from the tag: tools/merge-when-green.mjs and docs/agents/parallel-work-landing.md (B-184); .harness.json version moved; maintenance review recorded (docs/agents/parallel-work-landing.md, an input, changed)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
