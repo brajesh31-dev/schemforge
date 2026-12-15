@@ -186,7 +186,12 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
   const config = JSON.parse(readFileSync(resolve(cwd, '.harness.json'), 'utf8')),
     p = policy(config.verification);
   const git = (...argv) =>
-    execFileSync('git', argv, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    execFileSync('git', argv, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: 256 * 1024 * 1024,
+    }).trim(); // B-188
   const base = git('rev-parse', '--verify', options.base),
     mergeBase = git('merge-base', base, 'HEAD');
   const paths = [
