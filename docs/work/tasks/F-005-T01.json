@@ -53,6 +53,10 @@
     {
       "pr": 23,
       "note": "schemas part, aircraft convention; the DIYFPV import is still open"
+    },
+    {
+      "pr": 48,
+      "note": "DIYFPV export and terms checked; the import waits on the owner's saved build page"
     }
   ]
 }
