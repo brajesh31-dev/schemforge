@@ -130,9 +130,8 @@ jobs:
         run: npm run typecheck
 
       - name: Stack conventions and unused exports
-        # B-002: the check misreads the star re-export in src/index.ts as unused exports; visible, not blocking, until
-        # B-002 closes
-        continue-on-error: true
+        # B-002: src/ is left out of conventions.sourceDirs until the check stops reporting library API used only by
+        # tests as unused
         run: npm run check:conventions
 
       - name: Page build (web/, F-004-T06)
