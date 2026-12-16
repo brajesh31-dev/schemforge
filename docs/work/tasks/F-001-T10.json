@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-001-T10",
+  "parent": "F-001",
+  "title": "Store the owner's STLs by hash as AOS 5 v5.1's printed TPU parts and link them to version 5.1",
+  "goal": "The blueprint's printed parts have their real files",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-14 in chat: \"i'll give you the stl i print for aos drones\"",
+    "Owner 2026-12-14 in chat, asked whether they are the TPU parts printed for the 3 AOS 5 v5.1 drones and whether to use them also as references in Gauntlet or for the print check: \"e STLs used in Gauntlet, as the reference the models' parts are compared against, or as the parts for your print check ... if useful\"",
+    "Each STL is stored as `<sha256>.stl` in the files folder (F-003-T01) and referenced from a `printed` part with material TPU on AOS 5 v5.1 in voidbrain/blueprints-data (a new revision per changed file); the validator passes; nothing of it enters this public repository",
+    "The file names are matched to the TPU protections of the F-001-T08 assumption (4 motor feet, rear tail, GPS and buzzer covers, camera cage bands); a difference is corrected in the BOM and recorded on F-001, which settles that assumption",
+    "The hashes and part names (not the files) are listed on F-001 so 🤖 Gauntlet F-037-T05 can use them"
+  ],
+  "dependsOn": [
+    "F-001-T04",
+    "F-001-T09",
+    "F-003-T01"
+  ],
+  "resources": [
+    "docs/work/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "`npm run validate -- <blueprints-data checkout>` passes"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-14. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [{"pr": 32, "note": "recorded"}],
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "relates": [
+    {
+      "step": "F-001-T09",
+      "kind": "distinct",
+      "why": "One actor per step: the owner hands over the folder; the agent stores and links the files."
+    }
+  ]
+}
