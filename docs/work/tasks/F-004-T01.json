@@ -57,6 +57,10 @@
     {
       "pr": 28,
       "note": "dependsOn recorded"
+    },
+    {
+      "pr": 67,
+      "note": "skipped: waits on a Bricks release with F-067"
     }
   ]
 }

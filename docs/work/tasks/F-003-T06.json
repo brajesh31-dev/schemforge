@@ -37,7 +37,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 67,
+      "note": "implemented, branch queue/qa2-1216; design review before landing"
+    }
+  ],
   "areas": [
     "designs-and-mcp"
   ]
