@@ -256,7 +256,7 @@ export function runModelScript(interpreter: string): RunModel {
           .on('error', () => done(null))
           .on('close', done);
       });
-      if (code !== 0) throw new Error(`the model run failed (${interpreter} exited ${String(code)})`);
+      if (code !== 0) throw new Error(`the model run failed (the interpreter exited ${String(code)})`);
       const out = join(dir, 'out');
       if (!existsSync(out)) throw new Error('the model run failed (it wrote no output folder)');
       return readdirSync(out).map((name) => ({ name, bytes: readFileSync(join(out, name)) }));
