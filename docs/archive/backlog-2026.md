@@ -315,7 +315,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-16: Closed 2026-12-16: merged in PR #62 (264abf7), CI green on that main commit: the 14.6.1 reconcile is on main.
+💻 **→ Human action required: No**<br />Closed 2026-12-16: merged in PR #62 (264abf7), CI green on that main commit: the 14.6.1 reconcile is on main.
 
 | | |
 |---|---|
@@ -326,7 +326,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-16: Closed 2026-12-16: merged in PR #62 (264abf7), CI green on that main commit: the 14.6.1 reconcile is on main. 2026-12-15: opened; first step F-022-T01.
+**Next action / closure evidence:** Closed 2026-12-16: merged in PR #62 (264abf7), CI green on that main commit: the 14.6.1 reconcile is on main. 2026-12-15: opened; first step F-022-T01.
 
 **Estimates:** No remaining effort.
 
