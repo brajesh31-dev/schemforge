@@ -69,3 +69,7 @@ PR #66.
 Closing sweep of the night: main CI is green on every completed run since 2026-12-13 (56 of 56, no failure or rerun), so no flake history blocks a closure. Closed 15 steps on their merged PRs and the tests or CI steps each names: B-001-T01 (#38), B-002-T01 (#62), F-001-T04 (#36, blueprints-data#5), F-001-T07 (blueprints-data#6), F-002-T02 (#35), F-002-T03 (#43), F-002-T04 (#52), F-004-T06 (#45), F-006-T02 (#44), F-006-T03 (#33), F-007-T01 (#49, blueprints-data#7), F-007-T02 (#56, blueprints-data#8), F-008-T03 (#45), F-008-T04 (#37), F-020-T01 (#58), and F-023-T01 (#65). Closed records: B-001, B-002, F-002, F-007, F-020, F-023.
 
 Kept implemented, each waits on the owner or on a step that is not done: F-003-T02 (restore drill, and the plist is not on the Mac, B-003-T01), F-003-T04 (its acceptance says the plist is on the Mac; B-003-T01 writes it), F-008-T01 (spans F-008-T02, the owner's OK of each file moved).
+
+## 2026-12-16 - Harness 14.8.1
+
+Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195): tools/work-items.mjs copied from the v14.8.1 tag; .harness.json lists records-json.md as adapted and parallel-work-tasks.md as copied. Maintenance review recorded; check-harness --strict matches v14.8.1.
