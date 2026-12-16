@@ -1,11 +1,13 @@
 // Validator for a data folder (F-001-T03). Layout under the root:
 //   blueprints/<id>/blueprint.json
-//   blueprints/<id>/<version>/version.json and bom.json (wiring.json and layout.json optional)
+//   blueprints/<id>/<version>/version.json and bom.json (wiring.json, layout.json and aero/ optional)
 //   parts/<id>/part.json            (one library for every blueprint)
 //   machines/<id>/machine.json, tools/<id>/tool.json, workflows/<id>/workflow.json   (milling profiles)
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { checkAero } from './aero.ts';
 
 import {
   parseBlueprint,
@@ -73,6 +75,8 @@ function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, proble
       problems.push(`${label}: rows[${i}].part: unknown part "${id}"`);
     } else if (revision > part.revisions.length) {
       problems.push(`${label}: rows[${i}].part: part "${id}" has no revision ${revision}`);
+    } else if (part.process === 'milled') {
+      problems.push(`${label}: rows[${i}].part: part "${id}" is milled, not printed`);
     }
   });
 }
@@ -169,6 +173,8 @@ export function validateFolder(root: string): Problems {
             if (!known.has(part)) problems.push(`${layoutLabel}: stacks[${i}].parts: "${part}" is not in wiring.json`);
         });
       }
+      // F-007-T02: the aero results note must come from the current aero/ files.
+      problems.push(...checkAero(dir, `blueprints/${id}/${versionDir}`));
       // Q2: a frozen version rejects any change to its BOM.
       if (version.value?.status === 'frozen' && bom.bytes) {
         if (sha256Of(bom.bytes) !== version.value.bomSha256) {

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-003-T06",
+  "parent": "F-003",
+  "title": "MCP write tools for upload, unlink, purge and revise_model, each with an approval card",
+  "goal": "MCP write tools for upload, unlink, purge and revise_model, each with an approval card",
+  "status": "planned",
+  "acceptance": [
+    "The MCP server offers upload_file, unlink_file, purge_file and revise_model over src/files.ts, each running only after the owner's yes on a card that 𖣂 NERV delivers; tests across the tool and the store with invented data; a line each in the README. Found 2026-12-14 with F-006-T02: the write functions exist in src/files.ts but the server is read-only (README, 'The MCP server'); no step wires them. Checked with grep of docs/work in this repository"
+  ],
+  "dependsOn": [
+    "F-003-T01",
+    "F-006-T02"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Found 2026-12-14 with F-006-T02. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

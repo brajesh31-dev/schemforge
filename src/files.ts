@@ -1,17 +1,20 @@
 // The files folder and its write operations (F-003-T01). A file is stored as `<sha256>.<ext>` and never
 // overwritten; upload and unlink are write tools that run only after an approval; bytes are removed
 // only by a purge the owner approves on a card that lists what still refers to the file.
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   existsSync,
   lstatSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { parsePart, type Part, type PartFile } from './schemas.ts';
@@ -73,7 +76,7 @@ function writePart(store: Store, part: Part): void {
   writeAtomic(partFile(store, part.id), `${JSON.stringify(part, null, 2)}\n`);
 }
 
-function extOf(name: string): string {
+export function extOf(name: string): string {
   const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '';
   if (!EXT.test(ext)) throw new Error(`"${name}" needs a plain extension (letters and digits, such as stl)`);
   return ext;
@@ -187,10 +190,18 @@ function putBytes(store: Store, sha256: string, ext: string, bytes: Buffer): voi
 type Named = { name: string; bytes: Buffer };
 
 // Adds a parametric part's next revision (F-006-T01): the build123d source, its named parameters and the
-// STL, 3MF and STEP the model exported, every file stored by hash. Needs approval.
+// STL, 3MF and STEP the model exported, every file stored by hash. A milled part's model (a code-CAD plate,
+// F-008-T03) exports its DXF or SVG instead, which becomes the revision's cut file. Needs approval.
 export async function uploadModel(
   store: Store,
-  input: { part: string; source: Named; parameters: Record<string, number>; exports: Named[]; material?: string },
+  input: {
+    part: string;
+    source: Named;
+    parameters: Record<string, number>;
+    exports: Named[];
+    material?: string;
+    notes?: string;
+  },
 ): Promise<{ revision: number; sha256: Record<string, string> }> {
   const part = readPart(store, input.part);
   const all = [input.source, ...input.exports].map((file) => ({
@@ -200,11 +211,17 @@ export async function uploadModel(
   }));
   const revision = part.revisions.length + 1;
   const toFile = (file: (typeof all)[number]): PartFile => ({ sha256: file.sha256, name: file.name });
+  const cut = all.slice(1).filter((file) => file.ext === 'dxf' || file.ext === 'svg');
+  if (part.process === 'milled' && cut.length !== 1) {
+    throw new Error(`a model revision of milled part "${part.id}" needs one cut file: export one DXF or SVG`);
+  }
   const next = {
     revision,
     files: all.slice(1).map(toFile),
     ...(input.material ? { material: input.material } : {}),
+    ...(part.process === 'milled' ? { cutFile: toFile(cut[0]!) } : {}),
     model: { source: toFile(all[0]!), parameters: input.parameters },
+    ...(input.notes ? { notes: input.notes } : {}),
   };
   // Checked before the card, so an invalid model never reaches approval or the disk.
   checkPart({ ...part, revisions: [...part.revisions, next] });
@@ -220,6 +237,66 @@ export async function uploadModel(
   now.revisions.push(next);
   writePart(store, now);
   return { revision, sha256: Object.fromEntries(all.map((file) => [file.name, file.sha256])) };
+}
+
+// Runs a model: the source bytes and every parameter in, the exported files out.
+export type RunModel = (source: Buffer, parameters: Record<string, number>) => Promise<Named[]>;
+
+// Runs a build123d model with an interpreter, as `<interpreter> model.py <out-folder> name=value ...` (the example's
+// contract, examples/bracket.py), and returns the files it wrote. The source is what the owner approved on upload.
+export function runModelScript(interpreter: string): RunModel {
+  return async (source, parameters) => {
+    const dir = mkdtempSync(join(tmpdir(), 'bp-model-'));
+    try {
+      const script = join(dir, 'model.py');
+      writeFileSync(script, source);
+      const args = [script, join(dir, 'out'), ...Object.entries(parameters).map(([name, value]) => `${name}=${value}`)];
+      const code = await new Promise<number | null>((done) => {
+        spawn(interpreter, args, { stdio: 'ignore', timeout: 600_000 })
+          .on('error', () => done(null))
+          .on('close', done);
+      });
+      if (code !== 0) throw new Error(`the model run failed (${interpreter} exited ${String(code)})`);
+      const out = join(dir, 'out');
+      if (!existsSync(out)) throw new Error('the model run failed (it wrote no output folder)');
+      return readdirSync(out).map((name) => ({ name, bytes: readFileSync(join(out, name)) }));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+}
+
+// Changes named parameters of a parametric part on request ("arm 5 mm longer"): runs the latest revision's model with
+// the new values and adds the exports as the next revision, never touching the old one (F-006-T02). Needs approval.
+export async function reviseModel(
+  store: Store,
+  input: { part: string; changes: Record<string, number> },
+  run: RunModel,
+): Promise<{ revision: number; sha256: Record<string, string> }> {
+  const part = readPart(store, input.part);
+  const latest = part.revisions.at(-1);
+  if (!latest?.model) throw new Error(`part "${part.id}" has no model`);
+  const { source, parameters } = latest.model;
+  let changed = 0;
+  for (const [name, value] of Object.entries(input.changes)) {
+    if (!Object.hasOwn(parameters, name)) throw new Error(`part "${part.id}" has no parameter "${name}"`);
+    if (!Number.isFinite(value)) throw new Error(`parameter "${name}" needs a finite number`);
+    if (value !== parameters[name]) changed++;
+  }
+  if (changed === 0) throw new Error(`nothing to change: every named value is already the part's`);
+  const stored = storedName(store, hexOf(source.sha256));
+  const bytes = stored ? readFileSync(join(store.filesRoot, stored)) : undefined;
+  if (!bytes || sha256Of(bytes) !== source.sha256)
+    throw new Error(`the model source ${source.name} is not in the files folder`);
+  const next = { ...parameters, ...input.changes };
+  const exports = await run(bytes, next);
+  return uploadModel(store, {
+    part: part.id,
+    source: { name: source.name, bytes },
+    parameters: next,
+    exports,
+    material: latest.material,
+  });
 }
 
 // Removes the reference to a file from one revision. The bytes stay in the files folder. Needs approval.

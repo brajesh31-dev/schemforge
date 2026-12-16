@@ -1,8 +1,14 @@
 // MCP server over stdio (F-002-T01): newline-delimited JSON-RPC 2.0 with `initialize`, `tools/list` and
-// `tools/call` for `blueprint_lookup` and `part_file`. Run: `node src/mcp.ts <data-folder> <files-folder>`.
+// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02) and `part_file`.
+// Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`. Replies may come out of order (bom_check
+// waits on FPVBuddy); JSON-RPC matches them by id.
 import { createInterface } from 'node:readline';
 
+import { bomCheck } from './bom.ts';
 import { blueprintLookup, partFile, ToolError } from './store.ts';
+
+// Where other servers are: FPVBuddy's MCP address, for bom_check.
+export type Links = { fpvbuddy?: string };
 
 const TARGET = {
   blueprint: { type: 'string', description: 'Blueprint id, for example "toy-glider"' },
@@ -21,14 +27,27 @@ export const TOOLS = [
     },
   },
   {
+    name: 'bom_check',
+    description:
+      "What a version's bought parts still lack: fpv and rc rows against FPVBuddy's spares, other rows against their owned count. Read-only; the answer carries the text of one inbox item when something is missing.",
+    inputSchema: {
+      type: 'object',
+      properties: TARGET,
+      required: ['blueprint'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'part_file',
-    description: "A printed part's files by part id or name and/or position (m1 to m4); paths are named by SHA-256.",
+    description:
+      "A printed part's side (left, right or none), print profile name (null when none) and files by part id or name and/or position (m1 to m4); paths are named by SHA-256. bytesOf names one file whose bytes come back as base64 (at most 20 MB).",
     inputSchema: {
       type: 'object',
       properties: {
         ...TARGET,
         part: { type: 'string', description: 'Part id or name' },
         position: { type: 'string', enum: ['m1', 'm2', 'm3', 'm4'] },
+        bytesOf: { type: 'string', description: 'The name of one of the files, to return its bytes as base64' },
       },
       required: ['blueprint'],
       additionalProperties: false,
@@ -41,10 +60,14 @@ type Reply = { jsonrpc: '2.0'; id: unknown; result?: unknown; error?: { code: nu
 
 const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
 
-function callTool(root: string, filesRoot: string, args: unknown, name: string): unknown {
+async function callTool(root: string, filesRoot: string, links: Links, args: unknown, name: string): Promise<unknown> {
   try {
     const output =
-      name === 'blueprint_lookup' ? blueprintLookup(root, args ?? {}) : partFile(root, filesRoot, args ?? {});
+      name === 'blueprint_lookup'
+        ? blueprintLookup(root, args ?? {})
+        : name === 'bom_check'
+          ? await bomCheck(root, links.fpvbuddy, args ?? {})
+          : partFile(root, filesRoot, args ?? {});
     return { content: [{ type: 'text', text: JSON.stringify(output) }], structuredContent: output };
   } catch (error) {
     if (!(error instanceof ToolError)) throw error;
@@ -55,7 +78,12 @@ function callTool(root: string, filesRoot: string, args: unknown, name: string):
 }
 
 // One request line in, the reply out; a notification (no id) has no reply.
-export function handleMessage(root: string, filesRoot: string, line: string): Reply | undefined {
+export async function handleMessage(
+  root: string,
+  filesRoot: string,
+  line: string,
+  links: Links = {},
+): Promise<Reply | undefined> {
   let request: Request;
   try {
     request = JSON.parse(line) as Request;
@@ -79,19 +107,20 @@ export function handleMessage(root: string, filesRoot: string, line: string): Re
     error: { code, message },
   });
   try {
-    return answer(root, filesRoot, request as Request & { method: string }, reply, error);
+    return await answer(root, filesRoot, links, request as Request & { method: string }, reply, error);
   } catch {
     return error(-32603, 'internal error');
   }
 }
 
-function answer(
+async function answer(
   root: string,
   filesRoot: string,
+  links: Links,
   request: Request & { method: string },
   reply: (result: unknown) => Reply,
   error: (code: number, message: string) => Reply,
-): Reply {
+): Promise<Reply> {
   switch (request.method) {
     case 'initialize':
       return reply({
@@ -104,7 +133,7 @@ function answer(
     case 'tools/call': {
       const { name, arguments: args } = (request.params ?? {}) as { name?: unknown; arguments?: unknown };
       if (typeof name !== 'string' || !TOOL_NAMES.has(name)) return error(-32602, `unknown tool: ${String(name)}`);
-      return reply(callTool(root, filesRoot, args, name));
+      return reply(await callTool(root, filesRoot, links, args, name));
     }
     case 'ping':
       return reply({});
@@ -114,14 +143,16 @@ function answer(
 }
 
 if (import.meta.main) {
-  const [root, filesRoot] = process.argv.slice(2);
+  const [root, filesRoot, fpvbuddy] = process.argv.slice(2);
   if (!root || !filesRoot) {
-    process.stderr.write('usage: node src/mcp.ts <data-folder> <files-folder>\n');
+    process.stderr.write('usage: node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]\n');
     process.exit(2);
   }
+  const links: Links = fpvbuddy ? { fpvbuddy } : {};
   createInterface({ input: process.stdin }).on('line', (line) => {
     if (line.trim() === '') return;
-    const reply = handleMessage(root, filesRoot, line);
-    if (reply) process.stdout.write(`${JSON.stringify(reply)}\n`);
+    void handleMessage(root, filesRoot, line, links).then((reply) => {
+      if (reply) process.stdout.write(`${JSON.stringify(reply)}\n`);
+    });
   });
 }

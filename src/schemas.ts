@@ -14,8 +14,11 @@ export type Version = {
   bomSha256?: string;
   notes?: string;
 };
+// Q3: an `fpv` or `rc` row is checked against FPVBuddy's spares; any other row carries its own `owned` count.
+export type BoughtCategory = 'fpv' | 'rc' | 'other';
 export type BomRow =
-  { kind: 'printed'; part: string; qty: number; positions?: string[] } | { kind: 'bought'; model: string; qty: number };
+  | { kind: 'printed'; part: string; qty: number; positions?: string[] }
+  | { kind: 'bought'; model: string; qty: number; category?: BoughtCategory; owned?: number };
 export type Bom = { schema: 1; rows: BomRow[] };
 export type PartFile = { sha256: string; name: string };
 export type PartProcess = 'printed' | 'milled';
@@ -26,11 +29,25 @@ export type PartRevision = {
   revision: number;
   files: PartFile[];
   material?: string;
+  // The slicer profile a printed revision is printed with, by name (F-002-T04).
+  printProfile?: string;
   cutFile?: PartFile;
   model?: PartModel;
+  // Free text about how the revision is made, such as a milled plate's drills and end mill (F-008-T03).
+  notes?: string;
 };
-// `process` absent means printed; a milled part's every revision names its cut file (DXF or SVG).
-export type Part = { schema: 1; id: string; name: string; process?: PartProcess; revisions: PartRevision[] };
+// `process` absent means printed; a milled part's every revision names its cut file (DXF or SVG). A milled
+// revision with a model (a code-CAD plate, F-008-T03) holds the cut file among its exports.
+// `side` absent means the part has no side; a left or right part names it (F-002-T04).
+export type PartSide = 'left' | 'right';
+export type Part = {
+  schema: 1;
+  id: string;
+  name: string;
+  process?: PartProcess;
+  side?: PartSide;
+  revisions: PartRevision[];
+};
 // Milling profiles (F-008-T01), data in blueprints-data: machines/<id>/machine.json,
 // tools/<id>/tool.json and workflows/<id>/workflow.json.
 export type Machine = { schema: 1; id: string; name: string; workAreaMm: { x: number; y: number; z: number } };
@@ -46,6 +63,19 @@ export type Workflow = {
   steps: WorkflowStep[];
 };
 
+// A version's vortex-lattice run inputs (F-007-T02), `aero/inputs.json`: the AVL model file in `aero/`, the mass,
+// the cruise speed, the CG (X in the model's axes, metres), the profile drag added to every case, and which of them
+// are assumed until measured.
+export type AeroInputs = {
+  schema: 1;
+  model: string;
+  massKg: number;
+  speedMs: number;
+  cgXm: number;
+  cd0: number;
+  assumptions?: string;
+};
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // The designer's version id (`5.1`); its folder is `v<id>` (`v5.1`), as the evaluation's worked example shows.
 const VERSION_ID = /^\d+(?:\.\d+)*$/;
@@ -57,6 +87,7 @@ const CUT_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.(?:dxf|svg)$/i;
 // A model source is a Python file; a parameter is named as a Python variable is.
 const MODEL_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.py$/i;
 const PARAMETER_NAME = /^[a-z][a-z0-9_]*$/;
+const AVL_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.avl$/;
 const MODEL_EXPORTS = ['stl', '3mf', 'step'];
 const PART_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)@([1-9]\d*)$/;
 
@@ -170,9 +201,19 @@ export function parseBom(input: unknown): Result<Bom> {
           checkQty(row, path, problems);
           checkList(row, 'positions', path, problems);
         } else if (row.kind === 'bought') {
-          checkKeys(row, path, ['kind', 'model', 'qty'], [], problems);
+          checkKeys(row, path, ['kind', 'model', 'qty'], ['category', 'owned'], problems);
           checkString(row, 'model', path, problems);
           checkQty(row, path, problems);
+          if ('category' in row && !['fpv', 'rc', 'other'].includes(row.category as string)) {
+            problems.push(`${path}category: must be "fpv", "rc" or "other"`);
+          }
+          if ('owned' in row) {
+            if (!Number.isInteger(row.owned) || (row.owned as number) < 0) {
+              problems.push(`${path}owned: must be an integer of 0 or more`);
+            } else if (row.category === 'fpv' || row.category === 'rc') {
+              problems.push(`${path}owned: only a row that is not "fpv" or "rc" has one`);
+            }
+          }
         } else {
           problems.push(`${path}kind: must be "printed" or "bought"`);
         }
@@ -183,7 +224,7 @@ export function parseBom(input: unknown): Result<Bom> {
 }
 
 // A revision with a model: a source, at least one named parameter, and an STL, a 3MF and a STEP among its files.
-function checkModel(rev: Obj, path: string, problems: Problems): void {
+function checkModel(rev: Obj, path: string, milled: boolean, problems: Problems): void {
   const model = rev.model;
   const modelPath = `${path}model.`;
   if (!isObject(model)) {
@@ -215,6 +256,13 @@ function checkModel(rev: Obj, path: string, problems: Problems): void {
     }
   }
   if (!Array.isArray(rev.files)) return;
+  if (milled) {
+    const cut = isObject(rev.cutFile) ? rev.cutFile.sha256 : undefined;
+    if (!rev.files.some((file: unknown) => isObject(file) && file.sha256 === cut)) {
+      problems.push(`${path}files: a milled model revision holds its cut file among its exports`);
+    }
+    return;
+  }
   const exts = rev.files.map((file: unknown) =>
     isObject(file) && typeof file.name === 'string'
       ? file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase()
@@ -228,12 +276,15 @@ function checkModel(rev: Obj, path: string, problems: Problems): void {
 export function parsePart(input: unknown): Result<Part> {
   if (!isObject(input)) return { ok: false, problems: ['part.json: must be an object'] };
   const problems: Problems = [];
-  checkKeys(input, '', ['schema', 'id', 'name', 'revisions'], ['process'], problems);
+  checkKeys(input, '', ['schema', 'id', 'name', 'revisions'], ['process', 'side'], problems);
   checkSchemaVersion(input, '', problems);
   checkString(input, 'id', '', problems, SLUG);
   checkString(input, 'name', '', problems);
   if ('process' in input && input.process !== 'printed' && input.process !== 'milled') {
     problems.push('process: must be "printed" or "milled"');
+  }
+  if ('side' in input && input.side !== 'left' && input.side !== 'right') {
+    problems.push('side: must be "left" or "right"');
   }
   const milled = input.process === 'milled';
   if ('revisions' in input) {
@@ -246,12 +297,20 @@ export function parsePart(input: unknown): Result<Part> {
           problems.push(`revisions[${i}]: must be an object`);
           return;
         }
-        checkKeys(rev, path, ['revision', 'files'], ['material', 'cutFile', 'model'], problems);
-        if ('model' in rev) checkModel(rev, path, problems);
+        checkKeys(
+          rev,
+          path,
+          ['revision', 'files'],
+          ['material', 'printProfile', 'cutFile', 'model', 'notes'],
+          problems,
+        );
+        if ('model' in rev) checkModel(rev, path, milled, problems);
         if ('material' in rev) checkString(rev, 'material', path, problems);
+        if ('notes' in rev) checkString(rev, 'notes', path, problems);
+        if ('printProfile' in rev) checkString(rev, 'printProfile', path, problems);
+        if (milled && 'printProfile' in rev) problems.push(`${path}printProfile: only a printed part has one`);
         if (milled && !('cutFile' in rev)) problems.push(`${path}cutFile: required for a milled part`);
         if (!milled && 'cutFile' in rev) problems.push(`${path}cutFile: only a milled part has one`);
-        if (milled && 'model' in rev) problems.push(`${path}model: only a printed part has one`);
         if ('cutFile' in rev) {
           if (!isObject(rev.cutFile)) {
             problems.push(`${path}cutFile: must be an object`);
@@ -266,8 +325,9 @@ export function parsePart(input: unknown): Result<Part> {
           problems.push(`${path}revision: must be ${i + 1} (revisions count up from 1)`);
         }
         if (!('files' in rev)) return;
-        if (!Array.isArray(rev.files) || rev.files.length === 0) {
-          problems.push(`${path}files: must be a non-empty array`);
+        // An empty list is a revision with no file yet (a part the owner has no model of, such as a TPU protection).
+        if (!Array.isArray(rev.files)) {
+          problems.push(`${path}files: must be an array`);
           return;
         }
         rev.files.forEach((file: unknown, j: number) => {
@@ -527,4 +587,15 @@ export function splitPartRef(ref: string): { id: string; revision: number } {
   const match = PART_REF.exec(ref);
   if (!match) throw new Error(`not a part reference: ${ref}`);
   return { id: match[1]!, revision: Number(match[2]) };
+}
+
+export function parseAeroInputs(input: unknown): Result<AeroInputs> {
+  if (!isObject(input)) return { ok: false, problems: ['inputs.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'model', 'massKg', 'speedMs', 'cgXm', 'cd0'], ['assumptions'], problems);
+  checkSchemaVersion(input, '', problems);
+  checkString(input, 'model', '', problems, AVL_FILE_NAME);
+  for (const key of ['massKg', 'speedMs', 'cgXm', 'cd0']) checkPositive(input, key, '', problems);
+  checkString(input, 'assumptions', '', problems);
+  return finish(problems, input);
 }

@@ -4,9 +4,9 @@
   "parent": "F-006",
   "title": "Change a part by its parameters: a new part revision, previewed beside the old one",
   "goal": "Change a part by its parameters: a new part revision, previewed beside the old one",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The agent changes a named parameter on request (\"arm 5 mm longer\"); the export is a new part revision (part@rev) with its files by hash, never overwriting the old; the page shows old and new side by side (Bricks 3D viewer, bricks:F-043-T02); tests with an invented part"
+    "The agent changes a named parameter on request (\"arm 5 mm longer\"); the export is a new part revision (part@rev) with its files by hash, never overwriting the old; tests with an invented part. The page showing old and new side by side moved to F-006-T04 (needs the page, F-004)"
   ],
   "dependsOn": [
     "F-006-T01"
@@ -36,6 +36,10 @@
     {
       "pr": 3,
       "note": "recorded"
+    },
+    {
+      "pr": 44,
+      "note": "implemented: reviseModel and runModelScript (library); the MCP write tool is F-003-T06, the side-by-side page F-006-T04"
     }
   ],
   "areas": [

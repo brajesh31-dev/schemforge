@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "blueprint-page",
+  "title": "Blueprint: Trail rover R2",
+  "description": "The blueprint page (F-004) drafted in Clay (Clay:F-008-T01): the BOM, Markdown notes, files with a drop zone and 3D preview, and the Clay board slot. Invented data only.",
+  "parts": [
+    {
+      "id": "blueprint-header",
+      "part": "bx-status-row",
+      "inputs": {
+        "label": "Trail rover R2",
+        "status": "Draft, revision 3",
+        "tone": "info",
+        "detail": "8 parts, 3 files, saved 4 minutes ago"
+      }
+    },
+    {
+      "id": "bom",
+      "part": "bx-card",
+      "inputs": { "heading": "Bill of materials", "headingLevel": 2 },
+      "children": [
+        {
+          "id": "bom-table",
+          "part": "bx-data-table",
+          "inputs": {
+            "label": "Bill of materials",
+            "columns": [
+              { "id": "part", "label": "Part", "sortable": true },
+              { "id": "quantity", "label": "Qty", "align": "end" },
+              { "id": "supplier", "label": "Supplier", "sortable": true },
+              { "id": "link", "label": "Link" },
+              { "id": "owned", "label": "Owned" }
+            ],
+            "rows": [
+              { "id": "frame", "cells": { "part": "Frame plate, 3 mm", "quantity": "2", "supplier": "Printed", "link": "frame-plate.3mf", "owned": "Yes" } },
+              { "id": "motor", "cells": { "part": "Gear motor 12 V", "quantity": "4", "supplier": "Example Motors", "link": "example.com/gm12", "owned": "Yes" } },
+              { "id": "wheel", "cells": { "part": "Wheel 90 mm, TPU", "quantity": "4", "supplier": "Printed", "link": "wheel-90.stl", "owned": "No" } },
+              { "id": "driver", "cells": { "part": "Dual motor driver", "quantity": "2", "supplier": "Sample Parts Co", "link": "example.com/dmd", "owned": "Yes" } },
+              { "id": "battery", "cells": { "part": "Battery 3S 2200 mAh", "quantity": "1", "supplier": "Sample Parts Co", "link": "example.com/b3s", "owned": "No" } },
+              { "id": "controller", "cells": { "part": "Controller board", "quantity": "1", "supplier": "Example Boards", "link": "example.com/cb1", "owned": "Yes" } },
+              { "id": "screws", "cells": { "part": "M3 x 10 screw", "quantity": "24", "supplier": "Hardware shop", "link": "", "owned": "Yes" } },
+              { "id": "bumper", "cells": { "part": "Front bumper", "quantity": "1", "supplier": "Printed", "link": "bumper.glb", "owned": "No" } }
+            ]
+          }
+        },
+        {
+          "id": "bom-editor",
+          "part": "bx-editable-table",
+          "proposed": "Rows edited in place, added, removed and pasted from a spreadsheet (part, quantity, supplier, link, owned): bricks:F-067-T01. The table above shows the rows and their shape."
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "part": "bx-card",
+      "inputs": { "heading": "Notes", "headingLevel": 2 },
+      "text": "Build order: print both frame plates and the bumper, then fit the motors before the driver boards. Check wheel grip on gravel before ordering the battery.",
+      "children": [
+        {
+          "id": "notes-editor",
+          "part": "bx-markdown-editor",
+          "proposed": "Notes written in Markdown with a preview: bricks:F-067-T02. The card text above is a sample note as the preview shows it."
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "part": "bx-card",
+      "inputs": { "heading": "Files", "headingLevel": 2 },
+      "children": [
+        {
+          "id": "files-drop",
+          "part": "bx-file-drop",
+          "inputs": {
+            "accept": ".stl,.3mf,.glb",
+            "maxBytes": 52428800,
+            "multiple": true,
+            "labels": { "prompt": "Drop part files here", "hint": "STL, 3MF or GLB, up to 50 MB" }
+          }
+        },
+        {
+          "id": "files-table",
+          "part": "bx-data-table",
+          "inputs": {
+            "label": "Files",
+            "columns": [
+              { "id": "file", "label": "File", "sortable": true },
+              { "id": "kind", "label": "Type" },
+              { "id": "size", "label": "Size", "align": "end" },
+              { "id": "saved", "label": "Saved" }
+            ],
+            "rows": [
+              { "id": "frame-plate", "cells": { "file": "frame-plate.3mf", "kind": "3MF", "size": "1.2 MB", "saved": "Today" } },
+              { "id": "wheel-90", "cells": { "file": "wheel-90.stl", "kind": "STL", "size": "840 KB", "saved": "Yesterday" } },
+              { "id": "bumper", "cells": { "file": "bumper.glb", "kind": "GLB", "size": "2.4 MB", "saved": "3 days ago" } }
+            ]
+          }
+        },
+        {
+          "id": "files-preview",
+          "part": "bx-model-viewer",
+          "proposed": "3D preview of the chosen STL, 3MF or GLB file, and old and new previews side by side before a replace saves (Blueprints:F-004-T02): bricks:F-043-T02."
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "part": "bx-card",
+      "inputs": { "heading": "Board", "headingLevel": 2 },
+      "children": [
+        {
+          "id": "board-slot",
+          "part": "bx-empty-state",
+          "inputs": {
+            "title": "Clay board slot",
+            "hint": "The blueprint's Clay board (sketches, images, notes) embeds here, saved in the blueprint's private folder: Clay:F-002-T04, Blueprints:F-004-T04."
+          }
+        }
+      ]
+    }
+  ]
+}

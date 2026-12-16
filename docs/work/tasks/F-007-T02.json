@@ -4,7 +4,7 @@
   "parent": "F-007",
   "title": "Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version",
   "goal": "Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "CL, CD and CM over alpha, the neutral point and static margin at cruise saved as the blueprint's notes (Markdown with a table and the inputs), rerun when a version changes the planform or airfoils; the owner reads one summary line per version; full airflow simulation (CFD) stays an idea (coordinator docs/ideas)"
   ],
@@ -36,6 +36,10 @@
     {
       "pr": 3,
       "note": "recorded"
+    },
+    {
+      "pr": 56,
+      "note": "queue BL3: implemented (results in blueprints-data#8)"
     }
   ],
   "areas": [

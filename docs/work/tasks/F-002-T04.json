@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-002-T04",
+  "parent": "F-002",
+  "title": "part_file returns the part side and print profile name, and a way for NERV to get the file",
+  "goal": "NERV F-121-T05 can send a part file to the printer with the right side and print profile",
+  "status": "implemented",
+  "acceptance": [
+    "part_file returns, per part, its side (left, right or none) and its print profile name, both from the blueprint data; a test with invented parts covers a sided part, an unsided part and a missing profile",
+    "Design note in the PR and README: today `path` is on the Mac outside NERV's print library, so NERV cannot read it. The step chooses one: return the file bytes (base64, size-capped) or a stable URL NERV can fetch; the choice, its size limit and the error for a missing file are written down, with a test for the chosen form",
+    "README part_file line lists the new fields; the need is cited as nerv:F-121-T05 (found by NERV 2026-12-15, branch queue/nx-1215, ba25a1971)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 52,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
