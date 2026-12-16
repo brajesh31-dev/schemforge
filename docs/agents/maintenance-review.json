@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T20:47:29.198Z",
-  "policy": "f60c851f4546d0d970b6be01e2af2e8ffb9ebe3b75f8a38f1ea5e22be3c31789",
+  "reviewed": "2026-12-16T00:27:12.513Z",
+  "policy": "1f65410b464c75aa91f9cc5c67edd9d81c7cd61e8e6128889b86ee00ea5e1eba",
   "inputs": {
     "AGENTS.md": "0bca0c496142be41316ce4be12f218a25a3954e0fb98d5d649360ad8bcaca535",
     "docs/BACKLOG-RULES.md": "8cb521c92a6c756a7a9f27a59366e70454925359ecaa475d4b2417cd281c254b",
@@ -38,7 +38,8 @@
     "docs/backlog/ordering.md": "35ec769581d2b76853238f098133b7300ae9260cab518b3915aa5b451cf20c42",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "17680a87035d9324bcbeaf4d8f1fd6292ce2619fd9c791e2e9f7800108ed233a",
-    "docs/backlog/records.md": "aa06de007a0c010bafe8041bb92e05bc76277245e3a8cc15a7b2a80db42ba6ee",
+    "docs/backlog/records-json.md": "087495426ed6cee4bb8c3577b70014c38c53bd8ae48656f534b1a63e1cee6ca4",
+    "docs/backlog/records.md": "7b89a65d554d5d9130fb7ee892925b253c8e8152e6e58cf8a9f67bae23cccd7c",
     "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
     "docs/backlog/step-fields.md": "b6e31d9eab0ca16969f18e0a0b2143a3abe94a9f0a7e0db06c43ff8660d826c0",
     "docs/backlog/steps.md": "2932359c4ec6f3c6551576d7336c1d865f703d3b7ba8be5f3ef80b91a6be3ea6",
@@ -141,6 +142,12 @@
       "disposition": "no-change",
       "target": "docs/agents/parallel-work-tasks.md",
       "evidence": "F-022: Harness 14.5.2 -> 14.6.1 copied 17 tools (git and gh reads up to 256 MiB, B-188; note fragments and style entries, B-189; gate rerun, B-191), docs/agents/parallel-work.md, procedures.md and the new parallel-work-tasks.md (text moved unchanged, F-148) byte for byte; AGENTS.md, BACKLOG-RULES, records.md and STYLE-GUIDE take the template wording for note fragments and style entries; no safety rule removed or reworded, no project rule changes."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "docs/backlog/records-json.md",
+      "evidence": "F-023: Harness 14.6.1 -> 14.8.0 copied tools/merge-when-green.mjs (waits on a run cancelled by a newer push, F-149-T02; gate rerun with its dependants, B-192) and tools/new.mjs (live index reserve_id, F-150-T01; unnumbered names skipped, B-193) byte for byte; records.md takes the template stub and the new records-json.md holds its 'Records kept as JSON' text moved unchanged (F-148); ci.yml gets the concurrency block; liveIndex.repo set to blueprints. No safety rule removed or reworded, no project rule changes."
     }
   ]
 }

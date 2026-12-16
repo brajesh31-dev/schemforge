@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-022",
-  "kind": "feature",
-  "title": "Reconcile Harness 14.5.2 -> 14.6.1",
-  "priority": "P3",
-  "opened": "2026-12-15",
-  "reviewed": "2026-12-15"
-}

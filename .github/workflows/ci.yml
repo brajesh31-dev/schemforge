@@ -13,6 +13,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a PR cancels its older run (F-149-T02); a push to main, a tag or a release run gets a group of its
+# own (its run id), so it is never cancelled nor left pending behind another.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest

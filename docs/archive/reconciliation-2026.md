@@ -55,3 +55,9 @@ Closed F-021 (F-021-T01) on its merged PR #57 and green CI, because `check:overl
 ## 2026-12-15 — merge train #64
 
 Merge train #64: #43, #44, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-16 — main `e6d8cfe`
+
+Harness 14.6.1 -> 14.8.0 reconciled (F-023, PR #PRNUM), no conflicts: lander and new.mjs copied, records-json.md added, CI concurrency block, liveIndex.repo set.
+
+Closed F-022 (F-022-T01, F-022-T02) on its merged PR #62 and green main CI, because `check:overlap` reads the two reconcile steps as alike.

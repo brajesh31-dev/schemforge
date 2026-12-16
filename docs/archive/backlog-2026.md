@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 8 | 0 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 9 | 0 |
 <!-- archive-recap:end -->
 
 <a id="archive-week-2026-12-14"></a>
@@ -289,6 +289,44 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-15: merged in PR #57 (e444fbe), CI green on that main commit: the 14.5.2 reconcile is on main. 2026-12-15: opened; first step F-021-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+## Closed 2026-12-16
+
+### F-022
+
+**Reconcile Harness 14.5.2 -> 14.6.1**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closed 2026-12-16: merged in PR #62 (264abf7), CI green on that main commit: the 14.6.1 reconcile is on main.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.3, v14.5.4, v14.6.0 and v14.6.1 (2026-12-15): copied tools read git and gh output over 1 MiB (B-188), record notes and style guide entries are one file each (B-189), parallel-work splits out parallel-work-tasks.md (F-148), and merge-when-green reruns a gate that failed on an unstarted job (B-191). This repository is on 14.5.2, and B-002-T01 needs the check-conventions fix these releases carry. |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted files to reconcile by hand |
+| **Check** | check-harness --strict matches v14.6.1; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closed 2026-12-16: merged in PR #62 (264abf7), CI green on that main commit: the 14.6.1 reconcile is on main. 2026-12-15: opened; first step F-022-T01.
 
 **Estimates:** No remaining effort.
 
