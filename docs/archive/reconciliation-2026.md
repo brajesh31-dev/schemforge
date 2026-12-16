@@ -76,4 +76,6 @@ Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195, #68): tools/work-items.mjs cop
 
 ## 2026-12-16 — main `9026a9c`
 
-Closing sweep #69, records only: F-003-T06 closed on #67 (green CI, design review recorded, wired in src/mcp.ts); F-013, F-014 and F-015 archived (all steps already closed). F-003-T04 (the plist is not on the Mac, B-003-T01) and F-008-T01 (spans F-008-T02 and T03) stay implemented with dated notes; F-003-T02 waits on the owner's restore drill.
+Closing sweep #69, records only: F-003-T06 closed on #67 (green CI, design review recorded, wired in src/mcp.ts); F-013, F-014 and F-015 archived (all steps already closed).
+
+F-003-T04 (the plist is not on the Mac, B-003-T01) and F-008-T01 (spans F-008-T02 and T03) stay implemented with dated notes; F-003-T02 waits on the owner's restore drill.
