@@ -7,7 +7,8 @@ import { purgeFile, reviseModel, unlinkFile, uploadFile, type RunModel, type Sto
 import { checkInput, checkText, MAX_FILE_BYTES, SLUG, ToolError } from './store.ts';
 
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
-const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+// A flat pattern plus a length check: a repeated group overflows the regex stack on a file of a few MiB.
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
 // MCP tool annotations: NERV refuses to grant a destructive tool as anything but irreversible, a card per call.
 const WRITE = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
@@ -85,7 +86,7 @@ function required(input: Record<string, unknown>, key: string, re?: RegExp): str
 }
 
 function bytesOf(base64: string): Buffer {
-  if (!BASE64.test(base64)) throw new ToolError('base64: must be base64');
+  if (base64.length % 4 !== 0 || !BASE64.test(base64)) throw new ToolError('base64: must be base64');
   const bytes = Buffer.from(base64, 'base64');
   if (bytes.length > MAX_FILE_BYTES) throw new ToolError(`base64: the file is larger than ${MAX_FILE_BYTES} bytes`);
   return bytes;
