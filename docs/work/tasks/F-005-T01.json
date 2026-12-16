@@ -58,6 +58,10 @@
     {
       "pr": 48,
       "note": "DIYFPV export and terms checked; the import waits on the owner's saved build page"
+    },
+    {
+      "pr": 70,
+      "note": "skipped again: waits on the owner's saved build page"
     }
   ]
 }
