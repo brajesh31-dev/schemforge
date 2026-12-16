@@ -58,6 +58,6 @@ Merge train #64: #43, #44, merged together from main and tested by one CI run; e
 
 ## 2026-12-16 — main `e6d8cfe`
 
-Harness 14.6.1 -> 14.8.0 reconciled (F-023, PR #PRNUM), no conflicts: lander and new.mjs copied, records-json.md added, CI concurrency block, liveIndex.repo set.
+Harness 14.6.1 -> 14.8.0 reconciled (F-023, PR #65), no conflicts: lander and new.mjs copied, records-json.md added, CI concurrency block, liveIndex.repo set.
 
 Closed F-022 (F-022-T01, F-022-T02) on its merged PR #62 and green main CI, because `check:overlap` reads the two reconcile steps as alike.
