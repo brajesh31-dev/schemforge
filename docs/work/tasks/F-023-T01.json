@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-023-T01",
+  "parent": "F-023",
+  "title": "Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp",
+  "goal": "Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.8.0; checks and CI green",
+    "2026-12-16, implemented: 14.6.1 -> 14.8.0; check-harness --strict matches v14.8.0. Copied byte for byte from the tag: tools/merge-when-green.mjs (waits on a run cancelled by a newer push, F-149-T02; reruns a gate with its dependants, B-192) and tools/new.mjs (live index reserve_id, F-150-T01; skips unnumbered names, B-193). Adapted, reviewed: docs/backlog/records.md (unchanged here since 14.6.1, takes the template's stub) and the new docs/backlog/records-json.md (text moved unchanged, added to adapted and maintenance inputs as in core/.harness.json); .github/workflows/ci.yml gets the concurrency block (14.7.0), project steps kept. liveIndex.repo set to blueprints: the Coordinator's live index runs with reserve_id and .solution.json names this repository blueprints; F-023 itself was numbered through it. lander.gateJobs still not set: ci.yml has no gate job. tools/solution.mjs skipped (coordinator only). F-022 closed here (merged in #62, green main CI), because check:overlap reads the two reconcile steps as alike.",
+    "Review: fresh-context mechanical-reviewer (Haiku) on PR #65, all six checks pass (byte copies, records.md/records-json.md, ci.yml concurrency block, .harness.json settings incl. liveIndex.repo, records); its one note, a doubled 'Closed 2026-12-16:' in the F-022 archive entry, fixed."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 65,
+      "note": "harness 14.8.0 reconcile"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
