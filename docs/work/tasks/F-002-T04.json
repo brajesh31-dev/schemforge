@@ -4,11 +4,12 @@
   "parent": "F-002",
   "title": "part_file returns the part side and print profile name, and a way for NERV to get the file",
   "goal": "NERV F-121-T05 can send a part file to the printer with the right side and print profile",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "part_file returns, per part, its side (left, right or none) and its print profile name, both from the blueprint data; a test with invented parts covers a sided part, an unsided part and a missing profile",
     "Design note in the PR and README: today `path` is on the Mac outside NERV's print library, so NERV cannot read it. The step chooses one: return the file bytes (base64, size-capped) or a stable URL NERV can fetch; the choice, its size limit and the error for a missing file are written down, with a test for the chosen form",
-    "README part_file line lists the new fields; the need is cited as nerv:F-121-T05 (found by NERV 2026-12-15, branch queue/nx-1215, ba25a1971)"
+    "README part_file line lists the new fields; the need is cited as nerv:F-121-T05 (found by NERV 2026-12-15, branch queue/nx-1215, ba25a1971)",
+    "2026-12-16, closed (closing sweep): #52 merged; README part_file line lists side, printProfile and bytesOf with the 20 MiB limit and the missing-file error; tests in test/mcp.test.ts (side, printProfile, bytesOf, missing file); every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-15",
-    "agentHours": 4
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0
   },
   "category": "code",
   "prs": [

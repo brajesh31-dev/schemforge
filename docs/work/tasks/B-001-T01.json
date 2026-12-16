@@ -4,10 +4,11 @@
   "parent": "B-001",
   "title": "part_file returns the stored path with its extension, failing test first",
   "goal": "part_file returns the stored path with its extension, failing test first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A test that uploads through src/files.ts and calls part_file fails on main, then passes: the path is `<files-folder>/<sha256 hex>.<ext>` and exists",
-    "README's part_file line names the extension"
+    "README's part_file line names the extension",
+    "2026-12-16, closed (closing sweep): #38 merged; the test across uploadFile and part_file (test/) checks the stored path <sha256>.<ext> exists; README part_file line names the extension (README.md); every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +33,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-14: one path join and a join test; not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14: one path join and a join test; not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0
   },
   "areas": [
     "designs-and-mcp"

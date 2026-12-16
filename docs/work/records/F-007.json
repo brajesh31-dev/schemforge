@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-007",
-  "kind": "feature",
-  "title": "Flying wing aerodynamics: polars, coefficients and stability from a vortex-lattice model",
-  "priority": "P3",
-  "opened": "2026-12-10",
-  "reviewed": "2026-12-10"
-}

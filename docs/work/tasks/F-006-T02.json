@@ -4,9 +4,10 @@
   "parent": "F-006",
   "title": "Change a part by its parameters: a new part revision, previewed beside the old one",
   "goal": "Change a part by its parameters: a new part revision, previewed beside the old one",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "The agent changes a named parameter on request (\"arm 5 mm longer\"); the export is a new part revision (part@rev) with its files by hash, never overwriting the old; tests with an invented part. The page showing old and new side by side moved to F-006-T04 (needs the page, F-004)"
+    "The agent changes a named parameter on request (\"arm 5 mm longer\"); the export is a new part revision (part@rev) with its files by hash, never overwriting the old; tests with an invented part. The page showing old and new side by side moved to F-006-T04 (needs the page, F-004)",
+    "2026-12-16, closed (closing sweep): #44 merged; test/revise.test.ts \"a named parameter changed on request is the next revision, the old one untouched\" and the refusal test; the side-by-side page is F-006-T04; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [
     "F-006-T01"
@@ -26,10 +27,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-10",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0
   },
   "category": "code",
   "prs": [

@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-002",
-  "kind": "feature",
-  "title": "Read tools over MCP: blueprint_lookup, part_file and bom_check",
-  "priority": "P3",
-  "opened": "2026-12-10",
-  "reviewed": "2026-12-10"
-}

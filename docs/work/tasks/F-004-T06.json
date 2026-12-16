@@ -4,9 +4,10 @@
   "parent": "F-004",
   "title": "An Angular app on 🧱 @voidbrain/bricks: the page shell, build, unit tests and axe in CI",
   "goal": "Blueprints has a web app the blueprint pages are built in",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "An Angular app (latest stable) in this repository uses @voidbrain/bricks for tokens and parts; one empty blueprint page route; build, unit tests and an axe pass run locally and in CI; the stack conventions (docs/agents/angular.md) apply"
+    "An Angular app (latest stable) in this repository uses @voidbrain/bricks for tokens and parts; one empty blueprint page route; build, unit tests and an axe pass run locally and in CI; the stack conventions (docs/agents/angular.md) apply",
+    "2026-12-16, closed (closing sweep): #45 merged; ci.yml runs Page build (build:web), Vitest specs (test:web) and axe (test:axe) on every run, green on main; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,12 +33,13 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-14 from the F-004-T01 API job, which stopped for want of an Angular app. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 2,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 from the F-004-T01 API job, which stopped for want of an Angular app. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "baselineAgentHours": 2,
-    "estimateAgentHours": 2
+    "estimateAgentHours": 2,
+    "ownerHours": 0
   },
   "areas": [
     "app"
