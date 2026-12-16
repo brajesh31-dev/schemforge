@@ -41,7 +41,7 @@
     "designs-and-mcp"
   ],
   "category": "owner-check",
-  "prs": [],
+  "prs": [{"pr": 32, "note": "recorded"}],
   "relates": [
     {
       "step": "F-001-T10",

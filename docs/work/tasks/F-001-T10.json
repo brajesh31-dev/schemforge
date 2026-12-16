@@ -40,7 +40,7 @@
     "estimateAgentHours": 0.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [{"pr": 32, "note": "recorded"}],
   "areas": [
     "designs-and-mcp"
   ],
