@@ -4,9 +4,10 @@
   "parent": "F-003",
   "title": "MCP write tools for upload, unlink, purge and revise_model, each with an approval card",
   "goal": "MCP write tools for upload, unlink, purge and revise_model, each with an approval card",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The MCP server offers upload_file, unlink_file, purge_file and revise_model over src/files.ts, each running only after the owner's yes on a card that 𖣂 NERV delivers; tests across the tool and the store with invented data; a line each in the README. Found 2026-12-14 with F-006-T02: the write functions exist in src/files.ts but the server is read-only (README, 'The MCP server'); no step wires them. Checked with grep of docs/work in this repository"
+    "The MCP server offers upload_file, unlink_file, purge_file and revise_model over src/files.ts, each running only after the owner's yes on a card that 𖣂 NERV delivers; tests across the tool and the store with invented data; a line each in the README. Found 2026-12-14 with F-006-T02: the write functions exist in src/files.ts but the server is read-only (README, 'The MCP server'); no step wires them. Checked with grep of docs/work in this repository",
+    "2026-12-16 (queue QA2, branch queue/qa2-1216): implemented in src/mcp-writes.ts. Assumption, cheap to undo: the card is 𖣂 NERV's own Blue card, not one the server sends. Every write tool carries destructiveHint: true, so NERV grants it only as irreversible and the owner approves each call before NERV makes it; the server trusts its stdio client and runs a call that reaches it. purge_file also takes the refers list the owner's card showed and deletes nothing when the store finds a different list. revise_model uses BLUEPRINTS_PYTHON as the interpreter. Tests across the tool and the store: test/mcp-writes.test.ts. Not verified: a call through a live NERV grant and card (nerv:F-159-T06 registers the server); a fresh-context design review comes before landing"
   ],
   "dependsOn": [
     "F-003-T01",

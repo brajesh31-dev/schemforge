@@ -79,6 +79,138 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "upload_file",
+      "description": "Adds a file as a part's next revision, stored by SHA-256 and never overwriting one. Needs the owner's approval card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part id, for example \"wing-rib\""
+          },
+          "name": {
+            "type": "string",
+            "description": "The file name with its extension, for example \"rib.stl\""
+          },
+          "base64": {
+            "type": "string",
+            "description": "The file bytes as base64 (at most 20 MB)"
+          },
+          "material": {
+            "type": "string",
+            "description": "The new revision's material, for example PETG"
+          }
+        },
+        "required": [
+          "part",
+          "name",
+          "base64"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "unlink_file",
+      "description": "Removes a file from one revision of a part; the bytes stay in the files folder. Needs the owner's approval card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part id, for example \"wing-rib\""
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The file's hash, \"sha256:\" and 64 hex digits"
+          }
+        },
+        "required": [
+          "part",
+          "revision",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "purge_file",
+      "description": "Deletes a file's bytes for good. refers lists the part@revision entries still naming the file, as the owner's card shows them; a different list deletes nothing. Needs the owner's approval card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "description": "The file's hash, \"sha256:\" and 64 hex digits"
+          },
+          "refers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "part@revision entries naming the file"
+          }
+        },
+        "required": [
+          "sha256",
+          "refers"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "revise_model",
+      "description": "Changes named parameters of a part's latest model (\"arm 5 mm longer\": {\"arm\": 45}), runs the model and adds its exports as the next revision; the old revision stays. Needs the owner's approval card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part id, for example \"wing-rib\""
+          },
+          "changes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Parameter name to value"
+          }
+        },
+        "required": [
+          "part",
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
     }
   ]
 }

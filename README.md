@@ -43,7 +43,7 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 
 ## The MCP server
 
-`node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]` speaks MCP (JSON-RPC, one message per line) over stdio, read-only, with three tools; inputs and outputs are validated and a failure is a tool error:
+`node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]` speaks MCP (JSON-RPC, one message per line) over stdio, with three read tools and four write tools; inputs and outputs are validated and a failure is a tool error:
 
 - `blueprint_lookup {blueprint, version?}`: the version's printed parts (part id, name, revision, count, positions, material) and bought parts; the newest version when `version` is omitted.
 - `part_file {blueprint, version?, part?, position?, bytesOf?}`: one printed part's `side` (`left`, `right` or `none`), `printProfile` (the revision's profile name, or `null`) and files, found by part id or name (any case) and/or position `m1` to `m4`; each file's `path` is `<files-folder>/<sha256 hex>.<extension of the file's name>`, the stored file. More than one match is an error that names them.
@@ -53,6 +53,13 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 
   The answer, the contract 𖣂 NERV reads (nerv:F-159-T07; example: `test/fixtures/bom-check-answer.json`): `{blueprint, version, missing: [{model, need, have, source: "fpvbuddy" | "owned"}], inbox}`. `inbox` is the text of the one inbox item that says what is missing, or `null` when nothing is; NERV delivers it, Blueprints never sends anything itself.
 
+The write tools (F-003-T06, `src/mcp-writes.ts`) run the operations of [the files folder](#the-files-folder). Each is marked destructive (`destructiveHint: true`), so 𖣂 NERV grants it only as `irreversible` and the owner approves every call on a card before NERV makes it; the server trusts the client that started it, so a call that reaches it counts as that yes. Errors never name the machine's folders.
+
+- `upload_file {part, name, base64, material?}`: `uploadFile`; the bytes as base64, at most 20 MiB.
+- `unlink_file {part, revision, sha256}`: `unlinkFile`; the bytes stay.
+- `purge_file {sha256, refers}`: `purgeFile`; `refers` is the `part@revision` list the owner's card showed, and when the files still naming the hash are not exactly that list nothing is deleted.
+- `revise_model {part, changes}`: `reviseModel` with the interpreter named by `BLUEPRINTS_PYTHON` (without it the tool is an error); `changes` maps parameter names to numbers.
+
 `evals/gauntlet/blueprints-v1.json` (F-002-T03) is the Gauntlet pack for `blueprint_lookup` and `bom_check` (`part_file` is nerv:F-120-T21's): each case in Italian and English with the same expected decision, an unclear request expecting `{"action":"ask","need":"blueprint"}` and no call, regression and holdout splits (the holdouts are in a public repository, so contamination-exposed). `evals/gauntlet/tools.json` is the server's `tools/list`, and a test fails when it drifts. `npm run check:gauntlet` validates the pack with `@voidbrain/gauntlet-protocol` 0.11.1, vendored in `vendor/` because it is not on the npm registry (as in Grover).
 
 ## The files folder
@@ -61,11 +68,11 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 
 - `uploadFile`: stores the bytes under their hash and adds them as the part's next revision; a file with the same hash is kept as it is.
 - `uploadModel`: stores a model's source and its STL, 3MF and STEP exports under their hashes and adds them, with the named parameters and optional `notes`, as the part's next revision (a changed parameter is a new revision). For a milled part the exports hold exactly one DXF or SVG, which becomes the revision's cut file. An unlink that would drop one of a model revision's three exports is refused.
-- `reviseModel` (F-006-T02): changes named parameters of the latest model revision on request ("arm 5 mm longer"): it checks the names and numbers, runs the stored source through a `RunModel` (`runModelScript(<python>)` runs it as `<python> model.py <out-folder> name=value ...`, the contract of `examples/bracket.py`) and adds the exports as the next revision through `uploadModel`, so the old revision and its files stay and the owner's approval card still comes first. It runs the stored source the part's latest revision names (checked against its hash) with the interpreter given, before the approval card, which covers the new revision, not the run; a run times out after 10 minutes. The MCP write tool is F-003-T06; the side-by-side page is F-006-T04.
+- `reviseModel` (F-006-T02): changes named parameters of the latest model revision on request ("arm 5 mm longer"): it checks the names and numbers, runs the stored source through a `RunModel` (`runModelScript(<python>)` runs it as `<python> model.py <out-folder> name=value ...`, the contract of `examples/bracket.py`) and adds the exports as the next revision through `uploadModel`, so the old revision and its files stay and the owner's approval card still comes first. It runs the stored source the part's latest revision names (checked against its hash) with the interpreter given, before the approval card, which covers the new revision, not the run; a run times out after 10 minutes. The MCP write tool is `revise_model` (F-003-T06); the side-by-side page is F-006-T04.
 - `unlinkFile`: removes the reference from one revision only; the bytes stay, and a revision keeps at least one file.
 - `purgeFile`: deletes the bytes for good, on an owner card that lists the `part@revision` entries still referring to the file.
 
-The MCP tools that expose these come with the server (F-002).
+The MCP write tools that expose these are in [the MCP server](#the-mcp-server) (F-003-T06).
 
 ### The nightly copy and the restore drill
 
