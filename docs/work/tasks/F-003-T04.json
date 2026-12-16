@@ -11,7 +11,8 @@
     "Not encrypted (decided 2026-12-14): the files folder holds part files (STL, 3MF, STEP, DXF, PDFs, photos of drone parts), no personal data, secrets or tokens; iCloud Drive encrypts in transit and at rest, and every copy is checked by the hash in its name. A file that is private would change this",
     "The agent writes ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist from README.md, \"The nightly copy and the restore drill\", with the checkout, the files folder the MCP server is started with (if none is set yet, the agent picks one and records it on F-003) and the iCloud folder above filled in; `plutil -lint ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` prints `OK`; the agent does not load it (F-003-T05)",
     "README.md, \"The nightly copy and the restore drill\", names the iCloud folder and the steps F-003-T04 (agent) and F-003-T05 (owner)",
-    "Found 2026-12-15 (restore-drill screen): the plist this step records as written is not on the Mac, and the files folder does not exist; B-003-T01 writes them with proof"
+    "Found 2026-12-15 (restore-drill screen): the plist this step records as written is not on the Mac, and the files folder does not exist; B-003-T01 writes them with proof",
+    "2026-12-16, kept implemented (closing sweep): the plist and the files folder are still not on the Mac (found 2026-12-15); B-003-T01 (planned) writes them with proof"
   ],
   "dependsOn": [
     "F-003-T02"
@@ -57,6 +58,10 @@
     {
       "pr": 42,
       "note": "implemented: job written and linted, not loaded"
+    },
+    {
+      "pr": 69,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "relates": [
