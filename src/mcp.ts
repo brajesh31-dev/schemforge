@@ -1,14 +1,18 @@
 // MCP server over stdio (F-002-T01): newline-delimited JSON-RPC 2.0 with `initialize`, `tools/list` and
-// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02) and `part_file`.
-// Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`. Replies may come out of order (bom_check
+// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02), `part_file` and the write tools of mcp-writes.ts (F-003-T06).
+// Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`; BLUEPRINTS_PYTHON names the interpreter
+// revise_model runs a model with. Replies may come out of order (bom_check
 // waits on FPVBuddy); JSON-RPC matches them by id.
 import { createInterface } from 'node:readline';
 
 import { bomCheck } from './bom.ts';
+import { runModelScript, type RunModel } from './files.ts';
+import { callWrite, WRITE_NAMES, WRITE_TOOLS } from './mcp-writes.ts';
 import { blueprintLookup, partFile, ToolError } from './store.ts';
 
-// Where other servers are: FPVBuddy's MCP address, for bom_check.
-export type Links = { fpvbuddy?: string };
+// What the server reaches outside its folders: FPVBuddy's MCP address, for bom_check, and the model runner, for
+// revise_model.
+export type Links = { fpvbuddy?: string; run?: RunModel };
 
 const TARGET = {
   blueprint: { type: 'string', description: 'Blueprint id, for example "toy-glider"' },
@@ -53,6 +57,7 @@ export const TOOLS = [
       additionalProperties: false,
     },
   },
+  ...WRITE_TOOLS,
 ];
 
 type Request = { jsonrpc?: unknown; id?: unknown; method?: unknown; params?: unknown };
@@ -62,8 +67,9 @@ const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
 
 async function callTool(root: string, filesRoot: string, links: Links, args: unknown, name: string): Promise<unknown> {
   try {
-    const output =
-      name === 'blueprint_lookup'
+    const output = WRITE_NAMES.has(name)
+      ? await callWrite(root, filesRoot, name, args ?? {}, links.run)
+      : name === 'blueprint_lookup'
         ? blueprintLookup(root, args ?? {})
         : name === 'bom_check'
           ? await bomCheck(root, links.fpvbuddy, args ?? {})
@@ -148,7 +154,8 @@ if (import.meta.main) {
     process.stderr.write('usage: node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]\n');
     process.exit(2);
   }
-  const links: Links = fpvbuddy ? { fpvbuddy } : {};
+  const python = process.env.BLUEPRINTS_PYTHON;
+  const links: Links = { ...(fpvbuddy ? { fpvbuddy } : {}), ...(python ? { run: runModelScript(python) } : {}) };
   createInterface({ input: process.stdin }).on('line', (line) => {
     if (line.trim() === '') return;
     void handleMessage(root, filesRoot, line, links).then((reply) => {
