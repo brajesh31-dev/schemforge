@@ -4,9 +4,10 @@
   "parent": "F-008",
   "title": "A code-CAD carbon plate exports its DXF for the Cubiko, the drill and cut steps from the workflow",
   "goal": "A code-CAD carbon plate exports its DXF for the Cubiko, the drill and cut steps from the workflow",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A parametric plate (F-006) exports a DXF cut file by hash as a new milled revision; the drill sizes and the cut path match the milling workflow's steps (drill 2 and 3 mm, 3 mm end mill), named in the part's notes; NERV preparing the cut job for the machine is not here; tests with an invented plate"
+    "A parametric plate (F-006) exports a DXF cut file by hash as a new milled revision; the drill sizes and the cut path match the milling workflow's steps (drill 2 and 3 mm, 3 mm end mill), named in the part's notes; NERV preparing the cut job for the machine is not here; tests with an invented plate",
+    "2026-12-16, closed (closing sweep): #45 merged; CI checks the milled carbon plate DXF against its parameters and the milling workflow (ci.yml, F-008-T03 step); tests with an invented plate; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [
     "F-006-T01",
@@ -27,10 +28,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-10",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0
   },
   "category": "code",
   "prs": [

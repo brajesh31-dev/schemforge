@@ -109,9 +109,9 @@
     },
     {
       "kind": "tool",
-      "disposition": "backlog",
-      "target": "B-002",
-      "evidence": "check-conventions reports the public API re-exported by src/index.ts (export *) as unused: a harness tool defect, recorded as B-002; its CI step runs with continue-on-error until B-002 closes."
+      "disposition": "implemented",
+      "target": "docs/archive/backlog-2026.md",
+      "evidence": "check-conventions reports the public API re-exported by src/index.ts (export *) as unused: a harness tool defect, recorded as B-002; its CI step runs with continue-on-error until B-002 closes. B-002 closed 2026-12-16: B-002-T01 closed: #62 merged, check:conventions in CI without continue-on-error; main CI green."
     },
     {
       "kind": "none",

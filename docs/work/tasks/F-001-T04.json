@@ -4,7 +4,7 @@
   "parent": "F-001",
   "title": "AOS 5 v5.1 as the first blueprint: the agent derives the model's BOM by reading 🚁 FPVBuddy's 3 drones and enters it here",
   "goal": "The first real blueprint, so the read tools have data",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Owner 2026-12-14 in chat: \"you already have AOS 5 v5.1. they are deployed in the 3 5\" drone i have. the spare parts warehouse has all. ask me if in doubt. i have a technical drawing for mounting, can upload image. no stl. not sure if really needed cos the only parts printed (stl needed) are protections in tpu.\"",
@@ -14,7 +14,8 @@
     "The frame's source is the URL https://www.aos-rc.com/designs/aos-5-v5, recorded as a link only; its page content is not fetched or copied into blueprints-data",
     "The only printed parts are TPU protections; they are entered as `printed` parts with material TPU and no STL (the owner has none); the frame and the bought parts are BOM rows without files",
     "The agent enters it in voidbrain/blueprints-data (version `5.1`, `draft` until the owner confirms the BOM) and the validator passes",
-    "Nothing of it enters this public repository"
+    "Nothing of it enters this public repository",
+    "2026-12-16, closed (closing sweep): #36 merged (revisions with no files) and blueprints-data#5 merged (AOS 5 v5.1 draft BOM, version 5.1; blueprints-data CI green, F-001-T07 validator); nothing of the BOM is in this public repository; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [
     "F-001-T03"
@@ -41,10 +42,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent + 1 h owner",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 1 h moved to F-001-T05. 2026-12-14: the BOM is read from FPVBuddy (owner's answer), still about 1 h agent.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 1 h moved to F-001-T05. 2026-12-14: the BOM is read from FPVBuddy (owner's answer), still about 1 h agent. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
     "ownerHours": 0

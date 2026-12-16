@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-020",
-  "kind": "feature",
-  "title": "Plausible-range warnings for aero inputs (mass, CG)",
-  "priority": "P3",
-  "opened": "2026-12-15",
-  "reviewed": "2026-12-15"
-}

@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-002",
-  "kind": "bug",
-  "title": "check-conventions reports the public API re-exported by src/index.ts as unused",
-  "priority": "P3",
-  "opened": "2026-12-15",
-  "reviewed": "2026-12-15"
-}

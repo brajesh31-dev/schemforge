@@ -4,9 +4,10 @@
   "parent": "F-006",
   "title": "Run the example model with build123d and check its exports",
   "goal": "examples/bracket.py, run with build123d, writes an STL, a 3MF and a STEP that open",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "On a machine with build123d: python examples/bracket.py <tmp> and one run with a changed parameter write bracket.stl, bracket.3mf and bracket.step; each opens in a CAD viewer or mesh check and the changed one differs; uploadModel stores both runs as two revisions; the run and its result go in the F-006 record"
+    "On a machine with build123d: python examples/bracket.py <tmp> and one run with a changed parameter write bracket.stl, bracket.3mf and bracket.step; each opens in a CAD viewer or mesh check and the changed one differs; uploadModel stores both runs as two revisions; the run and its result go in the F-006 record",
+    "2026-12-16, closed (closing sweep): #33 merged; the run on macOS with build123d 0.14.0 and its result are recorded in F-006 (2026-12-14 note); the example is exercised again in CI; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [
     "F-006-T01"
@@ -26,10 +27,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0
   },
   "category": "code",
   "prs": [
