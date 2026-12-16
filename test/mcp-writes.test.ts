@@ -8,6 +8,7 @@ import { test } from 'node:test';
 
 import { runModelScript, uploadModel, type RunModel } from '../src/files.ts';
 import { handleMessage, type Links } from '../src/mcp.ts';
+import { MAX_FILE_BYTES } from '../src/store.ts';
 
 const A = Buffer.from('invented rib A');
 const B = Buffer.from('invented rib B');
@@ -176,5 +177,27 @@ test('a failed model run never names the interpreter path', async () => {
     assert.equal(out.isError, true);
     assert.match(out.text, /the model run failed/);
     assert.ok(!out.text.includes('private-venv'), out.text);
+  });
+});
+
+test('upload_file refuses a name with a folder and a file over 20 MiB; purge_file an unknown or invalid hash', async () => {
+  await withStore(async (f) => {
+    const sep = await call(f, 'upload_file', { part: 'wing-rib', name: 'sub/rib.stl', base64: 'aGk=' });
+    assert.equal(sep.isError, true);
+    assert.match(sep.text, /name/);
+    const big = Buffer.alloc(MAX_FILE_BYTES + 1).toString('base64');
+    const large = await call(f, 'upload_file', { part: 'wing-rib', name: 'rib.stl', base64: big });
+    assert.match(large.text, /base64: the file is larger than 20971520 bytes/);
+    const most = Buffer.alloc(MAX_FILE_BYTES, 7);
+    const fits = await call(f, 'upload_file', { part: 'spar', name: 'big.stl', base64: most.toString('base64') });
+    assert.equal(fits.isError, undefined, fits.text);
+    rmSync(join(f.files, `${shaOf(most).slice(7)}.stl`));
+    assert.equal(readdirSync(f.files).length, 2);
+    assert.equal(partOf(f, 'wing-rib').revisions.length, 1);
+    const unknown = await call(f, 'purge_file', { sha256: `sha256:${'0'.repeat(64)}`, refers: [] });
+    assert.match(unknown.text, /is not in the files folder/);
+    const invalid = await call(f, 'purge_file', { sha256: 'sha256:xyz', refers: [] });
+    assert.match(invalid.text, /sha256: must be a non-empty string/);
+    assert.equal(readdirSync(f.files).length, 2);
   });
 });
