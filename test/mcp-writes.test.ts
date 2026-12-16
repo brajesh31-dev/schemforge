@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { uploadModel, type RunModel } from '../src/files.ts';
+import { runModelScript, uploadModel, type RunModel } from '../src/files.ts';
 import { handleMessage, type Links } from '../src/mcp.ts';
 
 const A = Buffer.from('invented rib A');
@@ -151,5 +151,30 @@ test('revise_model runs the model with the changed parameters and adds the next 
     const revs = partOf(f, 'spar').revisions;
     assert.equal(revs.length, 3);
     assert.deepEqual(revs[2]!.model?.parameters, { arm: 45 });
+  });
+});
+
+test('a failed model run never names the interpreter path', async () => {
+  await withStore(async (f) => {
+    const exports = ['stl', '3mf', 'step'].map((ext) => ({ name: `rib.${ext}`, bytes: Buffer.from(`old ${ext}`) }));
+    await uploadModel(
+      { dataRoot: f.data, filesRoot: f.files, approve: async () => true },
+      {
+        part: 'spar',
+        source: { name: 'spar.py', bytes: Buffer.from('invented model') },
+        parameters: { arm: 40 },
+        exports,
+      },
+    );
+    const interpreter = join(f.data, 'private-venv', 'bin', 'python');
+    const out = await call(
+      f,
+      'revise_model',
+      { part: 'spar', changes: { arm: 45 } },
+      { run: runModelScript(interpreter) },
+    );
+    assert.equal(out.isError, true);
+    assert.match(out.text, /the model run failed/);
+    assert.ok(!out.text.includes('private-venv'), out.text);
   });
 });
