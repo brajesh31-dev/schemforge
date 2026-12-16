@@ -10,7 +10,8 @@
     "Schemas for wiring.json (parts, pads with labels, wires pad to pad) and layout.json (positions, stacks, m1 to m4 in Betaflight order)",
     "The import first checks whether DIYFPV offers an export and what its terms allow; failing that, the owner saves the build page and the import reads the saved file",
     "The imported AOS 5 v5.1 data goes to the private data repository, never to this one",
-    "2026-12-15 (queue CL, branch queue/cl-1215): DIYFPV export and terms checked online. www.diyfpv.com, /builder and /terms-and-conditions (last updated 2026-11-16) document no export, download or API for a build, its parts or its wiring (the builder offers sharing only; the app at builder.diyfpv.com was not read). The terms have no clause on automated access, but section 7 forbids reproducing DIYFPV content without prior written permission, while user-generated content stays its creator's. So the import takes the fallback: the owner saves the AOS 5 v5.1 build page (a file in the owner's private folder, never in Git) and the import reads that file. Not written yet: no saved page exists, and its format cannot be known without one. Next: the owner saves the build page; the import is then written against it, with an invented fixture of the same shape, and writes to voidbrain/blueprints-data"
+    "2026-12-15 (queue CL, branch queue/cl-1215): DIYFPV export and terms checked online. www.diyfpv.com, /builder and /terms-and-conditions (last updated 2026-11-16) document no export, download or API for a build, its parts or its wiring (the builder offers sharing only; the app at builder.diyfpv.com was not read). The terms have no clause on automated access, but section 7 forbids reproducing DIYFPV content without prior written permission, while user-generated content stays its creator's. So the import takes the fallback: the owner saves the AOS 5 v5.1 build page (a file in the owner's private folder, never in Git) and the import reads that file. Not written yet: no saved page exists, and its format cannot be known without one. Next: the owner saves the build page; the import is then written against it, with an invented fixture of the same shape, and writes to voidbrain/blueprints-data",
+    "2026-12-16 (queue X1P, branch queue/x1p-1216): skipped again: no saved AOS 5 v5.1 build page from the owner is recorded or present (blueprints-data has only the data/aos-5-v5-1-bom branch); the import still waits on it"
   ],
   "dependsOn": [
     "F-001-T03"
@@ -57,6 +58,10 @@
     {
       "pr": 48,
       "note": "DIYFPV export and terms checked; the import waits on the owner's saved build page"
+    },
+    {
+      "pr": 70,
+      "note": "skipped again: waits on the owner's saved build page"
     }
   ]
 }

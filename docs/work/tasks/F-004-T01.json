@@ -10,7 +10,8 @@
     "An Angular page on 🧱 Bricks parts edits BOM rows (part, quantity, supplier, link, owned) and takes a pasted spreadsheet",
     "Notes written in Markdown",
     "Unit tests and an axe pass on the page",
-    "2026-12-16 (queue QA2, branch queue/qa2-1216): skipped, waiting on a Bricks release. The parts exist in Bricks main only: bricks:F-067-T01 (editable table with spreadsheet paste) and bricks:F-067-T02 (Markdown editor) are implemented and merged in bricks#432 (2026-12-15), but no published release carries them (the newest, 0.34.1, has neither; this page is on 0.33.0). Next: a Bricks release with F-067, then this page bumps to it; no page-local table or editor in the meantime (Bricks first)"
+    "2026-12-16 (queue QA2, branch queue/qa2-1216): skipped, waiting on a Bricks release. The parts exist in Bricks main only: bricks:F-067-T01 (editable table with spreadsheet paste) and bricks:F-067-T02 (Markdown editor) are implemented and merged in bricks#432 (2026-12-15), but no published release carries them (the newest, 0.34.1, has neither; this page is on 0.33.0). Next: a Bricks release with F-067, then this page bumps to it; no page-local table or editor in the meantime (Bricks first)",
+    "2026-12-16 (queue X1P, branch queue/x1p-1216): skipped again, same blocker: npm's newest @voidbrain/bricks is still 0.34.1, without bricks:F-067-T01 and F-067-T02; no page-local table or editor (Bricks first)"
   ],
   "dependsOn": [
     "F-001-T03",
@@ -61,6 +62,10 @@
     {
       "pr": 67,
       "note": "skipped: waits on a Bricks release with F-067"
+    },
+    {
+      "pr": 70,
+      "note": "skipped again: still waits on a Bricks release with F-067"
     }
   ]
 }
