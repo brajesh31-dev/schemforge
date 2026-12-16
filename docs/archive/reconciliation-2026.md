@@ -73,3 +73,7 @@ Kept implemented, each waits on the owner or on a step that is not done: F-003-T
 ## 2026-12-16 - Harness 14.8.1
 
 Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195, #68): tools/work-items.mjs copied from the v14.8.1 tag; .harness.json lists records-json.md as adapted and parallel-work-tasks.md as copied. Maintenance review recorded; check-harness --strict matches v14.8.1.
+
+## 2026-12-16 — main `9026a9c`
+
+Closing sweep #69, records only: F-003-T06 closed on #67 (green CI, design review recorded, wired in src/mcp.ts); F-013, F-014 and F-015 archived (all steps already closed). F-003-T04 (the plist is not on the Mac, B-003-T01) and F-008-T01 (spans F-008-T02 and T03) stay implemented with dated notes; F-003-T02 waits on the owner's restore drill.

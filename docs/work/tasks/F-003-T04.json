@@ -58,6 +58,10 @@
     {
       "pr": 42,
       "note": "implemented: job written and linted, not loaded"
+    },
+    {
+      "pr": 69,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "relates": [

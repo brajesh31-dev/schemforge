@@ -43,6 +43,10 @@
     {
       "pr": 67,
       "note": "implemented, branch queue/qa2-1216; design review before landing"
+    },
+    {
+      "pr": 69,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "areas": [
