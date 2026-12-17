@@ -7,7 +7,7 @@
   "status": "planned",
   "acceptance": [
     "Found 2026-12-15: `ls -la ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist \"$HOME/Library/Application Support/Blueprints\"` prints `No such file or directory` for both, although F-003-T04 (#42) records the plist as written and linted",
-    "An agent session on the owner's Mac (not a sandboxed or remote job) writes the plist from README.md, \"The nightly copy and the restore drill\", with `/Users/<you>` replaced by the real home folder, and creates `~/Library/Application Support/Blueprints/files`; it does not load the job (F-003-T05)",
+    "An agent session on the owner's Mac (not a sandboxed or remote job) writes the plist from README.md, \"The nightly copy and the restore drill\", with `/Users/<you>` replaced by the real home folder, and uses the files folder `~/NERV-files/blueprints/` (owner 2026-12-17; created 2026-12-17, mode 700); it does not load the job (F-003-T05)",
     "Proof pasted into this record with the date: `ls -la` of the plist and the files folder, and `plutil -lint` printing `OK`",
     "F-003-T04 notes the gap and points here; F-003-T05 stays the owner's step"
   ],
@@ -38,6 +38,10 @@
   "prs": [
     {
       "pr": 60,
+      "note": "recorded"
+    },
+    {
+      "pr": 71,
       "note": "recorded"
     }
   ],
