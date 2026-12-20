@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-025-T02",
+  "parent": "F-025",
+  "title": "AOS 5 back bumper and GPS buzzer fin carry their aliases",
+  "goal": "Chat print phrases such as 'stampa la pinna e il retro' find the AOS 5 fin and back bumper",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-20 in chat: \"gps maybe was in the file name but back / retro / culo / antenne has no gps, gps is in the gps buzzer fin part.\" (quoted in PR #73)",
+    "voidbrain/blueprints-data changes the data: AOS 5 part o4-antennas-back-bumper carries the aliases retro, culo, antenne, back; part gps-buzzer-fin carries pinna, fin; its CI validates them with this repo's validator from F-025-T01",
+    "This repository changes no code in this step: the aliases field, its validation and the blueprint_lookup / part_file matching land in F-025-T01",
+    "blueprint_lookup finds each part by each of its aliases (a run against the data repo, quoted in the PR)"
+  ],
+  "dependsOn": [
+    "F-025-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only in this public repository; the owner's part files and their aliases stay in voidbrain/blueprints-data.",
+  "validation": [
+    "The data repo's CI; a blueprint_lookup run for each alias"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 73,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
