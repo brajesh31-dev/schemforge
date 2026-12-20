@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-005",
+  "kind": "bug",
+  "title": "CI fails on main: audit evidence stale since the 2026-12-10 baseline",
+  "priority": "P1",
+  "opened": "2026-12-20",
+  "reviewed": "2026-12-20"
+}

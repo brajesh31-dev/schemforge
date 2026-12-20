@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-005-T01",
+  "parent": "B-005",
+  "title": "Run the audit as docs/agents/audit.md says, record its findings, land the report",
+  "goal": "Run the audit as docs/agents/audit.md says, record its findings, land the report",
+  "status": "planned",
+  "acceptance": [
+    "A fresh audit report under docs/audits passes check-audits; CI on main is green again"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 2
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
