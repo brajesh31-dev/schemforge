@@ -6,7 +6,7 @@
   "goal": "Run the audit as docs/agents/audit.md says, record its findings, land the report",
   "status": "implemented",
   "acceptance": [
-    "A fresh audit report under docs/audits passes check-audits; CI on main is green again",
+    "A fresh audit report under docs/audits passes check-audits; the scheduled Maintenance run and PR CI pass again (push CI on main was already green)",
     "2026-12-20, implemented (PR #75): full audit docs/audits/2026-12-20-full.md and its .audit.json at main 34a61f6, all eight areas checked; npm run check:audits reports every area fresh (before: all stale). Findings recorded: B-006, B-007, owner step F-005-T05, proposals P1 and P2 in the report; coverage table regenerated, F-001 evidence archived, ledger reconciled. CI on main green again needs this PR merged"
   ],
   "dependsOn": [],
