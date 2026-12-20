@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-007",
+  "kind": "bug",
+  "title": "unlinkFile writes the part it read before the approval, losing a revision added meanwhile",
+  "priority": "P3",
+  "opened": "2026-12-20",
+  "reviewed": "2026-12-20"
+}

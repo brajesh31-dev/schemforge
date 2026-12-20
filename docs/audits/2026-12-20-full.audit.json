@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-20T07:36:21.000Z",
+  "baseline": "34a61f6170f61b1f31e85707895d686154832c8d",
+  "report": "docs/audits/2026-12-20-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: All 14 files of src/ read in full; no TODO or stub, check:conventions finds no unused export, npm audit 0; two defects in src/files.ts (B-006, B-007); patterns written up to three times (proposal P1)",
+      "limits": "web/ read at the file level only."
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: Traced MCP request to reply, upload/approve/re-read/write, unlink, purge with refers, validator (parts, milling profiles, versions, frozen BOM, wiring, layout, aero hash), backup and restore, bom_check over FPVBuddy; B-007 reproduced",
+      "limits": "NERV's approval card not exercised; this repository sees only the call."
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: npm test 108/108; coverage 98.2 % lines, 93.2 % branches over 14 files; join tests present; stale coverage table regenerated",
+      "limits": "test:web and test:axe not run locally (CI green on main 2026-12-17); no device, AVL or Python model run."
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: README commands, MCP tools, part_file paths and errors, revise_model, aero, backup and launchd job match the code; area notes and style guide current",
+      "limits": "Examples read, not run."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: v14.8.1: 78 copied files byte-identical to the tag; check:rules, check:tooling, check:maintenance pass; v14.8.2 reconcile waits on the template backlog (check-harness)",
+      "limits": "13 rule-load budgets over, all template procedure files (warning)."
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: No secrets or personal paths tracked; workflows least privilege, actions pinned; deps:audit and npm audit clean; spares.ts https-only, no redirects, size and time limits; error texts strip machine paths; model runs without a shell",
+      "limits": "Dependabot alerts off, no code scanning (proposal P2); no live penetration or fuzz run."
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: Push CI on main green at 34a61f6; scheduled Maintenance freshness and PR CI fail only on audit age (B-005); branch protection requires check; nothing released (private 0.0.0)",
+      "limits": "Nightly copy not loaded on the Mac (B-003-T01, F-003-T05)."
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: 9 records, 26 open steps; backlog checks pass; ledger reconciled for #69-#71; F-001 evidence archived; F-004-T04/T05 areas; owner step F-005-T05 added for the blocked F-005-T01",
+      "limits": "Bricks and Clay dependencies not checked in their repositories."
+    }
+  },
+  "findings": [
+    {
+      "id": "B-006",
+      "text": "A crash-left <hex>.<ext>.<pid>.tmp in the files folder counts as the stored file: uploads of those bytes fail, purge deletes the temp",
+      "evidence": "src/files.ts"
+    },
+    {
+      "id": "B-007",
+      "text": "unlinkFile writes the part read before the approval, losing a revision added meanwhile (not reachable through MCP today)",
+      "evidence": "src/files.ts"
+    },
+    {
+      "id": "P1",
+      "text": "Proposal: one definition of the slug, version and sha256 patterns and of sha256Of",
+      "evidence": "src/store.ts"
+    },
+    {
+      "id": "P2",
+      "text": "Proposal (owner setting): turn on Dependabot alerts and optionally code scanning",
+      "evidence": null
+    },
+    {
+      "id": "F-005-T05",
+      "text": "F-005-T01 waited on an owner-saved DIYFPV page no step asked for; owner step added",
+      "evidence": "docs/work/tasks/F-005-T05.json"
+    },
+    {
+      "id": "coverage-table",
+      "text": "Coverage table showed the baseline single file; regenerated",
+      "evidence": "docs/agents/coverage.md"
+    }
+  ]
+}

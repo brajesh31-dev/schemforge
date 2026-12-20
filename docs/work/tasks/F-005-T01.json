@@ -14,7 +14,8 @@
     "2026-12-16 (queue X1P, branch queue/x1p-1216): skipped again: no saved AOS 5 v5.1 build page from the owner is recorded or present (blueprints-data has only the data/aos-5-v5-1-bom branch); the import still waits on it"
   ],
   "dependsOn": [
-    "F-001-T03"
+    "F-001-T03",
+    "F-005-T05"
   ],
   "resources": [
     "src/**",

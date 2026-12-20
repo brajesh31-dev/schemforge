@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-007-T01",
+  "parent": "B-007",
+  "title": "unlinkFile re-reads the part after the approval, failing test first",
+  "goal": "unlinkFile re-reads the part after the approval, failing test first",
+  "status": "planned",
+  "acceptance": [
+    "unlinkFile re-reads the part after the approval and refuses when it changed, as uploadFile does; a test with a held approval and an upload in between keeps revision 2"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/files.ts",
+    "test/files.test.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 75,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
