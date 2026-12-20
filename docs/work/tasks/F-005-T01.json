@@ -15,7 +15,8 @@
     "2026-12-20 (queue Q-05 batch 1, branch queue/q5-b1): verified on main 34a61f6: parseWiring and parseLayout (m1 to m4 in Betaflight order, aircraft quadrants) are in src/schemas.ts from #23; PR #67 touched F-003-T06 and F-004-T01, not this step. Skipped again: the DIYFPV import still waits on the owner's saved AOS 5 v5.1 build page, which this job cannot reach (the owner's private folder and voidbrain/blueprints-data)"
   ],
   "dependsOn": [
-    "F-001-T03"
+    "F-001-T03",
+    "F-005-T05"
   ],
   "resources": [
     "src/**",

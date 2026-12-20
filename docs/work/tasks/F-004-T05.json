@@ -34,6 +34,9 @@
     "reviewed": "2026-12-13",
     "agentHours": 1
   },
+  "areas": [
+    "app"
+  ],
   "category": "code",
   "prs": [
     {
