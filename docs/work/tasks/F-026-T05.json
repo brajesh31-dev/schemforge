@@ -9,7 +9,8 @@
     "Owner 2026-12-21 in chat, with the wiring diagram file: \"(this is generic from iflight but useful for fc and esc)\"",
     "The PDF (one page: the Blitz Mini F722 FC with the Blitz E55 ESC, pad labels and example wiring of VTX, receivers, GPS, buzzer and ESC) is stored as `<sha256>.pdf` in the files folder (F-003-T01) and named by `sha256:<hash>` in a note of AOS 5 v5.1 in voidbrain/blueprints-data",
     "That note lists, from the diagram, the FC's and the ESC's pad groups with their pads in order, marked as read from the F722 diagram; it compares the diagram's boards with v5.1's own FC and ESC (BOM) and names each difference; the owner said it is generic, so a pad order differing from the DIYFPV page is an owner question, never silently preferred",
-    "Nothing of the diagram (images, text, pad lists) enters this public repository"
+    "Nothing of the diagram (images, text, pad lists) enters this public repository",
+    "2026-12-21: implemented in blueprints-data#22 (private): the PDF stored by hash and a v5.1 note with the FC and ESC pad groups; the diagram's boards differ in name from v5.1's BOM, an owner question there; closes once #22 is merged"
   ],
   "dependsOn": [
     "F-003-T01"

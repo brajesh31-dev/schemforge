@@ -12,7 +12,8 @@
     "Screws, standoffs, straps and wires are read from the drawing and added as BOM rows; what the drawing does not show is listed as an owner question",
     "Assumption to check against the drawing, not confirmed by the owner: the TPU protections are the 4 motor feet, the rear tail, the GPS and buzzer covers and the camera cage bands (listed 2026-12-10); a difference is corrected in the BOM and recorded on F-001. The STL names handed over in F-001-T09 settle it (F-001-T10)",
     "Owner 2026-12-21 in chat, giving three sources: \"'/Users/…/Downloads/AOS 5 V5.1.pdf' '/Users/…/Downloads/Gremlin 1 Release 2' '/Users/…/Downloads/BF11373＆BF12000_BLITZ Mini F7 FC Wiring Diagram_20250602.pdf' (this is generic from iflight but useful for fc and esc)\" (home folder shortened here)",
-    "2026-12-21: the drawing from F-001-T05 is \"AOS 5 V5.1.pdf\" (SHA-256 b82973ce…1c18e), a PDF: stored as `<sha256>.pdf`. version.json has no file field, so the reference is a line in v5.1's notes/*.md naming `sha256:<hash>` (no format change). Its parts list gives the screws, standoffs, nuts and straps for the BOM rows; it names no wires, so the wires are an owner question"
+    "2026-12-21: the drawing from F-001-T05 is \"AOS 5 V5.1.pdf\" (SHA-256 b82973ce…1c18e), a PDF: stored as `<sha256>.pdf`. version.json has no file field, so the reference is a line in v5.1's notes/*.md naming `sha256:<hash>` (no format change). Its parts list gives the screws, standoffs, nuts and straps for the BOM rows; it names no wires, so the wires are an owner question",
+    "2026-12-21: implemented in blueprints-data#20 (private): the PDF stored by hash, notes/mounting-drawing.md, 23 hardware rows in v5.1's BOM without owned counts, owner questions there (owned counts, wires, F-005-T06 values); closes once #20 is merged"
   ],
   "dependsOn": [
     "F-001-T04",
