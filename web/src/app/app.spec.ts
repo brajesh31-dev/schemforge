@@ -11,7 +11,7 @@ describe('App shell', () => {
     await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('header')?.textContent).toContain('Blueprints');
+    expect(element.querySelector('header')?.textContent).toContain('SchemForge');
     expect(element.querySelectorAll('main').length).toBe(1);
     expect(element.querySelector('main h1')?.textContent).toBe('Blueprint');
     expect(element.querySelector('main bx-empty-state')).not.toBeNull();
