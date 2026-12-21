@@ -86,7 +86,7 @@ Since 9026a9c: #69, #70 and #71 merged, records and docs only, CI green. Full au
 
 ## 2026-12-21 — main `6a297c6`
 
-PR #PRNUM, records only. Since 34a61f6: #75, #74 and #73 merged on green CI (#75: B-005 audit evidence; #74: F-005-T01 records; #73: F-025 records). Main CI green on every completed run since 2026-12-16 (11 of 11), so no flake history blocks a closure.
+PR #79, records only. Since 34a61f6: #75, #74 and #73 merged on green CI (#75: B-005 audit evidence; #74: F-005-T01 records; #73: F-025 records). Main CI green on every completed run since 2026-12-16 (11 of 11), so no flake history blocks a closure.
 
 Closed B-005 (B-005-T01) on #75: check:audits reports every area fresh, the scheduled Maintenance freshness run 50640796970 (2026-12-20) is green after the two failures this bug recorded (12-18, 12-19), PR CI green again on #73 and #74.
 
