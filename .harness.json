@@ -1,7 +1,6 @@
 {
   "template": {
-    "path": "../project-harness",
-    "repo": "https://github.com/voidbrain/project-harness"
+    "path": "../project-harness"
   },
   "version": "14.8.1",
   "stacks": [
@@ -35,7 +34,6 @@
     "tools/mcp-catalog.json": "core/tools/mcp-catalog.json",
     "docs/agents/mcp.md": "core/docs/agents/mcp.md",
     "docs/agents/solution-profile.md": "core/docs/agents/solution-profile.md",
-    "docs/agents/skills.md": "core/docs/agents/skills.md",
     "docs/agents/skills-discovery.md": "core/docs/agents/skills-discovery.md",
     "tools/reconcile-preview.mjs": "core/tools/reconcile-preview.mjs",
     "tools/friction.mjs": "core/tools/friction.mjs",
@@ -84,11 +82,25 @@
     "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
     "docs/agents/parallel-work-tasks.md": "core/docs/agents/parallel-work-tasks.md",
     "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
-    "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
-    "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs",
-    "docs/agents/angular.md": "angular/docs/agents/angular.md"
+    "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs"
   },
-  "forked": {},
+  "forked": {
+    "docs/agents/skills.md": {
+      "from": "core/docs/agents/skills.md",
+      "base": "14.8.1",
+      "why": "Use project-local dependency aliases or stable GitHub repository IDs in examples and links."
+    },
+    "docs/agents/angular.md": {
+      "from": "angular/docs/agents/angular.md",
+      "base": "14.8.1",
+      "why": "Use project-local dependency aliases or stable GitHub repository IDs in examples and links."
+    },
+    "tools/check-conventions.mjs": {
+      "from": "angular/tools/check-conventions.mjs",
+      "base": "14.8.1",
+      "why": "Use project-local dependency aliases or stable GitHub repository IDs in examples and links."
+    }
+  },
   "freshness": {
     "auditDays": 7,
     "backlogPRs": 10,
@@ -110,7 +122,7 @@
   "couplings": [],
   "outside": [
     {
-      "what": "voidbrain/blueprints-data (private): the owner's blueprint text in the format this repository defines",
+      "what": "brajesh31-dev/schemforge-data (private): the owner's blueprint text in the format this repository defines",
       "affects": "The validator and every read tool (F-001-T03, F-002)",
       "noticed": "A format change names the data repository's migration in its step; the data repository's CI runs the validator from here (F-001-T03)"
     },
@@ -275,10 +287,10 @@
     "estimation": {
       "since": "2026-12-10"
     },
-    "repository": "voidbrain/Blueprints"
+    "repository": "brajesh31-dev/schemforge"
   },
   "liveIndex": {
-    "repo": "blueprints"
+    "repo": "schemforge"
   },
   "workUsage": {
     "enabled": true,
