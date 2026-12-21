@@ -10,7 +10,8 @@
     "Owner 2026-12-14 in chat, asked whether they are the TPU parts printed for the 3 AOS 5 v5.1 drones and whether to use them also as references in Gauntlet or for the print check: \"e STLs used in Gauntlet, as the reference the models' parts are compared against, or as the parts for your print check ... if useful\"",
     "Each STL is stored as `<sha256>.stl` in the files folder (F-003-T01) and referenced from a `printed` part with material TPU on AOS 5 v5.1 in voidbrain/blueprints-data (a new revision per changed file); the validator passes; nothing of it enters this public repository",
     "The file names are matched to the TPU protections of the F-001-T08 assumption (4 motor feet, rear tail, GPS and buzzer covers, camera cage bands); a difference is corrected in the BOM and recorded on F-001, which settles that assumption",
-    "The hashes and part names (not the files) are listed on F-001 so 🤖 Gauntlet F-037-T05 can use them"
+    "The hashes and part names (not the files) are listed on F-001 so 🤖 Gauntlet F-037-T05 can use them",
+    "2026-12-21: the STL folder the owner gave that day (\"Gremlin 1 Release 2\") is the Gremlin's printed parts, not the AOS 5 TPU parts: it goes to F-009-T04. This step still waits on F-001-T09 (the AOS 5 STLs)"
   ],
   "dependsOn": [
     "F-001-T04",
@@ -40,7 +41,12 @@
     "estimateAgentHours": 0.5
   },
   "category": "code",
-  "prs": [{"pr": 32, "note": "recorded"}],
+  "prs": [
+    {
+      "pr": 32,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "designs-and-mcp"
   ],
