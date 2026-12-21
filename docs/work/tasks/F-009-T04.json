@@ -38,7 +38,12 @@
     "estimateAgentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 86,
+      "note": "owner sources 2026-12-21 recorded"
+    }
+  ],
   "areas": [
     "designs-and-mcp"
   ],
