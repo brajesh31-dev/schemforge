@@ -91,3 +91,7 @@ PR #79, records only. Since 34a61f6: #75, #74 and #73 merged on green CI (#75: B
 Closed B-005 (B-005-T01) on #75: check:audits reports every area fresh, the scheduled Maintenance freshness run 50640796970 (2026-12-20) is green after the two failures this bug recorded (12-18, 12-19), PR CI green again on #73 and #74.
 
 Kept implemented: F-003-T02 (the owner's restore drill, F-003-T03), F-003-T04 (the plist is still not in ~/Library/LaunchAgents, checked 2026-12-21; B-003-T01 writes it), F-008-T01 (spans F-008-T02, the owner's OK of each file moved). No audit due (all eight areas fresh from 2026-12-20). Harness template v14.9.0 is out (project on v14.8.1): not reconciled in this records PR.
+
+## 2026-12-21 — merge train #82
+
+Merge train #82: #81, #80, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
