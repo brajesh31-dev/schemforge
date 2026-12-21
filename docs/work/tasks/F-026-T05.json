@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-026-T05",
+  "parent": "F-026",
+  "title": "Store the iFlight Blitz Mini F7 wiring diagram by hash and record the FC and ESC pad groups and their order it shows, for the wiring answers",
+  "goal": "Pad-order and wiring answers can cite the maker's diagram, not only the DIYFPV page",
+  "status": "ready",
+  "acceptance": [
+    "Owner 2026-12-21 in chat, with the wiring diagram file: \"(this is generic from iflight but useful for fc and esc)\"",
+    "The PDF (one page: the Blitz Mini F722 FC with the Blitz E55 ESC, pad labels and example wiring of VTX, receivers, GPS, buzzer and ESC) is stored as `<sha256>.pdf` in the files folder (F-003-T01) and named by `sha256:<hash>` in a note of AOS 5 v5.1 in voidbrain/blueprints-data",
+    "That note lists, from the diagram, the FC's and the ESC's pad groups with their pads in order, marked as read from the F722 diagram; it compares the diagram's boards with v5.1's own FC and ESC (BOM) and names each difference; the owner said it is generic, so a pad order differing from the DIYFPV page is an owner question, never silently preferred",
+    "Nothing of the diagram (images, text, pad lists) enters this public repository"
+  ],
+  "dependsOn": [
+    "F-003-T01"
+  ],
+  "resources": [
+    "docs/work/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "The vendor's diagram and anything read from it stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "`npm run validate -- <blueprints-data checkout>` passes"
+  ],
+  "escalation": [
+    "A pad order that contradicts the DIYFPV page goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-21. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0.75,
+    "baselineAgentHours": 0.75,
+    "estimateAgentHours": 0.75
+  },
+  "category": "code",
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "relates": [
+    {
+      "step": "F-026-T01",
+      "kind": "distinct",
+      "why": "F-026-T01 keeps the DIYFPV page's pad order; this step records the maker's diagram as a second source to check it"
+    }
+  ],
+  "prs": [
+    {
+      "pr": 89,
+      "note": "recorded"
+    }
+  ]
+}
