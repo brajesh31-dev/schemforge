@@ -4,9 +4,10 @@
   "parent": "B-007",
   "title": "unlinkFile re-reads the part after the approval, failing test first",
   "goal": "unlinkFile re-reads the part after the approval, failing test first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "unlinkFile re-reads the part after the approval and refuses when it changed, as uploadFile does; a test with a held approval and an upload in between keeps revision 2"
+    "unlinkFile re-reads the part after the approval and refuses when it changed, as uploadFile does; a test with a held approval and an upload in between keeps revision 2",
+    "2026-12-21, implemented on branch queue/q1-b192 (PR number set when NERV opens it): failing test first, then the fix; unlinkFile re-reads the part after the approval and refuses with 'changed during the approval' when it differs; test/files.test.ts passes. Closes on the merged PR's green CI"
   ],
   "dependsOn": [],
   "resources": [

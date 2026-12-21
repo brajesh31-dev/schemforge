@@ -327,6 +327,8 @@ export async function unlinkFile(
     refers: [],
   };
   if (!(await store.approve(card))) throw new Error('unlink was not approved');
+  const now = readPart(store, input.part);
+  if (JSON.stringify(now) !== JSON.stringify(part)) throw new Error(`part "${part.id}" changed during the approval`);
   rev.files = rev.files.filter((file) => file.sha256 !== input.sha256);
   writePart(store, part);
 }
