@@ -10,7 +10,7 @@ First ledger: harness v12.9.2 applied on `chore/harness-and-plan` with an empty 
 
 Health sweep #8: PRs #1–#5 (4) merged with no failing check; 1 implemented steps closed on green main CI. Harness reconcile not done here.
 
-[#8](https://api.github.com/repositories/1491672653/pulls/8), records only, solution health sweep of 2026-12-13 on main `ab6017d`: the CI of every PR merged since the previous entry was read (none failed).
+[#8](https://github.com/voidbrain/Blueprints/pull/8), records only, solution health sweep of 2026-12-13 on main `ab6017d`: the CI of every PR merged since the previous entry was read (none failed).
 
 Closed, each with its PRs and the green main run of its last PR's landing commit on the step: F-001-T02.
 
@@ -20,7 +20,7 @@ Reconciliation sweep #15: PRs #6–#14 (9) merged on green CI; 5 implemented ste
 
 PRs and records: #6: F-004; #7: F-001; #8: records-only health sweep, no record; #9: F-002, F-012; #10: F-009; #11: F-009; #12: F-001, F-010; #13: F-001, F-011; #14: F-012.
 
-Closed: F-001-T06 (#7), F-009-T01 (schemforge-data#2 merged 2026-12-13, the draft blueprint on its main), F-010-T01 (#12), F-011-T01 (#13), F-012-T01 (#14). No step stays planned with merged work: #9 only recorded F-002-T03 and #11 only noted F-009-T02, the owner's open choice.
+Closed: F-001-T06 (#7), F-009-T01 (blueprints-data#2 merged 2026-12-13, the draft blueprint on its main), F-010-T01 (#12), F-011-T01 (#13), F-012-T01 (#14). No step stays planned with merged work: #9 only recorded F-002-T03 and #11 only noted F-009-T02, the owner's open choice.
 
 ## 2026-12-15 — merge train #46
 
@@ -66,7 +66,7 @@ Closed F-022 (F-022-T01, F-022-T02) on its merged PR #62 and green main CI, beca
 
 PR #66.
 
-Closing sweep of the night: main CI is green on every completed run since 2026-12-13 (56 of 56, no failure or rerun), so no flake history blocks a closure. Closed 15 steps on their merged PRs and the tests or CI steps each names: B-001-T01 (#38), B-002-T01 (#62), F-001-T04 (#36, schemforge-data#5), F-001-T07 (schemforge-data#6), F-002-T02 (#35), F-002-T03 (#43), F-002-T04 (#52), F-004-T06 (#45), F-006-T02 (#44), F-006-T03 (#33), F-007-T01 (#49, schemforge-data#7), F-007-T02 (#56, schemforge-data#8), F-008-T03 (#45), F-008-T04 (#37), F-020-T01 (#58), and F-023-T01 (#65). Closed records: B-001, B-002, F-002, F-007, F-020, F-023.
+Closing sweep of the night: main CI is green on every completed run since 2026-12-13 (56 of 56, no failure or rerun), so no flake history blocks a closure. Closed 15 steps on their merged PRs and the tests or CI steps each names: B-001-T01 (#38), B-002-T01 (#62), F-001-T04 (#36, blueprints-data#5), F-001-T07 (blueprints-data#6), F-002-T02 (#35), F-002-T03 (#43), F-002-T04 (#52), F-004-T06 (#45), F-006-T02 (#44), F-006-T03 (#33), F-007-T01 (#49, blueprints-data#7), F-007-T02 (#56, blueprints-data#8), F-008-T03 (#45), F-008-T04 (#37), F-020-T01 (#58), and F-023-T01 (#65). Closed records: B-001, B-002, F-002, F-007, F-020, F-023.
 
 Kept implemented, each waits on the owner or on a step that is not done: F-003-T02 (restore drill, and the plist is not on the Mac, B-003-T01), F-003-T04 (its acceptance says the plist is on the Mac; B-003-T01 writes it), F-008-T01 (spans F-008-T02, the owner's OK of each file moved).
 
