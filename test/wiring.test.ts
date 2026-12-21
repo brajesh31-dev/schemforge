@@ -81,6 +81,7 @@ type Out = {
   parts: string[];
   wires: unknown[];
   connectors: { side: string; pads: { label: string }[] }[];
+  withoutConnector?: unknown[];
 };
 
 async function lookup(root: string, args: unknown) {
@@ -188,5 +189,73 @@ test('invalid input, an unknown part and a version without wiring are tool error
       await error({ blueprint: 'toy-quad', version: '0.9', connectorsOf: 'fc' }),
       /toy-quad 0\.9 has no wiring\.json/,
     );
+  });
+});
+
+test('a part with no connector on the asked side gives its pads and says their left-to-right order is unknown', async () => {
+  // The GPS has no connector at all; the buzzer has none on its back.
+  await withWiring(async (root) => {
+    const gps = (await lookup(root, { blueprint: 'toy-quad', connectorsOf: 'gps' })).structuredContent;
+    assert.deepEqual(gps.connectors, []);
+    assert.deepEqual(gps.withoutConnector, [
+      {
+        part: 'gps',
+        order: 'unknown: no connector is recorded, so these pads are not in left-to-right order',
+        pads: [
+          { pad: 'vcc', label: 'VCC', wiredTo: ['fc.p5v'] },
+          { pad: 'g', label: 'G', wiredTo: ['fc.gnd'] },
+          { pad: 'rx', label: 'RX', wiredTo: ['fc.tx2'] },
+          { pad: 'tx', label: 'TX', wiredTo: ['fc.rx2'] },
+        ],
+      },
+    ]);
+    const back = (await lookup(root, { blueprint: 'toy-quad', connectorsOf: 'buzzer', side: 'back' }))
+      .structuredContent;
+    assert.deepEqual(back.connectors, []);
+    assert.deepEqual(back.withoutConnector, [
+      {
+        part: 'buzzer',
+        side: 'back',
+        order: 'unknown: no connector is recorded on the back side, so these pads are not in left-to-right order',
+        pads: [],
+      },
+    ]);
+    const fc = (await lookup(root, { blueprint: 'toy-quad', connectorsOf: 'fc' })).structuredContent;
+    assert.equal(fc.withoutConnector, undefined);
+  });
+});
+
+test('connector names one connector of the part; an unknown one is an error that lists them', async () => {
+  await withWiring(async (root) => {
+    const one = (await lookup(root, { blueprint: 'toy-quad', connectorsOf: 'fc', connector: 'connector-2' }))
+      .structuredContent;
+    assert.deepEqual(
+      one.connectors.map((c) => c.pads.map((p) => p.label)),
+      [['5V', 'BZ-']],
+    );
+    const out = await lookup(root, { blueprint: 'toy-quad', connectorsOf: 'fc', connector: 'connector-9' });
+    assert.equal(out.isError, true);
+    assert.match(
+      out.content[0]!.text,
+      /no connector "connector-9" on fc; connectors: connector-1 \(front\), connector-2 \(back\)/,
+    );
+    const without = await lookup(root, { blueprint: 'toy-quad', between: ['fc', 'gps'], connector: 'connector-1' });
+    assert.match(without.content[0]!.text, /connector: only with connectorsOf/);
+  });
+});
+
+test('between lists each part once, and refuses an empty or non-string name', async () => {
+  await withWiring(async (root) => {
+    const out = (await lookup(root, { blueprint: 'toy-quad', between: ['fc', 'Toy FC One'] })).structuredContent;
+    assert.deepEqual(out.parts, ['fc']);
+    for (const between of [
+      ['fc', ''],
+      ['fc', 3],
+      ['fc', '  '],
+    ]) {
+      const bad = await lookup(root, { blueprint: 'toy-quad', between });
+      assert.equal(bad.isError, true, JSON.stringify(between));
+      assert.match(bad.content[0]!.text, /between: must be two part names/);
+    }
   });
 });
