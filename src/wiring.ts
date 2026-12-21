@@ -13,14 +13,18 @@ type ConnectorInfo = {
   id: string;
   kind: string;
   side: string;
-  pads: { pad: string; label: string; wiredTo: string[] }[];
+  pads: PadLink[];
 };
+type PadLink = { pad: string; label: string; wiredTo: string[] };
+// A part with no connector (on the asked side): its pads, in no known left-to-right order.
+type Unordered = { part: string; side?: string; order: string; pads: PadLink[] };
 export type WiringAnswer = {
   blueprint: string;
   version: string;
   parts: string[];
   wires?: { from: PadInfo; to: PadInfo }[];
   connectors?: ConnectorInfo[];
+  withoutConnector?: Unordered[];
 };
 
 // The parts a name stands for: an id or name in any case, or a category (`motor` for `motor-1` to `motor-4`).
@@ -46,7 +50,7 @@ function padInfo(part: WiringPart, pad: WiringPad): PadInfo {
 }
 
 export function wiringLookup(root: string, input: unknown): WiringAnswer {
-  const args = checkInput(input, ['blueprint', 'version', 'between', 'connectorsOf', 'side']);
+  const args = checkInput(input, ['blueprint', 'version', 'between', 'connectorsOf', 'connector', 'side']);
   const blueprint = checkText(args, 'blueprint', SLUG);
   if (!blueprint) throw new ToolError('blueprint: required');
   const connectorsOf = checkText(args, 'connectorsOf');
@@ -61,7 +65,9 @@ export function wiringLookup(root: string, input: unknown): WiringAnswer {
     throw new ToolError('between: must be two part names');
   }
   const side = checkText(args, 'side');
+  const connectorId = checkText(args, 'connector');
   if (side !== undefined && connectorsOf === undefined) throw new ToolError('side: only with connectorsOf');
+  if (connectorId !== undefined && connectorsOf === undefined) throw new ToolError('connector: only with connectorsOf');
   if (side !== undefined && side !== 'front' && side !== 'back') throw new ToolError('side: must be "front" or "back"');
 
   const version = pickVersion(root, blueprint, checkText(args, 'version', VERSION_ID));
@@ -83,26 +89,44 @@ export function wiringLookup(root: string, input: unknown): WiringAnswer {
       if (!(a!.has(ordered[0]!.part.id) && b!.has(ordered[1]!.part.id))) return [];
       return [{ from: padInfo(ordered[0]!.part, ordered[0]!.pad), to: padInfo(ordered[1]!.part, ordered[1]!.pad) }];
     });
-    return { blueprint, version, parts: [...a!, ...b!], wires };
+    return { blueprint, version, parts: [...new Set([...a!, ...b!])], wires };
   }
 
   const parts = partsNamed(wiring.parts, connectorsOf!);
-  const wiredTo = (ref: string) =>
-    wiring.wires.flatMap((wire) => (wire.from === ref ? [wire.to] : wire.to === ref ? [wire.from] : []));
-  const connectors = parts.flatMap((part) =>
-    (part.connectors ?? [])
-      .filter((connector) => !side || connector.side === side)
-      .map((connector) => ({
+  const link = (part: WiringPart, pad: WiringPad): PadLink => {
+    const ref = `${part.id}.${pad.id}`;
+    const wiredTo = wiring.wires.flatMap((wire) =>
+      wire.from === ref ? [wire.to] : wire.to === ref ? [wire.from] : [],
+    );
+    return { pad: pad.id, label: pad.label, wiredTo };
+  };
+  const connectors: ConnectorInfo[] = [];
+  const withoutConnector: Unordered[] = [];
+  for (const part of parts) {
+    const all = part.connectors ?? [];
+    if (connectorId !== undefined && !all.some((c) => c.id === connectorId)) {
+      const choices = all.map((c) => `${c.id} (${c.side})`).join(', ') || 'none';
+      throw new ToolError(`no connector "${connectorId}" on ${part.id}; connectors: ${choices}`);
+    }
+    const found = all.filter((c) => (!side || c.side === side) && (connectorId === undefined || c.id === connectorId));
+    for (const c of found) {
+      const pads = c.pads.map((id) => link(part, byRef.get(`${part.id}.${id}`)!.pad));
+      connectors.push({ part: part.id, id: c.id, kind: c.kind, side: c.side, pads });
+    }
+    if (found.length === 0) {
+      withoutConnector.push({
         part: part.id,
-        id: connector.id,
-        kind: connector.kind,
-        side: connector.side,
-        pads: connector.pads.map((id) => ({
-          pad: id,
-          label: byRef.get(`${part.id}.${id}`)!.pad.label,
-          wiredTo: wiredTo(`${part.id}.${id}`),
-        })),
-      })),
-  );
-  return { blueprint, version, parts: parts.map((p) => p.id), connectors };
+        ...(side ? { side } : {}),
+        order: `unknown: no connector is recorded${side ? ` on the ${side} side` : ''}, so these pads are not in left-to-right order`,
+        pads: part.pads.filter((pad) => !side || pad.side === side).map((pad) => link(part, pad)),
+      });
+    }
+  }
+  return {
+    blueprint,
+    version,
+    parts: parts.map((p) => p.id),
+    connectors,
+    ...(withoutConnector.length > 0 ? { withoutConnector } : {}),
+  };
 }

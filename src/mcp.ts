@@ -61,7 +61,7 @@ export const TOOLS = [
   {
     name: 'wiring_lookup',
     description:
-      "A version's wiring. between: the wires joining two parts, pad to pad (labels, wire colour and gauge), each read from the first part to the second. connectorsOf: a part's connectors with their pads left to right as that side (front or back) is drawn, and what each pad is wired to. Parts by id, name or category (motor for motor-1 to motor-4), any case.",
+      "A version's wiring. between: the wires joining two parts, pad to pad (labels, wire colour and gauge), each read from the first part to the second. connectorsOf: a part's connectors with their pads left to right as that side (front or back) is drawn, and what each pad is wired to; connector keeps one of them; a part with no connector there comes back under withoutConnector, its pads in an unknown order (never read a left-to-right place from it). Parts by id, name or category (motor for motor-1 to motor-4), any case.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -74,6 +74,10 @@ export const TOOLS = [
           description: 'Two part names, for example ["fc", "gps"]',
         },
         connectorsOf: { type: 'string', description: 'A part name, for example "fc"' },
+        connector: {
+          type: 'string',
+          description: 'Only with connectorsOf: one connector id, for example "connector-1"',
+        },
         side: {
           type: 'string',
           enum: ['front', 'back'],
