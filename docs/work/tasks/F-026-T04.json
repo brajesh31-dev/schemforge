@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-026-T04",
+  "parent": "F-026",
+  "title": "🧑 Owner: ask the two wiring questions in a NERV chat; the answers match the diagram",
+  "goal": "The owner sees the wiring answered from the blueprint",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-21 in chat: \"wiring diagram is useful too and should be kept\"; example questions: \"mostrami le connessioni tra fc e gps\", \"l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?\", \"and more\"",
+    "In a 𖣂 NERV chat, ask: `mostrami le connessioni tra fc e gps`, then `l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?`. Expected: the first lists every FC to GPS wire pad to pad with colour and gauge; the second says yes or no for the FC's UART and for the buzzer, naming the first pad from the left, as the DIYFPV diagram shows",
+    "Also needs the AOS 5 v5.1 wiring in voidbrain/blueprints-data: F-005-T06 (opened in #83, not on main yet, so not named in dependsOn until it lands)"
+  ],
+  "dependsOn": [
+    "F-026-T02"
+  ],
+  "resources": [
+    "docs/work/records/F-026.md"
+  ],
+  "capabilities": [
+    "owner-file"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder. No DIYFPV content in Git (its terms forbid reproducing it).",
+  "validation": [
+    "The owner's answer, recorded on F-026"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-21; not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "areas": [
+    "app"
+  ],
+  "ownerLink": "docs/work/records/F-026.md"
+}
