@@ -46,5 +46,11 @@
       "kind": "distinct",
       "why": "F-026-T01 keeps the DIYFPV page's pad order; this step records the maker's diagram as a second source to check it"
     }
+  ],
+  "prs": [
+    {
+      "pr": 89,
+      "note": "recorded"
+    }
   ]
 }
