@@ -100,7 +100,7 @@
         {
           "id": "files-preview",
           "part": "bx-model-viewer",
-          "proposed": "3D preview of the chosen STL, 3MF or GLB file, and old and new previews side by side before a replace saves (Blueprints:F-004-T02): bricks:F-043-T02."
+          "proposed": "3D preview of the chosen STL, 3MF or GLB file, and old and new previews side by side before a replace saves (SchemForge:F-004-T02): bricks:F-043-T02."
         }
       ]
     },
@@ -114,7 +114,7 @@
           "part": "bx-empty-state",
           "inputs": {
             "title": "Clay board slot",
-            "hint": "The blueprint's Clay board (sketches, images, notes) embeds here, saved in the blueprint's private folder: Clay:F-002-T04, Blueprints:F-004-T04."
+            "hint": "The blueprint's Clay board (sketches, images, notes) embeds here, saved in the blueprint's private folder: Clay:F-002-T04, SchemForge:F-004-T04."
           }
         }
       ]
