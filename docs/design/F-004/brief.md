@@ -4,11 +4,11 @@ Drafted 2026-12-15 by 🗿 Clay:F-008-T01. Mock source: [blueprint-page.page.jso
 
 ## Target
 
-🏗️ Blueprints, the blueprint page of F-004 (Angular app in `web/`, route `/`). The page exists only as an empty shell (F-004-T06: header and a Bricks `bx-empty-state`), so this is a new page. Source: F-004 record and steps.
+🏗️ SchemForge, the blueprint page of F-004 (Angular app in `web/`, route `/`). The page exists only as an empty shell (F-004-T06: header and a Bricks `bx-empty-state`), so this is a new page. Source: F-004 record and steps.
 
 ## Design system
 
-🧱 Bricks (`@voidbrain/bricks` 0.34.0) parts and tokens; no Blueprints tokens (docs/STYLE-GUIDE.md). Target theme: Bricks' Blueprint theme (bricks:F-053, paper and blueprint blue, typewriter type, technical-drawing lines; owner 2026-12-13 "blueprint style like paper, report, typewriter, technical drawings"), adopted by F-004-T05.
+🧱 Bricks (`@schemforge/bricks` 0.34.0) parts and tokens; no SchemForge tokens (docs/STYLE-GUIDE.md). Target theme: Bricks' Blueprint theme (bricks:F-053, paper and blueprint blue, typewriter type, technical-drawing lines; owner 2026-12-13 "blueprint style like paper, report, typewriter, technical drawings"), adopted by F-004-T05.
 
 Assumption (2026-12-15, cheap to redo): bricks:F-053-T02 (the Blueprint theme) is still planned (F-053-T01 is open as bricks#331), so this mock renders in Bricks' `base` theme. When the theme is published, the same spec is opened with `--theme blueprint` (Clay takes Bricks' theme list, so after Clay moves to the Bricks release that publishes it; Clay:F-008-T03) and shown to the owner again; the layout and parts do not change.
 
@@ -38,7 +38,7 @@ Sample data shape (invented): a BOM row is `{ part: string, quantity: number, su
 
 ## Must avoid
 
-Real suppliers, prices, private files or the owner's real blueprints; any colour or font outside Bricks tokens; a Blueprints-only component where a Bricks part exists or is recorded.
+Real suppliers, prices, private files or the owner's real blueprints; any colour or font outside Bricks tokens; a SchemForge-only component where a Bricks part exists or is recorded.
 
 ## Sizes, themes, languages, states
 

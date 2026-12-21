@@ -9,7 +9,7 @@
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Owner 2026-12-14 in chat: \"you already have AOS 5 v5.1. they are deployed in the 3 5\" drone i have. the spare parts warehouse has all. ask me if in doubt. i have a technical drawing for mounting, can upload image. no stl. not sure if really needed cos the only parts printed (stl needed) are protections in tpu.\"",
     "Replaces the 2026-12-10 hand-over of the BOM and part files: the BOM comes from FPVBuddy (F-001-T04) and there are no frame STLs",
-    "In a Blueprints session, attach the drawing image to the chat with the text: `F-001-T05: AOS 5 v5.1 mounting drawing`. Expected: the agent answers with the file's SHA-256 and that it is stored in the files folder (F-001-T08)",
+    "In a SchemForge session, attach the drawing image to the chat with the text: `F-001-T05: AOS 5 v5.1 mounting drawing`. Expected: the agent answers with the file's SHA-256 and that it is stored in the files folder (F-001-T08)",
     "Owner 2026-12-21 in chat, giving three sources: \"'/Users/…/Downloads/AOS 5 V5.1.pdf' '/Users/…/Downloads/Gremlin 1 Release 2' '/Users/…/Downloads/BF11373＆BF12000_BLITZ Mini F7 FC Wiring Diagram_20250602.pdf' (this is generic from iflight but useful for fc and esc)\" (home folder shortened here)",
     "2026-12-21, closed: \"AOS 5 V5.1.pdf\" is the mounting drawing: a one-page scan of the frame maker's assembly guide, an exploded view with numbered parts and a parts list that names the plates, screws, standoffs, nuts, straps and TPU mounts. SHA-256 b82973ce530e56f1632a4401a9d9f2a3fc54a521986ee2ad911ff4cfcdb1c18e (a PDF, not an image; F-001-T08 stores it). Its content stays out of this public repository"
   ],
@@ -23,13 +23,13 @@
   "capabilities": [
     "owner-file"
   ],
-  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
   "validation": [
     "The agent's answer with the file's SHA-256, recorded on F-001"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner",
-    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
   ],
   "effort": {
     "size": "small",

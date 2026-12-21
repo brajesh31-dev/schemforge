@@ -48,7 +48,7 @@ export type Part = {
   side?: PartSide;
   revisions: PartRevision[];
 };
-// Milling profiles (F-008-T01), data in blueprints-data: machines/<id>/machine.json,
+// Milling profiles (F-008-T01), data in schemforge-data: machines/<id>/machine.json,
 // tools/<id>/tool.json and workflows/<id>/workflow.json.
 export type Machine = { schema: 1; id: string; name: string; workAreaMm: { x: number; y: number; z: number } };
 export type ToolKind = 'end-mill' | 'drill' | 'v-bit';

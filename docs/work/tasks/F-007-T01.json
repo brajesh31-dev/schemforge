@@ -8,7 +8,7 @@
   "acceptance": [
     "F-007-T01 the flying wing's planform and airfoils as an AVL or XFLR5 model in the blueprint (open tools, run on the Mac); T02 polars, coefficients, neutral point and static margin saved as the blueprint's notes, rerun on each version; full airflow simulation (CFD) is not here: saved as an idea",
     "Owner 2026-12-15 in chat: \"ok\" = installing AVL or XFLR5 on the owner's Mac is approved; the step is unblocked",
-    "2026-12-16, closed (closing sweep): #49 merged; the AVL model of Gremlin 640 v0.1 is in blueprints-data#7 (merged, its CI green); every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
+    "2026-12-16, closed (closing sweep): #49 merged; the AVL model of Gremlin 640 v0.1 is in schemforge-data#7 (merged, its CI green); every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [],
   "resources": [
@@ -44,7 +44,7 @@
     },
     {
       "pr": 49,
-      "note": "queue BH: implemented (model in blueprints-data#7)"
+      "note": "queue BH: implemented (model in schemforge-data#7)"
     }
   ],
   "areas": [

@@ -6,7 +6,7 @@
   "goal": "Owner: pick the motor model and DJI O3 or O4 Pro",
   "status": "planned",
   "acceptance": [
-    "Answered 2026-12-14, owner: \"ArduPlane, missions asap\": firmware ArduPlane, board a Matek H743-Wing class board (~€70–80, ~25 g, estimates; the F405 Wing Mini cannot run full ArduPlane with missions and scripting, so it is superseded), missions wanted as early as possible (F-009-T03). Recorded in blueprints-data#4 (v0.1 version.json, bom.json, notes).",
+    "Answered 2026-12-14, owner: \"ArduPlane, missions asap\": firmware ArduPlane, board a Matek H743-Wing class board (~€70–80, ~25 g, estimates; the F405 Wing Mini cannot run full ArduPlane with missions and scripting, so it is superseded), missions wanted as early as possible (F-009-T03). Recorded in schemforge-data#4 (v0.1 version.json, bom.json, notes).",
     "Still open: the motor model (proposed 1507 ~2600–2800 KV for 3S) and DJI O3 or O4 Pro; not answered yet. The owner answers both; the agent records them in v0.1's version.json, bom.json and notes"
   ],
   "dependsOn": [

@@ -165,7 +165,7 @@ async function answer(
       return reply({
         protocolVersion: '2025-06-18',
         capabilities: { tools: {} },
-        serverInfo: { name: 'blueprints', version: '0.0.0' },
+        serverInfo: { name: 'schemforge', version: '0.0.0' },
       });
     case 'tools/list':
       return reply({ tools: TOOLS });

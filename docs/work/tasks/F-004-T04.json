@@ -3,10 +3,10 @@
   "id": "F-004-T04",
   "parent": "F-004",
   "title": "The blueprint's 🗿 Clay board on the page, saved in the blueprint's private folder",
-  "goal": "Notes, images and sketches on a blueprint page, without a Blueprints-only board",
+  "goal": "Notes, images and sketches on a blueprint page, without a SchemForge-only board",
   "status": "planned",
   "acceptance": [
-    "Owner 2026-12-10 Q8 ('blueprints all yes'): notes, images and sketches on a blueprint page are a 🗿 Clay board kept in the blueprint's private folder; Blueprints draws no boards of its own (F-004 notes)",
+    "Owner 2026-12-10 Q8 ('blueprints all yes'): notes, images and sketches on a blueprint page are a 🗿 Clay board kept in the blueprint's private folder; SchemForge draws no boards of its own (F-004 notes)",
     "The blueprint page embeds the Clay board of 🗿 Clay:F-002-T04 with the blueprint's private folder as its storage root; images go to the files folder by hash (F-003-T01); nothing is written inside this public repository",
     "Tests with an invented blueprint and a temporary folder: board opened, saved, reopened; axe clean on the page"
   ],

@@ -1,10 +1,16 @@
-# 🏗️ Blueprints
+# 🏗️ SchemForge
+
+[Open SchemForge](https://brajesh31-dev.github.io/schemforge/) · [Source](https://github.com/brajesh31-dev/schemforge) · Brajesh Kumar (brajesh31-dev)
+
+The Angular page is a static shell. The MCP server and private designs stay local. Pushes to main deploy the page through GitHub Actions. Run `npm run build:web -- --base-href /schemforge/` to reproduce the Pages build.
+
+[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 Designs, builds and ideas in one place. A **blueprint** is a versioned design: its parts list (BOM), part files by revision, print profiles, wiring, a top-view layout and notes, for example AOS 5 v5.1. A **build** is a physical thing made from a blueprint (Smoke, Supernova and Butter are builds of AOS 5 v5.1); builds, their crashes and spares live in 🚁 FPVBuddy, which points each build at its blueprint. 𖣂 NERV reads blueprints through MCP read tools to print a part by chat or draw a drone.
 
-This repository holds the **code**: the folder format, its schemas and validator, the MCP server (Node 24 TypeScript on the Mac, like FPVBuddy's) and later a page built from 🧱 [Bricks](https://github.com/voidbrain/bricks) parts. The owner's blueprints are not here: their text lives in a private data repository and their big files (STL, 3MF, STEP, GLB, PDFs, photos) in a folder on the Mac, outside Git, named by SHA-256. Nothing private is ever copied into this public repository.
+This repository holds the **code**: the folder format, its schemas and validator, the MCP server (Node 24 TypeScript on the Mac, like FPVBuddy's) and an Angular page built from 🧱 [Bricks](https://api.github.com/repositories/1472357225) parts. The owner's blueprints are not here: their text lives in a private data repository and their big files (STL, 3MF, STEP, GLB, PDFs, photos) in a folder on the Mac, outside Git, named by SHA-256. Nothing private is ever copied into this public repository.
 
-Status: the workspace and checks are in place; the code is empty. The plan, from the evaluation in the coordinator's `docs/ideas/blueprints.md` (F-027-T05, 2026-12-10), is in the [backlog](https://github.com/voidbrain/Blueprints/blob/backlog-views/docs/BACKLOG.md): repository, data store and format (F-001), read tools over MCP (F-002), the files folder (F-003), the blueprint page (F-004), wiring and top view (F-005).
+The plan, from the evaluation in the coordinator's `docs/ideas/blueprints.md` (F-027-T05, 2026-12-10), is in the [backlog](https://github.com/brajesh31-dev/schemforge/blob/backlog-views/docs/BACKLOG.md): repository, data store and format (F-001), read tools over MCP (F-002), the files folder (F-003), the blueprint page (F-004), wiring and top view (F-005).
 
 ## Run it
 
@@ -53,7 +59,7 @@ Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v
 - `wiring_lookup {blueprint, version?, between?: [a, b], connectorsOf?, connector?, side?}` (F-026-T02): the version's `wiring.json`, one question at a time. `between` gives every wire joining two parts, pad to pad, read from the first part to the second (`{part, pad, label, wireColor?, awg?}` at each end); `connectorsOf` gives a part's connectors, `{part, id, kind, side, pads: [{pad, label, wiredTo}]}`, pads left to right as that side is drawn, `side` (`front` or `back`) keeping one side and `connector` one connector (an unknown id is an error that lists the part's connectors); a part with no connector there comes back in `withoutConnector: [{part, side?, order, pads}]`, where `order` says plainly that the pads' left-to-right order is unknown. A part is named by id, name or category (`motor` for `motor-1` to `motor-4`), in any case; an unknown name is an error that lists the parts, and a version without `wiring.json` is an error. For the owner's "mostrami le connessioni tra fc e gps" and "l'alimentazione è il primo da sinistra nell'uart del fc?".
 - `bom_check {blueprint, version?}` (F-002-T02): what the version's bought rows still lack. A row with `category` `fpv` or `rc` is checked against 🚁 FPVBuddy's `list_spares` over MCP Streamable HTTP at `<fpvbuddy-mcp-url>` (new plus used spares; a model matches only by the same name, in any case, so a model spelled differently in FPVBuddy shows as missing); the address is FPVBuddy's tailnet one, `https://<tailnet-name>/fpvbuddy/mcp`, because FPVBuddy accepts only that name as Host (plain http is allowed only on this machine, for local servers without that check); any other row against its `owned` count (0 when absent). FPVBuddy is asked only when such a row exists. Printed rows are not checked.
 
-  The answer, the contract 𖣂 NERV reads (nerv:F-159-T07; example: `test/fixtures/bom-check-answer.json`): `{blueprint, version, missing: [{model, need, have, source: "fpvbuddy" | "owned"}], inbox}`. `inbox` is the text of the one inbox item that says what is missing, or `null` when nothing is; NERV delivers it, Blueprints never sends anything itself.
+  The answer, the contract 𖣂 NERV reads (nerv:F-159-T07; example: `test/fixtures/bom-check-answer.json`): `{blueprint, version, missing: [{model, need, have, source: "fpvbuddy" | "owned"}], inbox}`. `inbox` is the text of the one inbox item that says what is missing, or `null` when nothing is; NERV delivers it, SchemForge never sends anything itself.
 
 The write tools (F-003-T06, `src/mcp-writes.ts`) run the operations of [the files folder](#the-files-folder). Each is marked destructive (`destructiveHint: true`), so 𖣂 NERV grants it only as `irreversible` and the owner approves every call on a card before NERV makes it; the server trusts the client that started it, so a call that reaches it counts as that yes. Errors never name the machine's folders.
 
@@ -62,7 +68,7 @@ The write tools (F-003-T06, `src/mcp-writes.ts`) run the operations of [the file
 - `purge_file {sha256, refers}`: `purgeFile`; `refers` is the `part@revision` list the owner's card showed, and when the files still naming the hash are not exactly that list nothing is deleted.
 - `revise_model {part, changes}`: `reviseModel` with the interpreter named by `BLUEPRINTS_PYTHON` (without it the tool is an error); `changes` maps parameter names to numbers.
 
-`evals/gauntlet/blueprints-v1.json` (F-002-T03) is the Gauntlet pack for `blueprint_lookup` and `bom_check` (`part_file` is nerv:F-120-T21's): each case in Italian and English with the same expected decision, an unclear request expecting `{"action":"ask","need":"blueprint"}` and no call, regression and holdout splits (the holdouts are in a public repository, so contamination-exposed). `evals/gauntlet/tools.json` is the server's `tools/list`, and a test fails when it drifts. `npm run check:gauntlet` validates the pack with `@voidbrain/gauntlet-protocol` 0.11.1, vendored in `vendor/` because it is not on the npm registry (as in Grover).
+`evals/gauntlet/blueprints-v1.json` (F-002-T03) is the Gauntlet pack for `blueprint_lookup` and `bom_check` (`part_file` is nerv:F-120-T21's): each case in Italian and English with the same expected decision, an unclear request expecting `{"action":"ask","need":"blueprint"}` and no call, regression and holdout splits (the holdouts are in a public repository, so contamination-exposed). `evals/gauntlet/tools.json` is the server's `tools/list`, and a test fails when it drifts. `npm run check:gauntlet` validates the pack with `@schemforge/gauntlet-protocol` 0.11.1, vendored in `vendor/` because it is not on the npm registry (as in Grover).
 
 ## The files folder
 
@@ -87,22 +93,22 @@ npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill
 
 Backup refuses an off-host folder that does not exist (a disk or share not mounted) instead of creating it; restore creates the files folder. Entries that are not stored files are listed as skipped.
 
-The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (owner 2026-12-14; not encrypted, the files hold no personal data and iCloud Drive encrypts them in transit and at rest; each copy is checked by its hash). The files folder is `~/NERV-files/blueprints/` (owner 2026-12-17; mode 700). F-003-T04 (agent) writes `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` from the job below, with `/Users/<you>` replaced by the home folder, and checks it with `plutil -lint`; it does not load it. F-003-T05 (owner) turns on iCloud Drive if needed and loads it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`:
+The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (owner 2026-12-14; not encrypted, the files hold no personal data and iCloud Drive encrypts them in transit and at rest; each copy is checked by its hash). The files folder is `~/NERV-files/blueprints/` (owner 2026-12-17; mode 700). F-003-T04 (agent) writes `~/Library/LaunchAgents/io.brajesh31-dev.schemforge-backup.plist` from the job below, with `/Users/<you>` replaced by the home folder, and checks it with `plutil -lint`; it does not load it. F-003-T05 (owner) turns on iCloud Drive if needed and loads it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.brajesh31-dev.schemforge-backup.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Label</key><string>io.voidbrain.blueprints-backup</string>
-  <key>WorkingDirectory</key><string>/Users/<you>/Projects/NERV/Blueprints</string>
+  <key>Label</key><string>io.brajesh31-dev.schemforge-backup</string>
+  <key>WorkingDirectory</key><string>/Users/<you>/Projects/NERV/SchemForge</string>
   <key>ProgramArguments</key><array>
     <string>/opt/homebrew/bin/node</string><string>src/backup-cli.ts</string><string>backup</string>
     <string>/Users/<you>/NERV-files/blueprints</string>
     <string>/Users/<you>/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints</string>
   </array>
   <key>StartCalendarInterval</key><dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
-  <key>StandardOutPath</key><string>/tmp/blueprints-backup.log</string>
-  <key>StandardErrorPath</key><string>/tmp/blueprints-backup.log</string>
+  <key>StandardOutPath</key><string>/tmp/schemforge-backup.log</string>
+  <key>StandardErrorPath</key><string>/tmp/schemforge-backup.log</string>
 </dict></plist>
 ```
 
@@ -124,9 +130,11 @@ tools/       harness checks and tools (copied from the project harness)
 ## Working on it
 
 - [AGENTS.md](AGENTS.md): how to work in this repository (for people and coding agents), with per-area rules in [docs/agents/areas.md](docs/agents/areas.md).
-- [docs/BACKLOG.md](https://github.com/voidbrain/Blueprints/blob/backlog-views/docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)); built from `docs/work/` and published on the `backlog-views` branch, `npm run work:build` writes it locally.
+- [docs/BACKLOG.md](https://github.com/brajesh31-dev/schemforge/blob/backlog-views/docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)); built from `docs/work/` and published on the `backlog-views` branch, `npm run work:build` writes it locally.
 - [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md): how the product looks and talks.
 
 ## Licence
 
 [MIT](LICENSE).
+
+The optional shared harness can be checked out beside this project with `git clone "$(gh api repositories/1438344167 --jq .clone_url)" ../project-harness`.

@@ -7,7 +7,7 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-14 in chat: \"i have a fusion project for a new 5\" my own drone but in requires cubiko cnc to cut carbon fiber. did some test but requires more work.\"",
-    "When the owner provides the exports (F-008-T05): a new blueprint in voidbrain/blueprints-data, version `draft`; each carbon plate a `milled` part whose revision names its DXF cut file by hash; the STEP of the assembly and of each plate stored by hash in the files folder; the validator passes; nothing of it enters this public repository",
+    "When the owner provides the exports (F-008-T05): a new blueprint in brajesh31-dev/schemforge-data, version `draft`; each carbon plate a `milled` part whose revision names its DXF cut file by hash; the STEP of the assembly and of each plate stored by hash in the files folder; the validator passes; nothing of it enters this public repository",
     "A plate whose DXF does not match the milling workflow's tools (drill 2 and 3 mm, 3 mm end mill, F-008-T03) is listed as an owner question, not changed"
   ],
   "dependsOn": [
@@ -23,7 +23,7 @@
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
   "validation": [
-    "`npm run validate -- <blueprints-data checkout>` passes"
+    "`npm run validate -- <schemforge-data checkout>` passes"
   ],
   "escalation": [
     "Material scope growth or effort increase goes to the owner before adoption"

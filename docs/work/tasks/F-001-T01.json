@@ -7,7 +7,7 @@
   "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
-    "voidbrain/Blueprints (public, MIT) holds the code; voidbrain/blueprints-data (private) holds the blueprint text"
+    "brajesh31-dev/schemforge (public, MIT) holds the code; brajesh31-dev/schemforge-data (private) holds the blueprint text"
   ],
   "dependsOn": [],
   "resources": [
@@ -16,13 +16,13 @@
   "capabilities": [
     "github"
   ],
-  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
   "validation": [
-    "Created 2026-12-10 by the agent with the owner's yes (Q0, Q1a): voidbrain/Blueprints (public, MIT) and voidbrain/blueprints-data (private), each with an initial commit"
+    "Created 2026-12-10 by the agent with the owner's yes (Q0, Q1a): brajesh31-dev/schemforge (public, MIT) and brajesh31-dev/schemforge-data (private), each with an initial commit"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner",
-    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
   ],
   "effort": {
     "size": "small",

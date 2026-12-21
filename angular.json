@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "web",
   "projects": {
-    "blueprints": {
+    "schemforge": {
       "projectType": "application",
       "root": "web",
       "sourceRoot": "web/src",
@@ -19,7 +19,7 @@
             "tsConfig": "web/tsconfig.app.json",
             "index": "web/src/index.html",
             "styles": [
-              "node_modules/@voidbrain/bricks/styles/bricks.css",
+              "node_modules/@schemforge/bricks/styles/bricks.css",
               "web/src/styles.css"
             ],
             "outputPath": "dist/web",
@@ -52,10 +52,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "blueprints:build:production"
+              "buildTarget": "schemforge:build:production"
             },
             "development": {
-              "buildTarget": "blueprints:build:development"
+              "buildTarget": "schemforge:build:development"
             }
           },
           "defaultConfiguration": "development"

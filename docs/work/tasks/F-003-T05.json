@@ -10,9 +10,9 @@
     "Owner 2026-12-14 in chat, asked whether a personal iCloud account is fine on this work Mac: \"i will try\". The step stays the owner's; the iCloud Drive check and how to turn it on stay as written",
     "Checked 2026-12-14 by the agent: `~/Library/Mobile Documents/com~apple~CloudDocs` does not exist on this Mac, so iCloud Drive is off or the Mac is not signed in to iCloud",
     "1. Paste in Terminal: `ls -d \"$HOME/Library/Mobile Documents/com~apple~CloudDocs\"`. Expected: the path is printed. If it says `No such file or directory`: System Settings > your name > iCloud > iCloud Drive > turn on (sign in with your Apple ID first if asked), wait a minute, paste the command again",
-    "2. Paste: `mkdir -p \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints\" && plutil -lint ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`. Expected: `...io.voidbrain.blueprints-backup.plist: OK`",
-    "3. Paste: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist && launchctl kickstart gui/$(id -u)/io.voidbrain.blueprints-backup; sleep 10; tail -3 /tmp/blueprints-backup.log`. Expected: the log ends with `backup: N copied, …` and no problem line; if macOS asks whether node may access iCloud Drive, click Allow and paste step 3's kickstart again",
-    "Tell the agent in a Blueprints session: `F-003-T05 done` and paste the last log line; the agent records it here"
+    "2. Paste: `mkdir -p \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints\" && plutil -lint ~/Library/LaunchAgents/io.brajesh31-dev.schemforge-backup.plist`. Expected: `...io.brajesh31-dev.schemforge-backup.plist: OK`",
+    "3. Paste: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.brajesh31-dev.schemforge-backup.plist && launchctl kickstart gui/$(id -u)/io.brajesh31-dev.schemforge-backup; sleep 10; tail -3 /tmp/schemforge-backup.log`. Expected: the log ends with `backup: N copied, …` and no problem line; if macOS asks whether node may access iCloud Drive, click Allow and paste step 3's kickstart again",
+    "Tell the agent in a SchemForge session: `F-003-T05 done` and paste the last log line; the agent records it here"
   ],
   "dependsOn": [
     "F-003-T04",
@@ -28,13 +28,13 @@
     "mac-login",
     "launchd"
   ],
-  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
   "validation": [
     "The log line the owner pastes, recorded here with the date"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner",
-    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
   ],
   "effort": {
     "size": "small",

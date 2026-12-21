@@ -23,7 +23,7 @@
     "typescript",
     "mcp"
   ],
-  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
   "validation": [
     "npm run check:fast",
     "npm test",
@@ -31,7 +31,7 @@
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner",
-    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
   ],
   "effort": {
     "size": "small",

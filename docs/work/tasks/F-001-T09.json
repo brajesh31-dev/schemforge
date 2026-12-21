@@ -8,7 +8,7 @@
   "acceptance": [
     "Owner 2026-12-14 in chat: \"i'll give you the stl i print for aos drones\"",
     "The files are the TPU parts printed for the 3 AOS 5 v5.1 drones (motor feet, tail, GPS and buzzer covers, camera cage bands, or whatever the owner prints)",
-    "In a Blueprints session, attach or point to the STL folder with the text: `F-001-T09: AOS 5 v5.1 printed STLs`. Expected: the agent answers with one SHA-256 and file name per STL and that they are stored in the files folder (F-001-T10)"
+    "In a SchemForge session, attach or point to the STL folder with the text: `F-001-T09: AOS 5 v5.1 printed STLs`. Expected: the agent answers with one SHA-256 and file name per STL and that they are stored in the files folder (F-001-T10)"
   ],
   "dependsOn": [],
   "resources": [
@@ -20,13 +20,13 @@
   "capabilities": [
     "owner-file"
   ],
-  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
   "validation": [
     "The agent's answer with each file's SHA-256, recorded on F-001"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner",
-    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
   ],
   "effort": {
     "size": "small",

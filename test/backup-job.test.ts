@@ -16,7 +16,7 @@ test('the README names the iCloud off-host folder and the steps that install the
 });
 
 test('the README launchd job runs the backup command nightly and is well-formed', () => {
-  assert.match(plist, /<key>Label<\/key><string>io\.voidbrain\.blueprints-backup<\/string>/);
+  assert.match(plist, /<key>Label<\/key><string>io\.brajesh31-dev\.schemforge-backup<\/string>/);
   assert.match(plist, /<string>src\/backup-cli\.ts<\/string>\s*<string>backup<\/string>/);
   assert.match(plist, /<key>StartCalendarInterval<\/key>/);
   assert.match(plist, /NERV-backups\/blueprints/);

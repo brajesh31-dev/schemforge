@@ -1,6 +1,6 @@
 // `bom_check` (F-002-T02), read-only: what a version's bought rows still lack. An `fpv` or `rc` row is checked
 // against 🚁 FPVBuddy's `list_spares`, any other row against its own `owned` count (owner 2026-12-10, Q3). The answer
-// carries the text of the one inbox item for 𖣂 NERV to deliver (nerv:F-159-T07); Blueprints sends nothing itself.
+// carries the text of the one inbox item for 𖣂 NERV to deliver (nerv:F-159-T07); SchemForge sends nothing itself.
 import { listSpares } from './spares.ts';
 import { checkInput, checkText, load, SLUG, ToolError, VERSION_ID } from './store.ts';
 

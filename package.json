@@ -1,8 +1,11 @@
 {
-  "name": "blueprints",
+  "name": "schemforge",
   "version": "0.0.0",
-  "description": "Blueprints: versioned designs (parts lists, part files, wiring, notes) and the tools that read them",
+  "description": "SchemForge: versioned designs (parts lists, part files, wiring, notes) and the tools that read them",
   "license": "MIT",
+  "author": "Brajesh Kumar (https://github.com/brajesh31-dev)",
+  "homepage": "https://brajesh31-dev.github.io/schemforge/",
+  "repository": "https://github.com/brajesh31-dev/schemforge",
   "private": true,
   "type": "module",
   "engines": {
@@ -72,7 +75,7 @@
     "@angular/compiler-cli": "22.3.2",
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
-    "@voidbrain/gauntlet-protocol": "file:vendor/voidbrain-gauntlet-protocol-0.11.1.tgz",
+    "@schemforge/gauntlet-protocol": "file:vendor/gauntlet-protocol-0.11.1.tgz",
     "axe-core": "4.14.0",
     "eslint": "10.15.0",
     "jsdom": "31.0.0",
@@ -88,7 +91,7 @@
     "@angular/core": "22.3.2",
     "@angular/platform-browser": "22.3.2",
     "@angular/router": "22.3.2",
-    "@voidbrain/bricks": "0.33.0",
+    "@schemforge/bricks": "file:vendor/bricks-0.33.0.tgz",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
   }

@@ -326,7 +326,7 @@ if (existsSync(registry)) {
 
 // F-139-T02: reuse the shared UI library. Its role map ships in the library (owner 2026-12-14: "Bricks itself"; in a
 // consumer it is read from the installed package, so CI needs no network); conventions.uiRoles names it, e.g.
-// "node_modules/@voidbrain/bricks/ui-roles.json". Each role gives the library's part and what hand-builds it: a tag
+// "node_modules/@schemforge/bricks/ui-roles.json". Each role gives the library's part and what hand-builds it: a tag
 // ("dialog") or an ARIA role ("[role=tablist]", also set as role: in a host object or [attr.role]). A component that
 // hand-builds a role is reported, unless it is the part itself (its selector, or its component's for a template) or
 // conventions.uiExceptions lists the file and role with a reason; an exception that no longer matches is reported.

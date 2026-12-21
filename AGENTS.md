@@ -1,14 +1,14 @@
-## Project conventions (Blueprints)
+## Project conventions (SchemForge)
 
-The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A **blueprint** is a versioned design (a parts list, part files by revision, print profiles, wiring, a top-view layout and notes), for example AOS 5 v5.1; a **build** made from it (Smoke, Supernova, Butter) lives in 🚁 FPVBuddy, never here. 𖣂 NERV reads blueprints over MCP read tools (`blueprint_lookup`, `part_file`, `blueprint_drawing`) to print a part or draw a drone. The repository is `https://github.com/voidbrain/Blueprints` (public); the default branch is `main`. It is Node 24 native TypeScript (type stripping: `.ts` files run as they are, no build step), with an MCP server on the Mac like FPVBuddy's planned (F-002); the page comes later on 🧱 Bricks (F-004). Nothing is deployed or published yet.
+The project is **SchemForge** 🏗️: designs, builds and ideas in one place. A **blueprint** is a versioned design (a parts list, part files by revision, print profiles, wiring, a top-view layout and notes), for example AOS 5 v5.1; a **build** made from it (Smoke, Supernova, Butter) lives in 🚁 FPVBuddy, never here. 𖣂 NERV reads blueprints over MCP read tools (`blueprint_lookup`, `part_file`, `blueprint_drawing`) to print a part or draw a drone. The repository is `https://github.com/brajesh31-dev/schemforge` (public); the default branch is `main`. It is Node 24 native TypeScript (type stripping: `.ts` files run as they are, no build step), with an MCP server on the Mac like FPVBuddy's planned (F-002); the Angular shell uses 🧱 Bricks (F-004) and deploys to https://brajesh31-dev.github.io/schemforge/.
 
 ### Architecture
 
-- This repository holds the **code only**: the folder format, its schemas and validator (F-001-T03), the read and write tools (F-002, F-003) and later the page. The owner's blueprint text (`blueprint.json`, `bom.json`, `wiring.json`, `layout.json`, Markdown notes) lives in the private repository `voidbrain/blueprints-data`; big files (STL, 3MF, STEP, GLB, PDFs, photos) live outside Git in a folder on the Mac, named by SHA-256 (owner 2026-12-10, Q1a).
+- This repository holds the **code only**: the folder format, its schemas and validator (F-001-T03), the read and write tools (F-002, F-003) and later the page. The owner's blueprint text (`blueprint.json`, `bom.json`, `wiring.json`, `layout.json`, Markdown notes) lives in the private repository `brajesh31-dev/schemforge-data`; big files (STL, 3MF, STEP, GLB, PDFs, photos) live outside Git in a folder on the Mac, named by SHA-256 (owner 2026-12-10, Q1a).
 - `src/` is plain TypeScript run by Node 24 directly (`erasableSyntaxOnly`: no enums, namespaces or parameter properties); tests in `test/` run with `node --test`.
 - A blueprint stores the drawing, never a build's state: a damaged part is a crash in 🚁 FPVBuddy, drawn on the blueprint's drawing by FPVBuddy's view.
 - A file is never overwritten: a new upload is a new hash and a new part revision; deleting bytes for good is a purge the owner approves on a NERV card (F-003-T01).
-- **Bricks first** for every UI part (drop zone, 3D viewer, pads and wires); a blueprint's free-form board (notes, images, sketches) is a 🗿 Clay board kept in the blueprint's private folder, never a board editor of Blueprints' own.
+- **Bricks first** for every UI part (drop zone, 3D viewer, pads and wires); a blueprint's free-form board (notes, images, sketches) is a 🗿 Clay board kept in the blueprint's private folder, never a board editor of SchemForge' own.
 
 ### Style guide
 
@@ -18,7 +18,7 @@ The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A
 
 - **A format change** (a field of `blueprint.json`, `bom.json`, a part or a file reference): its schema and the validator first, with tests for valid and invalid invented data; then the docs that describe the format, in the same PR.
 - **An MCP tool**: a validated input and output, a test across the tool and the store with invented data, and a line in the README; a write tool goes through an approval, as FPVBuddy's writes do.
-- **A UI part Blueprints lacks**: a record in 🧱 Bricks first (Bricks first); the Blueprints step names it in `dependsOn` as `bricks:<STEP-ID>`.
+- **A UI part SchemForge lacks**: a record in 🧱 Bricks first (Bricks first); the SchemForge step names it in `dependsOn` as `bricks:<STEP-ID>`.
 - **A UI component or view**: first search the solution's shared UI library, 🧱 Bricks, and this project's own parts (the style guide's Components and UI families). Reuse or extend what exists, in the library first; a project-local copy needs its reason recorded: in the work's record, and in the UI families table.
 
 ### Checks before you finish
@@ -115,7 +115,7 @@ Reviewers: `.claude/agents/mechanical-reviewer.md` (byte copies, version bumps, 
 ## Privacy
 
 - Never commit secrets, tokens or personal data. Test data is neutral and invented.
-- This repository is public: the owner's blueprints, parts lists, wiring, notes and files never enter it. They live in the private `voidbrain/blueprints-data` and in the Mac files folder; tests and examples use invented data that does not look like the owner's.
+- This repository is public: the owner's blueprints, parts lists, wiring, notes and files never enter it. They live in the private `brajesh31-dev/schemforge-data` and in the Mac files folder; tests and examples use invented data that does not look like the owner's.
 
 ## Work tracking
 

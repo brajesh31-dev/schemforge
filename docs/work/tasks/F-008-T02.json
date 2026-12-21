@@ -2,8 +2,8 @@
   "version": 1,
   "id": "F-008-T02",
   "parent": "F-008",
-  "title": "Owner: OK each file from ~/Projects/cnc moved into blueprints-data",
-  "goal": "Owner: OK each file from ~/Projects/cnc moved into blueprints-data",
+  "title": "Owner: OK each file from ~/Projects/cnc moved into schemforge-data",
+  "goal": "Owner: OK each file from ~/Projects/cnc moved into schemforge-data",
   "status": "planned",
   "acceptance": [
     "The owner says yes or no per file: the Cubiko machine file, the SainSmart tool library, the carbon milling workflow (five versions become one note with its history), the AOS V5 camera mount parts, the M3 standoff STEP and the plate drawings (SVG); moved ones are entered as parts, profiles or notes, big files by hash in the files folder (F-003); the Mac folder is left as it is until the owner removes it"

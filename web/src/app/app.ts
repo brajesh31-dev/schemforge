@@ -7,7 +7,7 @@ import { RouterOutlet } from '@angular/router';
   imports: [RouterOutlet],
   template: `
     <header class="shell-header">
-      <p class="shell-name">Blueprints</p>
+      <p class="shell-name">SchemForge</p>
     </header>
     <main class="shell-main">
       <router-outlet />

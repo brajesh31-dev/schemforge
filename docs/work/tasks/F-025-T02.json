@@ -7,7 +7,7 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-20 in chat: \"gps maybe was in the file name but back / retro / culo / antenne has no gps, gps is in the gps buzzer fin part.\" (quoted in PR #73)",
-    "voidbrain/blueprints-data changes the data: AOS 5 part o4-antennas-back-bumper carries the aliases retro, culo, antenne, back; part gps-buzzer-fin carries pinna, fin; its CI validates them with this repo's validator from F-025-T01",
+    "brajesh31-dev/schemforge-data changes the data: AOS 5 part o4-antennas-back-bumper carries the aliases retro, culo, antenne, back; part gps-buzzer-fin carries pinna, fin; its CI validates them with this repo's validator from F-025-T01",
     "This repository changes no code in this step: the aliases field, its validation and the blueprint_lookup / part_file matching land in F-025-T01",
     "blueprint_lookup finds each part by each of its aliases (a run against the data repo, quoted in the PR)"
   ],
@@ -20,7 +20,7 @@
   "capabilities": [
     "bounded-edit"
   ],
-  "privacy": "Neutral content only in this public repository; the owner's part files and their aliases stay in voidbrain/blueprints-data.",
+  "privacy": "Neutral content only in this public repository; the owner's part files and their aliases stay in brajesh31-dev/schemforge-data.",
   "validation": [
     "The data repo's CI; a blueprint_lookup run for each alias"
   ],

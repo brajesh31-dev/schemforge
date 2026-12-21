@@ -32,6 +32,6 @@ What can change an output with no commit here, and how we would notice.
 
 | What | Affects | Noticed by |
 |---|---|---|
-| voidbrain/blueprints-data (private): the owner's blueprint text in the format this repository defines | The validator and every read tool (F-001-T03, F-002) | A format change names the data repository's migration in its step; the data repository's CI runs the validator from here (F-001-T03) |
+| brajesh31-dev/schemforge-data (private): the owner's blueprint text in the format this repository defines | The validator and every read tool (F-001-T03, F-002) | A format change names the data repository's migration in its step; the data repository's CI runs the validator from here (F-001-T03) |
 | 🚁 FPVBuddy's list_spares and build records (blueprint: { id, version }) | bom_check (F-002-T02) and the frozen-version rule (Q2) | A change in FPVBuddy's MCP tools is an FPVBuddy record; the cross-repository test of F-002-T02 runs against a fake server |
 | 🧱 Bricks parts (bx-file-drop, bx-model-viewer, the board surface with pads and wires) | The page (F-004) and the wiring and top views (F-005-T02) | Each step that adopts a Bricks release names the version in its record; a missing part is a Bricks record first (Bricks first) |
