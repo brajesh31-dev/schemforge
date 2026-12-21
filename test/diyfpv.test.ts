@@ -2,7 +2,7 @@
 // DIYFPV builder page (Next.js rows in a `self.__next_f.push` script), nothing from a real build.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -10,15 +10,29 @@ import { test } from 'node:test';
 import { importDiyfpv, motorLayout } from '../src/diyfpv.ts';
 import { parseLayout, parseWiring } from '../src/schemas.ts';
 
-const pad = (id: string, label: string) => ({ id, side: 'front', x: 1, y: 1, w: 2, h: 2, shape: 'rect', label });
-const board = { id: 'toy-board', name: 'Toy board A', category: 'fc', pads: [pad('p1', 'VBAT'), pad('p2', 'M1')] };
+const pad = (id: string, label: string, x = 1) => ({ id, side: 'front', x, y: 1, w: 2, h: 2, shape: 'rect', label });
+// The toy board's connector lists its pads out of order (p1, p2) though p2 is drawn left of p1.
+const board = {
+  id: 'toy-board',
+  name: 'Toy board A',
+  category: 'fc',
+  pads: [{ ...pad('p1', 'VBAT', 5), wireColor: 'red', awg: 20 }, pad('p2', 'M1', 2)],
+  ribbons: [
+    { id: '9fa1', side: 'front', style: 'toy-plug', fn: 'generic', x: 0, y: 0, w: 9, h: 2, padIds: ['p1', 'p2'] },
+  ],
+};
 const motor = { id: 'toy-motor', name: 'Toy motor', category: 'motor', pads: [pad('a', 'A'), pad('b', 'B')] };
 
 type End = [string, string];
-function page(wires: [End, End][], placements = ['u1:toy-board', 'u2:toy-motor', 'u3:toy-motor']): string {
+function page(
+  wires: [End, End][],
+  placements: unknown[] = ['u1:toy-board', 'u2:toy-motor', 'u3:toy-motor'],
+  pushes = 1,
+): string {
   const doc = {
     schemaVersion: 1,
     placements: placements.map((p) => {
+      if (typeof p !== 'string') return p;
       const [id, partId] = p.split(':');
       return { id, partId, x: 0, y: 0, rotation: 0, side: 'front' };
     }),
@@ -36,8 +50,13 @@ function page(wires: [End, End][], placements = ['u1:toy-board', 'u2:toy-motor',
     `1d:${JSON.stringify(board)}`,
     `1b:["$","main",null,{"viewerState":{"queries":[{"state":{"data":{"title":"Toy","doc":${JSON.stringify(doc)}}}},{"state":{"data":"$1d"}},{"state":{"data":${JSON.stringify(motor)}}}]}}]`,
   ];
-  const push = JSON.stringify([1, rows.join('\n') + '\n']);
-  return `<!DOCTYPE html><html><body><script>self.__next_f.push([0])</script><script>self.__next_f.push(${push})</script></body></html>`;
+  // With two pushes the stream is cut in the middle of the build's row, as Next.js may cut it.
+  const stream = rows.join('\n') + '\n';
+  const cut = pushes === 1 ? stream.length : stream.indexOf('"doc"');
+  const scripts = [stream.slice(0, cut), stream.slice(cut)]
+    .filter((chunk) => chunk !== '')
+    .map((chunk) => `<script>self.__next_f.push(${JSON.stringify([1, chunk])})</script>`);
+  return `<!DOCTYPE html><html><body><script>self.__next_f.push([0])</script>${scripts.join('')}</body></html>`;
 }
 
 test('imports parts, pads and wires into a valid wiring.json', () => {
@@ -62,9 +81,10 @@ test('imports parts, pads and wires into a valid wiring.json', () => {
       ['motor-2', 'Toy motor', 2],
     ],
   );
+  // F-026-T01 keeps the diagram: side, position, wire colour and gauge (requirement changed 2026-12-21).
   assert.deepEqual(wiring.parts[0]!.pads, [
-    { id: 'p1', label: 'VBAT' },
-    { id: 'p2', label: 'M1' },
+    { id: 'p1', label: 'VBAT', side: 'front', x: 5, y: 1, wireColor: 'red', awg: 20 },
+    { id: 'p2', label: 'M1', side: 'front', x: 2, y: 1 },
   ]);
   assert.deepEqual(wiring.wires, [
     { from: 'fc.p2', to: 'motor-1.a' },
@@ -138,4 +158,89 @@ test('the command writes wiring.json and layout.json that the validator accepts,
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a connector keeps its pads left to right as the side is drawn', () => {
+  const { wiring } = importDiyfpv(page([]));
+  assert.deepEqual(wiring.parts[0]!.connectors, [
+    { id: 'connector-1', kind: 'toy-plug', side: 'front', pads: ['p2', 'p1'] },
+  ]);
+  assert.equal(wiring.parts[1]!.connectors, undefined);
+  assert.equal(parseWiring(wiring).ok, true);
+});
+
+test('a row cut across two pushes is still read', () => {
+  const page2 = page(
+    [
+      [
+        ['u1', 'p2'],
+        ['u2', 'a'],
+      ],
+    ],
+    undefined,
+    2,
+  );
+  assert.equal((page2.match(/__next_f\.push\(\[1,/g) ?? []).length, 2);
+  assert.deepEqual(importDiyfpv(page2).wiring.wires, [{ from: 'fc.p2', to: 'motor-1.a' }]);
+});
+
+test('a wire to an unknown placement, or with an end missing, is skipped and named', () => {
+  // The page's rows are escaped JSON inside the script, so the `to` end is cut out in that form.
+  const html = page([
+    [
+      ['u9', 'p1'],
+      ['u2', 'a'],
+    ],
+  ]).replace('\\"to\\":{\\"placementId\\":\\"u2\\",\\"padId\\":\\"a\\"},', '');
+  const { wiring, skipped } = importDiyfpv(html);
+  assert.deepEqual(skipped, ['wire 1: unknown placement u9, an end without placementId and padId']);
+  assert.deepEqual(wiring.wires, []);
+});
+
+test('a placement that is not an object is refused with its number', () => {
+  assert.throws(() => importDiyfpv(page([], ['u1:toy-board', null])), /placement 2: not an object with id and partId/);
+});
+
+test('the command refuses a symbolic link as the folder or a file to write', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'blueprints-diyfpv-'));
+  try {
+    const file = join(dir, 'page.html');
+    writeFileSync(file, page([]));
+    const elsewhere = join(dir, 'elsewhere');
+    mkdirSync(elsewhere);
+    symlinkSync(elsewhere, join(dir, 'linked'));
+    const linkedFolder = spawnSync(process.execPath, ['src/diyfpv-cli.ts', file, join(dir, 'linked')], {
+      encoding: 'utf8',
+    });
+    assert.equal(linkedFolder.status, 1);
+    assert.match(linkedFolder.stderr, /linked: a symbolic link, not followed/);
+
+    const out = join(dir, 'v1');
+    mkdirSync(out);
+    symlinkSync(join(elsewhere, 'target.json'), join(out, 'wiring.json'));
+    const linkedFile = spawnSync(process.execPath, ['src/diyfpv-cli.ts', file, out], { encoding: 'utf8' });
+    assert.equal(linkedFile.status, 1);
+    assert.match(linkedFile.stderr, /wiring\.json: a symbolic link, not followed/);
+    assert.equal(existsSync(join(elsewhere, 'target.json')), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a connector pad without a position is left out of the connector and named', () => {
+  const html = page([]).replace(
+    JSON.stringify(JSON.stringify(board)).slice(1, -1),
+    JSON.stringify(
+      JSON.stringify({
+        ...board,
+        pads: [...board.pads, { ...pad('p3', 'GND'), x: 'far' }],
+        ribbons: [{ ...board.ribbons[0]!, padIds: ['p3', 'p1', 'p2'] }],
+      }),
+    ).slice(1, -1),
+  );
+  const { wiring, skipped } = importDiyfpv(html);
+  assert.deepEqual(skipped, ['fc connector-1: pad p3 has no position, left out']);
+  assert.deepEqual(wiring.parts[0]!.connectors?.[0]?.pads, ['p2', 'p1']);
+  assert.deepEqual(wiring.parts[0]!.pads[2], { id: 'p3', label: 'GND', side: 'front' });
+  assert.equal(parseWiring(wiring).ok, true);
 });

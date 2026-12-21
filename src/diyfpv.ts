@@ -4,33 +4,36 @@
 // sits in the Next.js data pushed by `self.__next_f.push([1, "<rows>"])` scripts, one row per line,
 // `<hex id>:<JSON>`. The build is an object `{placements, wires}`; each placement points at a part
 // definition `{id, name, category, pads: [{id, label, …}]}`; each wire joins
-// `{placementId, padId}` to another.
-import type { Layout, Wiring, WiringPart } from './schemas.ts';
+// `{placementId, padId}` to another. The diagram is kept (F-026-T01): each pad's side, position,
+// wire colour and gauge, and each connector (a definition's `ribbons`) with its pads left to right.
+import type { Layout, Wiring, WiringConnector, WiringPad, WiringPart } from './schemas.ts';
 
-type Pad = { id: string; label: string };
-type PartDefinition = { id: string; name: string; category: string; pads: Pad[] };
+type Pad = { id: string; label: string; side?: unknown; x?: unknown; y?: unknown; wireColor?: unknown; awg?: unknown };
+type Ribbon = { style?: unknown; side?: unknown; padIds?: unknown };
+type PartDefinition = { id: string; name: string; category: string; pads: Pad[]; ribbons?: unknown };
 type Placement = { id: string; partId: string };
-type WireEnd = { placementId: string; padId: string };
-type Build = { placements: Placement[]; wires: { from: WireEnd; to: WireEnd }[] };
+type Build = { placements: unknown[]; wires: unknown[] };
 
 export type DiyfpvImport = { wiring: Wiring; skipped: string[] };
 
 const PUSH = /self\.__next_f\.push\((\[[\s\S]*?\])\)<\/script>/g;
 
 // Every JSON value in the page's Next.js rows; rows that are not JSON (text, module refs) are left out.
+// The pushes are one stream, so a row may start in one push and end in the next.
 function rows(html: string): unknown[] {
-  const values: unknown[] = [];
+  let stream = '';
   for (const match of html.matchAll(PUSH)) {
     const push: unknown = JSON.parse(match[1]!);
-    if (!Array.isArray(push) || push[0] !== 1 || typeof push[1] !== 'string') continue;
-    for (const line of push[1].split('\n')) {
-      const colon = line.indexOf(':');
-      if (colon < 0) continue;
-      try {
-        values.push(JSON.parse(line.slice(colon + 1)));
-      } catch {
-        // not a JSON row
-      }
+    if (Array.isArray(push) && push[0] === 1 && typeof push[1] === 'string') stream += push[1];
+  }
+  const values: unknown[] = [];
+  for (const line of stream.split('\n')) {
+    const colon = line.indexOf(':');
+    if (colon < 0) continue;
+    try {
+      values.push(JSON.parse(line.slice(colon + 1)));
+    } catch {
+      // not a JSON row
     }
   }
   return values;
@@ -59,6 +62,53 @@ function slug(text: string): string {
   );
 }
 
+function isSide(value: unknown): value is 'front' | 'back' {
+  return value === 'front' || value === 'back';
+}
+
+function hasPosition(pad: Pad): pad is Pad & { x: number; y: number } {
+  return Number.isFinite(pad.x) && Number.isFinite(pad.y);
+}
+
+// A pad with the diagram fields the page gives in the form wiring.json takes.
+function wiringPad(pad: Pad): WiringPad {
+  const out: WiringPad = { id: pad.id, label: pad.label };
+  if (isSide(pad.side)) out.side = pad.side;
+  if (hasPosition(pad)) Object.assign(out, { x: pad.x, y: pad.y });
+  if (typeof pad.wireColor === 'string' && pad.wireColor.trim() !== '') out.wireColor = pad.wireColor;
+  if (Number.isInteger(pad.awg) && (pad.awg as number) > 0) out.awg = pad.awg as number;
+  return out;
+}
+
+// A definition's ribbons as connectors, `connector-1` on, each with its pads sorted left to right. A pad
+// without a position has no place in that order: it is left out of the connector and named in `skipped`.
+function connectors(definition: PartDefinition, partId: string, skipped: string[]): WiringConnector[] {
+  if (!Array.isArray(definition.ribbons)) return [];
+  const byId = new Map(definition.pads.map((pad) => [pad.id, pad]));
+  return definition.ribbons.flatMap((ribbon: Ribbon, i: number) => {
+    if (!isObject(ribbon) || !isSide(ribbon.side) || !Array.isArray(ribbon.padIds)) return [];
+    const id = `connector-${i + 1}`;
+    const placed: { pad: string; x: number }[] = [];
+    for (const padId of ribbon.padIds) {
+      const pad = typeof padId === 'string' ? byId.get(padId) : undefined;
+      if (pad && hasPosition(pad)) placed.push({ pad: pad.id, x: pad.x });
+      else if (pad) skipped.push(`${partId} ${id}: pad ${pad.id} has no position, left out`);
+    }
+    placed.sort((a, b) => a.x - b.x);
+    const kind = typeof ribbon.style === 'string' && ribbon.style !== '' ? ribbon.style : 'connector';
+    return placed.length > 0 ? [{ id, kind, side: ribbon.side, pads: placed.map((p) => p.pad) }] : [];
+  });
+}
+
+// A wire end as `<part id>.<pad id>`, or why it cannot be one.
+function wireEnd(end: unknown, partIds: Map<string, string>): { ref: string } | { problem: string } {
+  if (!isObject(end) || typeof end.placementId !== 'string' || typeof end.padId !== 'string') {
+    return { problem: 'an end without placementId and padId' };
+  }
+  const part = partIds.get(end.placementId);
+  return part ? { ref: `${part}.${end.padId}` } : { problem: `unknown placement ${end.placementId}` };
+}
+
 export function importDiyfpv(html: string): DiyfpvImport {
   let build: Build | undefined;
   const definitions = new Map<string, PartDefinition>();
@@ -75,13 +125,17 @@ export function importDiyfpv(html: string): DiyfpvImport {
   // A wiring part per placement, named by its category: `fc`, or `motor-1` to `motor-4` when repeated.
   const counts = new Map<string, number>();
   const placed: { placement: Placement; definition: PartDefinition }[] = [];
-  for (const placement of build.placements) {
+  build.placements.forEach((placement, i) => {
+    if (!isObject(placement) || typeof placement.id !== 'string' || typeof placement.partId !== 'string') {
+      throw new Error(`placement ${i + 1}: not an object with id and partId`);
+    }
     const definition = definitions.get(placement.partId);
     if (!definition) throw new Error(`placement ${placement.id}: no part definition ${placement.partId} in the page`);
-    placed.push({ placement, definition });
+    placed.push({ placement: placement as Placement, definition });
     const category = slug(definition.category);
     counts.set(category, (counts.get(category) ?? 0) + 1);
-  }
+  });
+  const skipped: string[] = [];
   const seen = new Map<string, number>();
   const partIds = new Map<string, string>();
   const parts: WiringPart[] = placed.map(({ placement, definition }) => {
@@ -90,20 +144,23 @@ export function importDiyfpv(html: string): DiyfpvImport {
     seen.set(category, n);
     const id = counts.get(category)! > 1 ? `${category}-${n}` : category;
     partIds.set(placement.id, id);
-    return { id, name: definition.name, pads: definition.pads.map((pad) => ({ id: pad.id, label: pad.label })) };
+    const part: WiringPart = { id, name: definition.name, pads: definition.pads.map(wiringPad) };
+    const found = connectors(definition, id, skipped);
+    if (found.length > 0) part.connectors = found;
+    return part;
   });
 
   const pads = new Set(parts.flatMap((part) => part.pads.map((pad) => `${part.id}.${pad.id}`)));
-  const skipped: string[] = [];
   const wires: Wiring['wires'] = [];
   build.wires.forEach((wire, i) => {
-    const [from, to] = [wire.from, wire.to].map((end) => `${partIds.get(end.placementId)}.${end.padId}`) as [
-      string,
-      string,
-    ];
-    const unknown = [from, to].filter((end) => !pads.has(end));
-    if (unknown.length > 0) skipped.push(`wire ${i + 1}: unknown pad ${unknown.join(', ')}`);
-    else wires.push({ from, to });
+    const ends = [isObject(wire) ? wire.from : undefined, isObject(wire) ? wire.to : undefined].map((end) =>
+      wireEnd(end, partIds),
+    );
+    const problems = ends.flatMap((end) =>
+      'problem' in end ? [end.problem] : pads.has(end.ref) ? [] : [`unknown pad ${end.ref}`],
+    );
+    if (problems.length > 0) skipped.push(`wire ${i + 1}: ${problems.join(', ')}`);
+    else wires.push({ from: (ends[0] as { ref: string }).ref, to: (ends[1] as { ref: string }).ref });
   });
   return { wiring: { schema: 1, parts, wires }, skipped };
 }
