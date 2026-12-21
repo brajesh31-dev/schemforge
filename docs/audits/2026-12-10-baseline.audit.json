@@ -22,8 +22,8 @@
     },
     "documentation": {
       "result": "checked",
-      "evidence": "docs/audits/2026-12-10-baseline.md: README, AGENTS, area notes, style guide and backlog rules written for Blueprints against the scaffold",
-      "limits": "Style guide defers to Bricks: Blueprints ships no UI or tokens."
+      "evidence": "docs/audits/2026-12-10-baseline.md: README, AGENTS, area notes, style guide and backlog rules written for SchemForge against the scaffold",
+      "limits": "Style guide defers to Bricks: SchemForge ships no UI or tokens."
     },
     "harness": {
       "result": "checked",
@@ -42,7 +42,7 @@
     },
     "backlog": {
       "result": "checked",
-      "evidence": "docs/audits/2026-12-10-baseline.md: The F-027-T05 evaluation's Blueprints rows recorded as F-001 to F-005 (12 steps, 19.5 h agent and 2.5 h owner as estimated); F-001-T01 closed, F-001-T02 is this adoption",
+      "evidence": "docs/audits/2026-12-10-baseline.md: The F-027-T05 evaluation's SchemForge rows recorded as F-001 to F-005 (12 steps, 19.5 h agent and 2.5 h owner as estimated); F-001-T01 closed, F-001-T02 is this adoption",
       "limits": "First ledger."
     }
   },
