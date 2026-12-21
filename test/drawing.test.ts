@@ -227,3 +227,27 @@ test('invalid diagram fields are named', () => {
     'parts[0].connectors: must be an array',
   ]);
 });
+
+test('a connector lists its pads left to right, each with its x', () => {
+  const board = DIAGRAM.parts[0]!;
+  const withConnector = (pads: string[]) => ({
+    ...DIAGRAM,
+    parts: [{ ...board, connectors: [{ id: 'plug', kind: 'toy-plug', side: 'front', pads }] }, DIAGRAM.parts[1]!],
+  });
+  assert.deepEqual(problemsOf(parseWiring(withConnector(['gnd', 'm1']))), [
+    'parts[0].connectors[0].pads: "m1" (x 2) is left of "gnd" (x 4.5): list pads left to right',
+  ]);
+  const noX = {
+    ...DIAGRAM,
+    parts: [
+      {
+        ...board,
+        pads: [{ id: 'm1', label: 'M1', side: 'front' }, board.pads[1]!, board.pads[2]!],
+      },
+      DIAGRAM.parts[1]!,
+    ],
+  };
+  assert.deepEqual(problemsOf(parseWiring(noX)), [
+    'parts[0].connectors[0].pads: "m1" has no x, so its place left to right is unknown',
+  ]);
+});
