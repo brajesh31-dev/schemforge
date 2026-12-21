@@ -420,8 +420,21 @@ export function parseWorkflow(input: unknown): Result<Workflow> {
 }
 
 // wiring.json (F-005-T01): the electronic parts, their pads, and the wires from pad to pad.
-export type WiringPad = { id: string; label: string };
-export type WiringPart = { id: string; name: string; pads: WiringPad[] };
+// The diagram (F-026-T01), each field optional: a pad's side of the board, its position in the part's
+// drawing (x to the right, y down, as the source draws that side), and the colour and gauge of the wire
+// soldered to it; a connector lists its pads left to right as that side is drawn.
+export type WiringSide = 'front' | 'back';
+export type WiringPad = {
+  id: string;
+  label: string;
+  side?: WiringSide;
+  x?: number;
+  y?: number;
+  wireColor?: string;
+  awg?: number;
+};
+export type WiringConnector = { id: string; kind: string; side: WiringSide; pads: string[] };
+export type WiringPart = { id: string; name: string; pads: WiringPad[]; connectors?: WiringConnector[] };
 export type WiringWire = { from: string; to: string };
 export type Wiring = { schema: 1; parts: WiringPart[]; wires: WiringWire[] };
 
@@ -441,6 +454,48 @@ const MOTOR_SIDES: Record<string, string> = { m1: 'rear right', m2: 'front right
 // A wire end: `<part id>.<pad id>`.
 const PAD_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
+function checkSide(value: Obj, path: string, problems: Problems): void {
+  if ('side' in value && value.side !== 'front' && value.side !== 'back') {
+    problems.push(`${path}side: must be "front" or "back"`);
+  }
+}
+
+// A part's connectors: each lists pads of the part, on the connector's side, in no other connector.
+function checkConnectors(connectors: unknown, path: string, padSides: Map<string, unknown>, problems: Problems): void {
+  if (!Array.isArray(connectors)) {
+    problems.push(`${path}connectors: must be an array`);
+    return;
+  }
+  const ids = new Set<string>();
+  const used = new Set<string>();
+  connectors.forEach((connector: unknown, i: number) => {
+    const at = `${path}connectors[${i}].`;
+    if (!isObject(connector)) {
+      problems.push(`${path}connectors[${i}]: must be an object`);
+      return;
+    }
+    checkKeys(connector, at, ['id', 'kind', 'side', 'pads'], [], problems);
+    checkString(connector, 'id', at, problems, SLUG);
+    checkString(connector, 'kind', at, problems);
+    checkSide(connector, at, problems);
+    checkList(connector, 'pads', at, problems, SLUG);
+    if (typeof connector.id === 'string') {
+      if (ids.has(connector.id)) problems.push(`${at}id: "${connector.id}" twice`);
+      ids.add(connector.id);
+    }
+    if (!Array.isArray(connector.pads)) return;
+    for (const pad of connector.pads) {
+      if (typeof pad !== 'string') continue;
+      if (!padSides.has(pad)) problems.push(`${at}pads: unknown pad "${pad}"`);
+      else if (padSides.get(pad) !== undefined && padSides.get(pad) !== connector.side) {
+        problems.push(`${at}pads: "${pad}" is not on the ${String(connector.side)} side`);
+      }
+      if (used.has(pad)) problems.push(`${at}pads: "${pad}" is in another connector`);
+      used.add(pad);
+    }
+  });
+}
+
 export function parseWiring(input: unknown): Result<Wiring> {
   if (!isObject(input)) return { ok: false, problems: ['wiring.json: must be an object'] };
   const problems: Problems = [];
@@ -458,7 +513,7 @@ export function parseWiring(input: unknown): Result<Wiring> {
           problems.push(`parts[${i}]: must be an object`);
           return;
         }
-        checkKeys(part, path, ['id', 'name', 'pads'], [], problems);
+        checkKeys(part, path, ['id', 'name', 'pads'], ['connectors'], problems);
         checkString(part, 'id', path, problems, SLUG);
         checkString(part, 'name', path, problems);
         if (typeof part.id === 'string') {
@@ -470,22 +525,31 @@ export function parseWiring(input: unknown): Result<Wiring> {
           problems.push(`${path}pads: must be a non-empty array`);
           return;
         }
-        const padIds = new Set<string>();
+        const padSides = new Map<string, unknown>();
         part.pads.forEach((pad: unknown, j: number) => {
           const padPath = `${path}pads[${j}].`;
           if (!isObject(pad)) {
             problems.push(`${path}pads[${j}]: must be an object`);
             return;
           }
-          checkKeys(pad, padPath, ['id', 'label'], [], problems);
+          checkKeys(pad, padPath, ['id', 'label'], ['side', 'x', 'y', 'wireColor', 'awg'], problems);
           checkString(pad, 'id', padPath, problems, SLUG);
           checkString(pad, 'label', padPath, problems);
+          checkSide(pad, padPath, problems);
+          for (const axis of ['x', 'y']) {
+            if (axis in pad && !Number.isFinite(pad[axis])) problems.push(`${padPath}${axis}: must be a number`);
+          }
+          checkString(pad, 'wireColor', padPath, problems);
+          if ('awg' in pad && !(Number.isInteger(pad.awg) && (pad.awg as number) > 0)) {
+            problems.push(`${padPath}awg: must be a whole number above 0`);
+          }
           if (typeof pad.id === 'string') {
-            if (padIds.has(pad.id)) problems.push(`${padPath}id: "${pad.id}" twice`);
-            padIds.add(pad.id);
+            if (padSides.has(pad.id)) problems.push(`${padPath}id: "${pad.id}" twice`);
+            padSides.set(pad.id, pad.side);
             if (typeof part.id === 'string') pads.add(`${part.id}.${pad.id}`);
           }
         });
+        if ('connectors' in part) checkConnectors(part.connectors, path, padSides, problems);
       });
     }
   }

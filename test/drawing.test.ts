@@ -168,3 +168,62 @@ test('across the folder: the drawing files are optional, parse, and layout stack
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// F-026-T01: the diagram fields of wiring.json.
+const DIAGRAM = {
+  ...WIRING,
+  parts: [
+    {
+      id: 'toy-board',
+      name: 'Toy board',
+      pads: [
+        { id: 'm1', label: 'M1', side: 'front', x: 2, y: 1, wireColor: 'yellow', awg: 26 },
+        { id: 'gnd', label: 'GND', side: 'front', x: 4.5, y: 1 },
+        { id: 'boot', label: 'BOOT', side: 'back' },
+      ],
+      connectors: [{ id: 'plug', kind: 'toy-plug', side: 'front', pads: ['m1', 'gnd'] }],
+    },
+    WIRING.parts[1]!,
+  ],
+};
+
+test('wiring.json takes pad sides, positions, wire colour and gauge, and connectors', () => {
+  assert.equal(parseWiring(DIAGRAM).ok, true);
+});
+
+test('invalid diagram fields are named', () => {
+  const board = DIAGRAM.parts[0]!;
+  const bad = {
+    ...DIAGRAM,
+    parts: [
+      {
+        ...board,
+        pads: [
+          { id: 'm1', label: 'M1', side: 'top', x: 'left', wireColor: '', awg: 0 },
+          { id: 'gnd', label: 'GND', side: 'front' },
+          { id: 'boot', label: 'BOOT', side: 'back' },
+        ],
+        connectors: [
+          { id: 'plug', kind: 'toy-plug', side: 'front', pads: ['m1', 'gnd'] },
+          { id: 'plug', kind: 'toy-plug', side: 'front', pads: ['gnd', 'boot', 'nope'], extra: 1 },
+        ],
+      },
+      DIAGRAM.parts[1]!,
+    ],
+  };
+  assert.deepEqual(problemsOf(parseWiring(bad)), [
+    'parts[0].pads[0].side: must be "front" or "back"',
+    'parts[0].pads[0].x: must be a number',
+    'parts[0].pads[0].wireColor: must be a non-empty string',
+    'parts[0].pads[0].awg: must be a whole number above 0',
+    'parts[0].connectors[0].pads: "m1" is not on the front side',
+    'parts[0].connectors[1].extra: unknown field',
+    'parts[0].connectors[1].id: "plug" twice',
+    'parts[0].connectors[1].pads: "gnd" is in another connector',
+    'parts[0].connectors[1].pads: "boot" is not on the front side',
+    'parts[0].connectors[1].pads: unknown pad "nope"',
+  ]);
+  assert.deepEqual(problemsOf(parseWiring({ ...DIAGRAM, parts: [{ ...board, connectors: {} }, DIAGRAM.parts[1]!] })), [
+    'parts[0].connectors: must be an array',
+  ]);
+});
