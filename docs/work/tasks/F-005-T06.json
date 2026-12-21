@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-005-T06",
+  "parent": "F-005",
+  "title": "Owner: give what the DIYFPV page lacks for AOS 5 v5.1 (title, frame motor offsets, props, battery, stack order)",
+  "goal": "The AOS 5 v5.1 blueprint has a layout.json and a complete drawing, not only the wiring",
+  "status": "planned",
+  "acceptance": [
+    "2026-12-21: the saved DIYFPV builder page (F-005-T05) holds pads, wires and parts only: no build title, no frame (so no motor positions), no props, no battery, no stack order (F-005-T01)",
+    "In a Blueprints session write: `F-005-T06: AOS 5 v5.1 motors <x>,<y> mm (forward, right of centre); props <model>; battery <model>; stack <bottom to top, e.g. esc, fc>`. Expected: the agent runs the import with --motors, adds the stack, and writes wiring.json and layout.json into voidbrain/blueprints-data's AOS 5 v5.1 version folder"
+  ],
+  "dependsOn": [
+    "F-005-T01"
+  ],
+  "resources": [
+    "docs/work/records/F-005.md"
+  ],
+  "capabilities": [
+    "owner-file"
+  ],
+  "privacy": "The owner's answers and the imported data go to voidbrain/blueprints-data, never to this public repository.",
+  "validation": [
+    "The agent's answer naming the values, recorded on F-005"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-21 (F-005-T01). Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "areas": [
+    "app"
+  ],
+  "ownerLink": "docs/work/records/F-005.md",
+  "prs": [
+    {
+      "pr": 83,
+      "note": "recorded"
+    }
+  ]
+}
