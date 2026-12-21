@@ -68,6 +68,10 @@
     },
     {
       "pr": 74
+    },
+    {
+      "pr": 81,
+      "note": "set ready after F-005-T05"
     }
   ]
 }
