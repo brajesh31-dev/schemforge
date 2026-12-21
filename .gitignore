@@ -4,6 +4,7 @@
 
 # Node
 node_modules
+.angular/
 dist/
 
 # Optional local friction measurements; never automatic telemetry.
