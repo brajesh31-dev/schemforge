@@ -7,7 +7,9 @@
   "status": "planned",
   "acceptance": [
     "2026-12-21: the saved DIYFPV builder page (F-005-T05) holds pads, wires and parts only: no build title, no frame (so no motor positions), no props, no battery, no stack order (F-005-T01)",
-    "In a Blueprints session write: `F-005-T06: AOS 5 v5.1 motors <x>,<y> mm (forward, right of centre); props <model>; battery <model>; stack <bottom to top, e.g. esc, fc>`. Expected: the agent runs the import with --motors, adds the stack, and writes wiring.json and layout.json into voidbrain/blueprints-data's AOS 5 v5.1 version folder"
+    "In a Blueprints session write: `F-005-T06: AOS 5 v5.1 motors <x>,<y> mm (forward, right of centre); props <model>; battery <model>; stack <bottom to top, e.g. esc, fc>`. Expected: the agent runs the import with --motors, adds the stack, and writes wiring.json and layout.json into voidbrain/blueprints-data's AOS 5 v5.1 version folder",
+    "Owner 2026-12-21 in chat, giving three sources: \"'/Users/…/Downloads/AOS 5 V5.1.pdf' '/Users/…/Downloads/Gremlin 1 Release 2' '/Users/…/Downloads/BF11373＆BF12000_BLITZ Mini F7 FC Wiring Diagram_20250602.pdf' (this is generic from iflight but useful for fc and esc)\" (home folder shortened here)",
+    "2026-12-21, partly answered by \"AOS 5 V5.1.pdf\" (F-001-T05): it gives the title and frame (AOS 5 v5.1) and how the stack and the battery are mounted (the stack's plates and standoffs, battery straps and pad). It gives no dimensions, so no motor offsets; no props; no battery model; and not the stack order (which board sits under which). Still for the owner: motors <x>,<y>, props, battery and stack order, in the line below"
   ],
   "dependsOn": [
     "F-005-T01"
@@ -43,6 +45,10 @@
     {
       "pr": 83,
       "note": "recorded"
+    },
+    {
+      "pr": 86,
+      "note": "owner sources 2026-12-21 recorded"
     }
   ]
 }
