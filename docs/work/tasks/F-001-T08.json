@@ -8,13 +8,13 @@
   "acceptance": [
     "Owner 2026-12-14 in chat: \"you already have AOS 5 v5.1. they are deployed in the 3 5\" drone i have. the spare parts warehouse has all. ask me if in doubt. i have a technical drawing for mounting, can upload image. no stl. not sure if really needed cos the only parts printed (stl needed) are protections in tpu.\"",
     "Owner 2026-12-14 in chat, asked whether screws, standoffs, straps and wires go in the BOM: \"should screws, standoffs, straps and wires go in the list? yes, you will get from technical drawing.\"",
-    "The image from F-001-T05 is stored in the files folder as `<sha256>.<ext>` (F-003) and referenced from AOS 5 v5.1 in voidbrain/blueprints-data; the validator passes; nothing of it enters this public repository",
+    "The image from F-001-T05 is stored in the files folder as `<sha256>.<ext>` (F-003) and referenced from AOS 5 v5.1 in brajesh31-dev/schemforge-data; the validator passes; nothing of it enters this public repository",
     "Screws, standoffs, straps and wires are read from the drawing and added as BOM rows; what the drawing does not show is listed as an owner question",
     "Assumption to check against the drawing, not confirmed by the owner: the TPU protections are the 4 motor feet, the rear tail, the GPS and buzzer covers and the camera cage bands (listed 2026-12-10); a difference is corrected in the BOM and recorded on F-001. The STL names handed over in F-001-T09 settle it (F-001-T10)",
     "Owner 2026-12-21 in chat, giving three sources: \"'/Users/…/Downloads/AOS 5 V5.1.pdf' '/Users/…/Downloads/Gremlin 1 Release 2' '/Users/…/Downloads/BF11373＆BF12000_BLITZ Mini F7 FC Wiring Diagram_20250602.pdf' (this is generic from iflight but useful for fc and esc)\" (home folder shortened here)",
     "2026-12-21: the drawing from F-001-T05 is \"AOS 5 V5.1.pdf\" (SHA-256 b82973ce…1c18e), a PDF: stored as `<sha256>.pdf`. version.json has no file field, so the reference is a line in v5.1's notes/*.md naming `sha256:<hash>` (no format change). Its parts list gives the screws, standoffs, nuts and straps for the BOM rows; it names no wires, so the wires are an owner question",
-    "2026-12-21: implemented in blueprints-data#20 (private): the PDF stored by hash, notes/mounting-drawing.md, 23 hardware rows in v5.1's BOM without owned counts, owner questions there (owned counts, wires, F-005-T06 values); closes once #20 is merged",
-    "2026-12-21, closed (claude-bp-files): blueprints-data#20 merged (train #23); the PDF is in the files folder under its hash (checked), v5.1 names it in notes/mounting-drawing.md, its BOM carries the hardware rows, and `npm run validate` prints valid on blueprints-data main. The TPU-protections assumption stays with F-001-T10. Still open for the owner, in plain words (in that note): how many of each screw, standoff and strap are in the warehouse; which wires (motor, receiver, GPS, VTX leads, and their gauge) belong in the parts list, since the drawing shows only the power cable"
+    "2026-12-21: implemented in schemforge-data#20 (private): the PDF stored by hash, notes/mounting-drawing.md, 23 hardware rows in v5.1's BOM without owned counts, owner questions there (owned counts, wires, F-005-T06 values); closes once #20 is merged",
+    "2026-12-21, closed (claude-bp-files): schemforge-data#20 merged (train #23); the PDF is in the files folder under its hash (checked), v5.1 names it in notes/mounting-drawing.md, its BOM carries the hardware rows, and `npm run validate` prints valid on schemforge-data main. The TPU-protections assumption stays with F-001-T10. Still open for the owner, in plain words (in that note): how many of each screw, standoff and strap are in the warehouse; which wires (motor, receiver, GPS, VTX leads, and their gauge) belong in the parts list, since the drawing shows only the power cable"
   ],
   "dependsOn": [
     "F-001-T04",
@@ -26,9 +26,9 @@
   "capabilities": [
     "bounded-edit"
   ],
-  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
   "validation": [
-    "`npm run validate -- <blueprints-data checkout>` passes"
+    "`npm run validate -- <schemforge-data checkout>` passes"
   ],
   "escalation": [
     "Material scope growth or effort increase goes to the owner before adoption"
@@ -62,7 +62,7 @@
     },
     {
       "pr": 91,
-      "note": "implemented in blueprints-data, recorded"
+      "note": "implemented in schemforge-data, recorded"
     },
     {
       "pr": 95,
