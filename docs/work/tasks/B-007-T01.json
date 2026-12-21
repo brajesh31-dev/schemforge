@@ -4,10 +4,11 @@
   "parent": "B-007",
   "title": "unlinkFile re-reads the part after the approval, failing test first",
   "goal": "unlinkFile re-reads the part after the approval, failing test first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "unlinkFile re-reads the part after the approval and refuses when it changed, as uploadFile does; a test with a held approval and an upload in between keeps revision 2",
-    "2026-12-21, implemented on branch queue/q1-b192 (PR number set when NERV opens it): failing test first, then the fix; unlinkFile re-reads the part after the approval and refuses with 'changed during the approval' when it differs; test/files.test.ts passes. Closes on the merged PR's green CI"
+    "2026-12-21, implemented on branch queue/q1-b192 (PR number set when NERV opens it): failing test first, then the fix; unlinkFile re-reads the part after the approval and refuses with 'changed during the approval' when it differs; test/files.test.ts passes. Closes on the merged PR's green CI",
+    "2026-12-21, closed (derived closing, F-034-T02): #75 merged 2026-12-20 and #77 merged 2026-12-21, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
     "reviewed": "2026-12-20",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
