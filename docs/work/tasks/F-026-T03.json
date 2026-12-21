@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-026-T03",
+  "parent": "F-026",
+  "title": "Gauntlet cases for wiring_lookup in Italian and English, with the owner's two questions word for word",
+  "goal": "A later Gauntlet pack checks that the wiring questions reach wiring_lookup with the right arguments",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-21 in chat: \"wiring diagram is useful too and should be kept\"; example questions: \"mostrami le connessioni tra fc e gps\", \"l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?\", \"and more\"",
+    "Cases in Italian and English, including word for word \"mostrami le connessioni tra fc e gps\" and \"l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?\", plus a few more (another pair of parts, a connector on the back side), written for a later version of the pack in evals/gauntlet/",
+    "External need, not a dependency here: the 🤖 Gauntlet side (a pack release that takes the cases, and wiring_lookup in its tool list) is Gauntlet's own work"
+  ],
+  "dependsOn": [
+    "F-026-T02"
+  ],
+  "resources": [
+    "evals/**"
+  ],
+  "capabilities": [
+    "evaluation"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder. No DIYFPV content in Git (its terms forbid reproducing it).",
+  "validation": [
+    "npm run check:fast",
+    "npm run check:gauntlet",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-21 when the record was opened; not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "category": "evaluation",
+  "areas": [
+    "app"
+  ],
+  "prs": [
+    {
+      "pr": 84,
+      "note": "recorded"
+    }
+  ]
+}

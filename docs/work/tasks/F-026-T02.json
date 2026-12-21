@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-026-T02",
+  "parent": "F-026",
+  "title": "wiring_lookup MCP tool: connections between two parts, and a connector's pads left to right",
+  "goal": "NERV answers wiring questions from the blueprint",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-21 in chat: \"wiring diagram is useful too and should be kept\"; example questions: \"mostrami le connessioni tra fc e gps\", \"l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?\", \"and more\"",
+    "`wiring_lookup {blueprint, version?, parts?: [a, b], connector?: {part, group, side?}}`: with two parts, every wire between them pad to pad (pad labels, wire colour and gauge); with a connector, its pads in left-to-right order on the given side; parts found by id, name or category in any case; validated input and output, an unknown part or group is a tool error that lists the choices",
+    "A test across the tool and the store with invented data, and a line in the README"
+  ],
+  "dependsOn": [
+    "F-026-T01"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "mcp"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder. No DIYFPV content in Git (its terms forbid reproducing it).",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-21 when the record was opened; not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5,
+    "ownerHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "app"
+  ],
+  "prs": [
+    {
+      "pr": 84,
+      "note": "recorded"
+    }
+  ]
+}

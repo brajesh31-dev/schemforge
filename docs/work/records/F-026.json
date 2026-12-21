@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-026",
+  "kind": "feature",
+  "title": "Wiring questions answered from the blueprint: the diagram kept (pad sides, order) and a wiring_lookup tool",
+  "priority": "P3",
+  "opened": "2026-12-21",
+  "reviewed": "2026-12-21"
+}
