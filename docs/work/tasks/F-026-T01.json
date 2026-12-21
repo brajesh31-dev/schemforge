@@ -28,7 +28,7 @@
     "typescript",
     "schema-design"
   ],
-  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder. No DIYFPV content in Git (its terms forbid reproducing it).",
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder. No DIYFPV content in Git (its terms forbid reproducing it).",
   "validation": [
     "npm run check:fast",
     "npm test",
