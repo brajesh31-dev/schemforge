@@ -6,12 +6,13 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { axeReport, axeRoutes } from '../../tools/axe-routes.mjs';
 
 // The main routes (web/src/app/app.routes.ts): add a main page here when it is added there.
 const ROUTES = ['/'];
-const ROOT = new URL('../../dist/web/browser/', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../dist/web/browser/', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 let server;
 let browser;
