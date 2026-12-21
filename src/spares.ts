@@ -109,7 +109,7 @@ export async function listSpares(address: string): Promise<Map<string, number>> 
     {
       protocolVersion: '2025-06-18',
       capabilities: {},
-      clientInfo: { name: 'blueprints', version: '0.0.0' },
+      clientInfo: { name: 'schemforge', version: '0.0.0' },
     },
     signal,
   );
