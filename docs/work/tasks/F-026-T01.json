@@ -11,11 +11,11 @@
     "parseWiring validates the new fields (types, sides, unique order within a group, a wire colour and a positive gauge) with tests for valid and invalid invented data; the README format section describes them",
     "The DIYFPV import (src/diyfpv.ts, F-005-T01) fills them from the saved page; tests use an invented page of the same structure; no real DIYFPV data in Git",
     "Built on F-005-T01's branch only after #83 lands",
-    "Also folds in #83's review notes (approved at ce2a9d6, non-blocking), each with a test: src/diyfpv.ts drops a row split across two pushes silently; a wire to an unknown placement is reported as `undefined.<pad>`; a null placement or a wire end missing from or to crashes with a TypeError; the command follows a symlink in the target folder; F-005.md's log entries are out of date order"
+    "Also folds in #83's review notes (approved at ce2a9d6, non-blocking), each with a test: src/diyfpv.ts drops a row split across two pushes silently; a wire to an unknown placement is reported as `undefined.<pad>`; a null placement or a wire end missing from or to crashes with a TypeError; the command follows a symlink in the target folder; F-005.md's log entries are out of date order",
+    "2026-12-21 (coordinator, option a): F-005-T01 dropped from dependsOn: this step builds on F-005-T01's import code, on main since #83; the AOS 5 v5.1 data write stays with F-005-T01 after F-005-T06",
+    "Assumption to confirm in F-026-T04: a connector's \"left to right\" is as DIYFPV draws that side of the part (pads sorted by x on that side)"
   ],
-  "dependsOn": [
-    "F-005-T01"
-  ],
+  "dependsOn": [],
   "resources": [
     "src/**",
     "test/**",
