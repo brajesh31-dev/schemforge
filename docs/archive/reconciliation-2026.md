@@ -95,3 +95,7 @@ Kept implemented: F-003-T02 (the owner's restore drill, F-003-T03), F-003-T04 (t
 ## 2026-12-21 — merge train #82
 
 Merge train #82: #81, #80, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #87
+
+Merge train #87: #85, #86, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
