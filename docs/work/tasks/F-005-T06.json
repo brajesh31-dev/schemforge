@@ -38,5 +38,11 @@
   "areas": [
     "app"
   ],
-  "ownerLink": "docs/work/records/F-005.md"
+  "ownerLink": "docs/work/records/F-005.md",
+  "prs": [
+    {
+      "pr": 83,
+      "note": "recorded"
+    }
+  ]
 }

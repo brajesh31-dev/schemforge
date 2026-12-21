@@ -73,6 +73,10 @@
     {
       "pr": 81,
       "note": "set ready after F-005-T05"
+    },
+    {
+      "pr": 83,
+      "note": "DIYFPV import; layout from --motors"
     }
   ]
 }
