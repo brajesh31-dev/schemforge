@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { BxEmptyState } from '@voidbrain/bricks/patterns';
+import { BxEmptyState } from '@schemforge/bricks/patterns';
 
 // One blueprint's page (F-004). Empty until F-004-T01 adds the parts list, notes and files.
 @Component({
