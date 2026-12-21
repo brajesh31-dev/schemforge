@@ -7,7 +7,7 @@
   "status": "closed",
   "acceptance": [
     "CL, CD and CM over alpha, the neutral point and static margin at cruise saved as the blueprint's notes (Markdown with a table and the inputs), rerun when a version changes the planform or airfoils; the owner reads one summary line per version; full airflow simulation (CFD) stays an idea (coordinator docs/ideas)",
-    "2026-12-16, closed (closing sweep): #56 merged; polars, neutral point and static margin saved as the blueprint notes in blueprints-data#8 (merged, CI green); every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
+    "2026-12-16, closed (closing sweep): #56 merged; polars, neutral point and static margin saved as the blueprint notes in schemforge-data#8 (merged, CI green); every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [
     "F-007-T01"
@@ -41,7 +41,7 @@
     },
     {
       "pr": 56,
-      "note": "queue BL3: implemented (results in blueprints-data#8)"
+      "note": "queue BL3: implemented (results in schemforge-data#8)"
     }
   ],
   "areas": [
