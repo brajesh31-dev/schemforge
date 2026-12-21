@@ -173,6 +173,19 @@ test('purge without approval keeps the bytes; an unknown or malformed hash fails
   await assert.rejects(purgeFile(store, { sha256: 'abc' }), /not a sha256/);
 });
 
+test('a leftover temporary file is not a stored file: upload stores the bytes, purge says they are missing', async () => {
+  const { store } = setup(true);
+  const hexB = hashOf(B).slice(7);
+  writeFileSync(join(store.filesRoot, `${hexB}.stl.4242.tmp`), 'half written');
+  const result = await uploadFile(store, { part: 'bracket', name: 'bracket-v2.stl', bytes: B });
+  assert.deepEqual(result, { sha256: hashOf(B), revision: 2 });
+  assert.deepEqual(readFileSync(join(store.filesRoot, `${hexB}.stl`)), B);
+
+  const hexC = hashOf(Buffer.from('invented bytes C')).slice(7);
+  writeFileSync(join(store.filesRoot, `${hexC}.stl.4242.tmp`), 'half written');
+  await assert.rejects(purgeFile(store, { sha256: `sha256:${hexC}` }), /not in the files folder/);
+});
+
 test('a part id is checked before it becomes a path', async () => {
   const { store, cards } = setup(true);
   await assert.rejects(uploadFile(store, { part: '../../x', name: 'x.stl', bytes: B }), /not a part id/);

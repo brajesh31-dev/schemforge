@@ -91,7 +91,8 @@ function hexOf(sha256: string): string {
 // The stored name of a hash, or undefined when its bytes are not in the folder.
 function storedName(store: Store, hex: string): string | undefined {
   if (!existsSync(store.filesRoot)) return undefined;
-  return readdirSync(store.filesRoot).find((entry) => entry.startsWith(`${hex}.`));
+  // Only `<hex>.<plain ext>`: a leftover `<hex>.<ext>.<pid>.tmp` from writeAtomic is not a stored file.
+  return readdirSync(store.filesRoot).find((entry) => entry.startsWith(`${hex}.`) && EXT.test(entry.slice(65)));
 }
 
 function allParts(store: Store): (Part | string)[] {
