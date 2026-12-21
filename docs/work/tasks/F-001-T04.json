@@ -11,11 +11,11 @@
     "Owner 2026-12-14 in chat: \"AOS 5 v5.1 is https://www.aos-rc.com/designs/aos-5-v5\"",
     "Owner 2026-12-14 in chat, asked whether the 3 drones differ: \"anyway all the 3 have same fc, esc, motors, gps, props, tpu parts. same connections. same betaflight version. beeper can be vifly mini or others but can consider equal\"",
     "One shared BOM for the AOS 5 v5.1 model (same flight controller, ESC, motors, GPS, props, TPU parts, connections and Betaflight version), owned here; the agent reads the 3 drones through FPVBuddy's MCP (`list_drones`, `get_drone`, `list_spares`) or its exported fleet file only to derive and check it; the beeper is one interchangeable row (VIFLY Mini or an equivalent). The drones themselves, their state and each one's actual beeper stay FPVBuddy's (coordinator docs/ideas/blueprints.md: FPVBuddy owns builds and spares and points each build at its blueprint; fpvbuddy:F-027; Q2 on this record)",
-    "The frame's source is the URL https://www.aos-rc.com/designs/aos-5-v5, recorded as a link only; its page content is not fetched or copied into blueprints-data",
+    "The frame's source is the URL https://www.aos-rc.com/designs/aos-5-v5, recorded as a link only; its page content is not fetched or copied into schemforge-data",
     "The only printed parts are TPU protections; they are entered as `printed` parts with material TPU and no STL (the owner has none); the frame and the bought parts are BOM rows without files",
-    "The agent enters it in voidbrain/blueprints-data (version `5.1`, `draft` until the owner confirms the BOM) and the validator passes",
+    "The agent enters it in brajesh31-dev/schemforge-data (version `5.1`, `draft` until the owner confirms the BOM) and the validator passes",
     "Nothing of it enters this public repository",
-    "2026-12-16, closed (closing sweep): #36 merged (revisions with no files) and blueprints-data#5 merged (AOS 5 v5.1 draft BOM, version 5.1; blueprints-data CI green, F-001-T07 validator); nothing of the BOM is in this public repository; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
+    "2026-12-16, closed (closing sweep): #36 merged (revisions with no files) and schemforge-data#5 merged (AOS 5 v5.1 draft BOM, version 5.1; schemforge-data CI green, F-001-T07 validator); nothing of the BOM is in this public repository; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
   ],
   "dependsOn": [
     "F-001-T03"
@@ -30,7 +30,7 @@
     "schema-design",
     "mcp"
   ],
-  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
   "validation": [
     "npm run check:fast",
     "npm test",
@@ -38,7 +38,7 @@
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner",
-    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
   ],
   "effort": {
     "size": "small",
@@ -72,7 +72,7 @@
     },
     {
       "pr": 36,
-      "note": "files may be empty; AOS 5 v5.1 BOM data in blueprints-data#5"
+      "note": "files may be empty; AOS 5 v5.1 BOM data in schemforge-data#5"
     }
   ]
 }
