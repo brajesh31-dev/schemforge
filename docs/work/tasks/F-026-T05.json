@@ -4,13 +4,14 @@
   "parent": "F-026",
   "title": "Store the iFlight Blitz Mini F7 wiring diagram by hash and record the FC and ESC pad groups and their order it shows, for the wiring answers",
   "goal": "Pad-order and wiring answers can cite the maker's diagram, not only the DIYFPV page",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-21 in chat, with the wiring diagram file: \"(this is generic from iflight but useful for fc and esc)\"",
     "The PDF (one page: the Blitz Mini F722 FC with the Blitz E55 ESC, pad labels and example wiring of VTX, receivers, GPS, buzzer and ESC) is stored as `<sha256>.pdf` in the files folder (F-003-T01) and named by `sha256:<hash>` in a note of AOS 5 v5.1 in voidbrain/blueprints-data",
     "That note lists, from the diagram, the FC's and the ESC's pad groups with their pads in order, marked as read from the F722 diagram; it compares the diagram's boards with v5.1's own FC and ESC (BOM) and names each difference; the owner said it is generic, so a pad order differing from the DIYFPV page is an owner question, never silently preferred",
     "Nothing of the diagram (images, text, pad lists) enters this public repository",
-    "2026-12-21: implemented in blueprints-data#22 (private): the PDF stored by hash and a v5.1 note with the FC and ESC pad groups; the diagram's boards differ in name from v5.1's BOM, an owner question there; closes once #22 is merged"
+    "2026-12-21: implemented in blueprints-data#22 (private): the PDF stored by hash and a v5.1 note with the FC and ESC pad groups; the diagram's boards differ in name from v5.1's BOM, an owner question there; closes once #22 is merged",
+    "2026-12-21 (claude-bp-files): blueprints-data#22 merged (train #23); the PDF is in the files folder under its hash (checked) and the validator passes on blueprints-data main. Follow-up in blueprints-data#24 (private): the FC's and ESC's pads also in wiring.json's connector format (F-026-T01, every connector pad with its x, left to right; checked with parseWiring), stating which drawing is front and back and that left is the page's left in that drawing, as each plug's label box prints it. The diagram draws the FC's ESC plug a second time turned 90 degrees, in the reverse order, so which view \"left\" means is for the owner in F-026-T04. Closes once #24 is merged"
   ],
   "dependsOn": [
     "F-003-T01"
@@ -26,7 +27,8 @@
     "`npm run validate -- <blueprints-data checkout>` passes"
   ],
   "escalation": [
-    "A pad order that contradicts the DIYFPV page goes to the owner"
+    "A pad order that contradicts the DIYFPV page goes to the owner",
+    "Owner questions, open, in plain words: is the FC on your AOS 5 drones (the parts list says Blitz Mini F7 v1.2) the same board as this diagram's Blitz Mini F722? Is the ESC's plug (E55S on the list) wired the same as the diagram's E55 G1?"
   ],
   "effort": {
     "size": "small",
