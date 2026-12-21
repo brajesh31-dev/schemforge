@@ -193,7 +193,7 @@ export function aeroNote(args: {
     '',
     `<!-- aero inputs ${hash} -->`,
     '',
-    'Written by `node src/aero-cli.ts <version folder>` (voidbrain/Blueprints, F-007-T02) from `../aero/`. Do not edit:',
+    'Written by `node src/aero-cli.ts <version folder>` (brajesh31-dev/schemforge, F-007-T02) from `../aero/`. Do not edit:',
     'rerun it when a file in `aero/` changes (planform, airfoils or inputs); the validator fails until then.',
     '',
     `**Summary:** ${summaryLine(inputs, reference, cruise)}`,
