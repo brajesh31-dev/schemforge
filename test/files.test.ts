@@ -173,6 +173,19 @@ test('purge without approval keeps the bytes; an unknown or malformed hash fails
   await assert.rejects(purgeFile(store, { sha256: 'abc' }), /not a sha256/);
 });
 
+test('a leftover temporary file is not a stored file: upload stores the bytes, purge says they are missing', async () => {
+  const { store } = setup(true);
+  const hexB = hashOf(B).slice(7);
+  writeFileSync(join(store.filesRoot, `${hexB}.stl.4242.tmp`), 'half written');
+  const result = await uploadFile(store, { part: 'bracket', name: 'bracket-v2.stl', bytes: B });
+  assert.deepEqual(result, { sha256: hashOf(B), revision: 2 });
+  assert.deepEqual(readFileSync(join(store.filesRoot, `${hexB}.stl`)), B);
+
+  const hexC = hashOf(Buffer.from('invented bytes C')).slice(7);
+  writeFileSync(join(store.filesRoot, `${hexC}.stl.4242.tmp`), 'half written');
+  await assert.rejects(purgeFile(store, { sha256: `sha256:${hexC}` }), /not in the files folder/);
+});
+
 test('a part id is checked before it becomes a path', async () => {
   const { store, cards } = setup(true);
   await assert.rejects(uploadFile(store, { part: '../../x', name: 'x.stl', bytes: B }), /not a part id/);
@@ -205,6 +218,26 @@ test('a part changed while the card was open is not overwritten', async () => {
   };
   await assert.rejects(uploadFile(store, { part: 'bracket', name: 'b.stl', bytes: B }), /changed during the approval/);
   assert.equal(JSON.parse(readFileSync(path, 'utf8')).revisions.length, 2);
+});
+
+test('an unlink whose card was held open while an upload added a revision keeps revision 2', async () => {
+  const { store } = setup(true);
+  const path = join(store.dataRoot, 'parts', 'bracket', 'part.json');
+  const part = JSON.parse(readFileSync(path, 'utf8'));
+  part.revisions[0].files.push({ sha256: hashOf(B), name: 'extra.stl' });
+  writeFileSync(path, JSON.stringify(part));
+  const uploader: Store = { ...store, approve: async () => true };
+  store.approve = async () => {
+    await uploadFile(uploader, { part: 'bracket', name: 'c.stl', bytes: Buffer.from('invented bytes C') });
+    return true;
+  };
+  await assert.rejects(
+    unlinkFile(store, { part: 'bracket', revision: 1, sha256: hashOf(B) }),
+    /changed during the approval/,
+  );
+  const after = JSON.parse(readFileSync(path, 'utf8'));
+  assert.equal(after.revisions.length, 2);
+  assert.equal(after.revisions[0].files.length, 2);
 });
 
 test('a purge card lists an unreadable part instead of failing', async () => {
