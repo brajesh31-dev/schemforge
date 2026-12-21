@@ -58,6 +58,10 @@
     {
       "pr": 91,
       "note": "implemented in blueprints-data, recorded"
+    },
+    {
+      "pr": 95,
+      "note": "implemented, recorded; blueprints-data#24"
     }
   ]
 }
