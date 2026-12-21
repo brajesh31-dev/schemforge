@@ -40,7 +40,7 @@ export type PartFileInfo = PartInfo & {
 // stdio line a client can hold.
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
-function readJson<T>(file: string, parse: (input: unknown) => Result<T>): T {
+export function readJson<T>(file: string, parse: (input: unknown) => Result<T>): T {
   if (!existsSync(file)) throw new ToolError(`missing data file: ${file}`);
   let json: unknown;
   try {
@@ -70,7 +70,7 @@ export function checkInput(input: unknown, allowed: string[]): Record<string, un
   return input as Record<string, unknown>;
 }
 
-function pickVersion(root: string, blueprint: string, wanted: string | undefined): string {
+export function pickVersion(root: string, blueprint: string, wanted: string | undefined): string {
   const base = join(root, 'blueprints', blueprint);
   if (!existsSync(join(base, 'blueprint.json'))) throw new ToolError(`unknown blueprint "${blueprint}"`);
   if (wanted) {

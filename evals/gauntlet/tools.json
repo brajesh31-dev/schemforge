@@ -81,6 +81,52 @@
       }
     },
     {
+      "name": "wiring_lookup",
+      "description": "A version's wiring. between: the wires joining two parts, pad to pad (labels, wire colour and gauge), each read from the first part to the second. connectorsOf: a part's connectors with their pads left to right as that side (front or back) is drawn, and what each pad is wired to; connector keeps one of them; a part with no connector there comes back under withoutConnector, its pads in an unknown order (never read a left-to-right place from it). Parts by id, name or category (motor for motor-1 to motor-4), any case.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          },
+          "between": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two part names, for example [\"fc\", \"gps\"]"
+          },
+          "connectorsOf": {
+            "type": "string",
+            "description": "A part name, for example \"fc\""
+          },
+          "connector": {
+            "type": "string",
+            "description": "Only with connectorsOf: one connector id, for example \"connector-1\""
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back"
+            ],
+            "description": "Only with connectorsOf; both sides when omitted"
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "upload_file",
       "description": "Adds a file as a part's next revision, stored by SHA-256 and never overwriting one. Needs the owner's approval card.",
       "inputSchema": {

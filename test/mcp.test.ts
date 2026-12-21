@@ -73,11 +73,20 @@ async function call(root: string, name: string, args: unknown) {
   };
 }
 
-test('tools/list offers the three read tools and the four write tools (F-003-T06); initialize answers; a notification gets no reply', async () => {
+test('tools/list offers the four read tools (wiring_lookup: F-026-T02) and the four write tools (F-003-T06); initialize answers; a notification gets no reply', async () => {
   const list = await handleMessage('/x', '/y', '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
   assert.deepEqual(
     (list?.result as { tools: { name: string }[] }).tools.map((t) => t.name),
-    ['blueprint_lookup', 'bom_check', 'part_file', 'upload_file', 'unlink_file', 'purge_file', 'revise_model'],
+    [
+      'blueprint_lookup',
+      'bom_check',
+      'part_file',
+      'wiring_lookup',
+      'upload_file',
+      'unlink_file',
+      'purge_file',
+      'revise_model',
+    ],
   );
   assert.ok((await handleMessage('/x', '/y', '{"jsonrpc":"2.0","id":2,"method":"initialize"}'))?.result);
   assert.equal(await handleMessage('/x', '/y', '{"jsonrpc":"2.0","method":"notifications/initialized"}'), undefined);

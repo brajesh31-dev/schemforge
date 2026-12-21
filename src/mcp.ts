@@ -1,5 +1,5 @@
 // MCP server over stdio (F-002-T01): newline-delimited JSON-RPC 2.0 with `initialize`, `tools/list` and
-// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02), `part_file` and the write tools of mcp-writes.ts (F-003-T06).
+// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02), `part_file`, `wiring_lookup` (F-026-T02) and the write tools of mcp-writes.ts (F-003-T06).
 // Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`; BLUEPRINTS_PYTHON names the interpreter
 // revise_model runs a model with. Replies may come out of order (bom_check
 // waits on FPVBuddy); JSON-RPC matches them by id.
@@ -9,6 +9,7 @@ import { bomCheck } from './bom.ts';
 import { runModelScript, type RunModel } from './files.ts';
 import { callWrite, WRITE_NAMES, WRITE_TOOLS } from './mcp-writes.ts';
 import { blueprintLookup, partFile, ToolError } from './store.ts';
+import { wiringLookup } from './wiring.ts';
 
 // What the server reaches outside its folders: FPVBuddy's MCP address, for bom_check, and the model runner, for
 // revise_model.
@@ -57,6 +58,36 @@ export const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'wiring_lookup',
+    description:
+      "A version's wiring. between: the wires joining two parts, pad to pad (labels, wire colour and gauge), each read from the first part to the second. connectorsOf: a part's connectors with their pads left to right as that side (front or back) is drawn, and what each pad is wired to; connector keeps one of them; a part with no connector there comes back under withoutConnector, its pads in an unknown order (never read a left-to-right place from it). Parts by id, name or category (motor for motor-1 to motor-4), any case.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...TARGET,
+        between: {
+          type: 'array',
+          items: { type: 'string' },
+          minItems: 2,
+          maxItems: 2,
+          description: 'Two part names, for example ["fc", "gps"]',
+        },
+        connectorsOf: { type: 'string', description: 'A part name, for example "fc"' },
+        connector: {
+          type: 'string',
+          description: 'Only with connectorsOf: one connector id, for example "connector-1"',
+        },
+        side: {
+          type: 'string',
+          enum: ['front', 'back'],
+          description: 'Only with connectorsOf; both sides when omitted',
+        },
+      },
+      required: ['blueprint'],
+      additionalProperties: false,
+    },
+  },
   ...WRITE_TOOLS,
 ];
 
@@ -73,7 +104,9 @@ async function callTool(root: string, filesRoot: string, links: Links, args: unk
         ? blueprintLookup(root, args ?? {})
         : name === 'bom_check'
           ? await bomCheck(root, links.fpvbuddy, args ?? {})
-          : partFile(root, filesRoot, args ?? {});
+          : name === 'wiring_lookup'
+            ? wiringLookup(root, args ?? {})
+            : partFile(root, filesRoot, args ?? {});
     return { content: [{ type: 'text', text: JSON.stringify(output) }], structuredContent: output };
   } catch (error) {
     if (!(error instanceof ToolError)) throw error;
