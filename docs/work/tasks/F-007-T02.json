@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-007-T02",
+  "parent": "F-007",
+  "title": "Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version",
+  "goal": "Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version",
+  "status": "closed",
+  "acceptance": [
+    "CL, CD and CM over alpha, the neutral point and static margin at cruise saved as the blueprint's notes (Markdown with a table and the inputs), rerun when a version changes the planform or airfoils; the owner reads one summary line per version; full airflow simulation (CFD) stays an idea (coordinator docs/ideas)",
+    "2026-12-16, closed (closing sweep): #56 merged; polars, neutral point and static margin saved as the blueprint notes in schemforge-data#8 (merged, CI green); every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
+  ],
+  "dependsOn": [
+    "F-007-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0
+  },
+  "category": "research",
+  "prs": [
+    {
+      "pr": 3,
+      "note": "recorded"
+    },
+    {
+      "pr": 56,
+      "note": "queue BL3: implemented (results in schemforge-data#8)"
+    }
+  ],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}

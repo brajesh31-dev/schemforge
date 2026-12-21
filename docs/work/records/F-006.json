@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-006",
+  "kind": "feature",
+  "title": "Code CAD: parametric part models written as code, exported for printing",
+  "priority": "P3",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-005",
+  "kind": "feature",
+  "title": "Wiring and top view: wiring.json, layout.json, the DIYFPV import and the blueprint_drawing tool",
+  "priority": "P3",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-004",
+  "kind": "feature",
+  "title": "The blueprint page: BOM editing, Markdown notes, drop zone and 3D preview from Bricks",
+  "priority": "P3",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

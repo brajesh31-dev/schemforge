@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "F-003-T04",
+  "parent": "F-003",
+  "title": "Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded",
+  "goal": "The owner only loads a checked job; the agent writes it",
+  "status": "implemented",
+  "acceptance": [
+    "Found 2026-12-14 stewarding F-003-T02: the copy command exists, but a job cannot install a launchd job on the Mac or choose the off-host folder",
+    "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\". Decided 2026-12-14: the off-host folder is `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (shared pattern `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/<repo>/`, one folder per repository: grover:F-026-T03, fpvbuddy:F-016-T02)",
+    "Not encrypted (decided 2026-12-14): the files folder holds part files (STL, 3MF, STEP, DXF, PDFs, photos of drone parts), no personal data, secrets or tokens; iCloud Drive encrypts in transit and at rest, and every copy is checked by the hash in its name. A file that is private would change this",
+    "The agent writes ~/Library/LaunchAgents/io.brajesh31-dev.schemforge-backup.plist from README.md, \"The nightly copy and the restore drill\", with the checkout, the files folder the MCP server is started with (if none is set yet, the agent picks one and records it on F-003) and the iCloud folder above filled in; `plutil -lint ~/Library/LaunchAgents/io.brajesh31-dev.schemforge-backup.plist` prints `OK`; the agent does not load it (F-003-T05)",
+    "README.md, \"The nightly copy and the restore drill\", names the iCloud folder and the steps F-003-T04 (agent) and F-003-T05 (owner)",
+    "Found 2026-12-15 (restore-drill screen): the plist this step records as written is not on the Mac, and the files folder does not exist; B-003-T01 writes them with proof",
+    "2026-12-16, kept implemented (closing sweep): the plist and the files folder are still not on the Mac (found 2026-12-15); B-003-T01 (planned) writes them with proof",
+    "2026-12-21, kept implemented (closing sweep): the plist is still not in ~/Library/LaunchAgents (checked 2026-12-21); B-003-T01 (planned) writes it with proof"
+  ],
+  "dependsOn": [
+    "F-003-T02"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "mcp"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Re-estimated 2026-12-14 (owner answered \"iCloud Drive\"): writing and linting one plist moved to the agent; the owner keeps the load (F-003-T05). Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.25,
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25
+  },
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "category": "code",
+  "prs": [
+    {
+      "pr": 30,
+      "note": "owner answers 2026-12-14 recorded"
+    },
+    {
+      "pr": 42,
+      "note": "implemented: job written and linted, not loaded"
+    },
+    {
+      "pr": 69,
+      "note": "closing sweep 2026-12-16"
+    },
+    {
+      "pr": 79,
+      "note": "closing sweep 2026-12-21"
+    }
+  ],
+  "relates": [
+    {
+      "step": "F-003-T02",
+      "kind": "distinct",
+      "why": "F-003-T02 built the copy command; this step writes the job that runs it nightly."
+    },
+    {
+      "step": "F-003-T05",
+      "kind": "distinct",
+      "why": "One actor per step: the agent writes the job; the owner turns on iCloud Drive and loads it."
+    }
+  ]
+}

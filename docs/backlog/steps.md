@@ -1,0 +1,36 @@
+# Steps and feature plans
+
+Read before you plan a feature or add, start or close a step. Part of the [backlog rules](../BACKLOG-RULES.md).
+
+Moved to [upfront feature plans](feature-plans.md): "Optional upfront feature plans".
+
+## Overlapping steps
+
+- `npm run new -- record|step` shows the 3 nearest open steps when it writes a step, and `npm run check:overlap` shows them again for each step a branch adds or rewords (title, goal or acceptance; a status or PR edit is not a rewording). Read them before going on: a duplicate written in other words is usually among them, though its words differ (F-129, measured 2026-12-07).
+- When one repeats or touches the new step, say so on either step with `relates`: `overlaps` (merge them, or say which part each keeps), `supersedes` (close or rewrite the older step in the same change; `check:overlap` fails while it stays open), `contradicts` (a Decision for the owner) or `distinct` (why they stay apart).
+- `check:overlap` fails, in CI too, only on a near-copy (TF-IDF similarity at or above `overlap.threshold` in `.harness.json`, default 0.6) that no `relates` note settles, and on a `supersedes` whose older step is still open. `--all` lists every near-copy in the backlog. Steps written from one template about different records ("Record the evidence of F-007-T05") are not compared; so two that each cite only a different record or PR are not either: read the neighbours. The check needs the base branch fetched (CI: `fetch-depth: 0`); without it, it warns and passes.
+- Across repositories the solution coordinator's cross-project audit looks ([backlog review](review.md), "Overlapping plans").
+
+## Owner steps and the steps table
+
+- A step that needs the owner says what it asks in its task file, `effort.ownerKind`: `procedure` or `decision` (one actor per step, below).
+- While such a step is ready (planned or ready, every prerequisite step verified or closed) its record shows 🧑‍🔧 (procedure) or 🤔 (decision) in that cell even when the record's own cue is No, so a record an agent can advance still lists what waits on the owner; the line keeps 💻 and the record stays among the agent candidates of the work queue.
+- A step that still waits (on another step, or on a `notBefore` date ahead) marks the cell with ⏳ before its face, ⏳ 🧑‍🔧 or ⏳ 🤔 (12.9.0, B-156); a ready step of the same kind wins the cell, and so does the record's own cue when it names that kind.
+- The steps table shows the same faces per step in its Who cell (one column since 8.11.0; Procedure and Decision columns in 8.8.0), each linked to the step's `ownerLink`: the repository page (path from the repository root, optional `#anchor`) or https link with the copy-paste procedure or the decision's options. Every owner step whose turn it is (planned or ready with its prerequisites verified or closed, or implemented while owner hours remain) needs its `ownerLink`: `check:work` fails without it, so the PR that finishes the last prerequisite also writes the page.
+- One actor per step (8.10.0): a step is agent work (no `ownerKind`), an owner procedure or an owner decision, never two of them; split mixed work into consecutive steps (for example 🧑‍🔧 run the acceptance, then 🤖 record the evidence) so the order is visible, and give no new step `ownerKind: "both"`.
+- The record summary gains an Agent cell before Procedures and Decisions: 🤖 a planned or ready step with agent work can start now, or an implemented step the agent still verifies (agent hours left or no owner hours owed; 8.16.1), ⏳ such steps all wait, — none (shown with feature plans only).
+- Steps are listed in the order work can happen (8.11.0): those that can move now, then waiting steps, each below every prerequisite it has in the record, then verified and closed steps; each row has an anchor, and the Depends on / Unlocks cells link to the step's row.
+- Each open step shows its open prerequisites (Depends on) and the open steps that wait on it (Unlocks), in this record or another, linked to their rows; verified and closed steps are left out, and the two columns appear only when some open step of the record has one (10.1.0). A blocker belongs in the waiting step's `dependsOn`, not only in prose: `check:work` warns when a record's newest Next action entry (the one with the latest date, written `YYYY-MM-DD:`, `**YYYY-MM-DD:**` or `YYYY-MM-DD —`) or its Check names another active record or one of its steps in a sentence with waiting words (wait/waits/waited/waiting on or for, blocked by or on, depends on, until, needs, requires; not with "no longer") and none of its open steps depends on a step of that record.
+- The Who cell marks steps with agent work (🤖, ⏳ 🤖 while the step waits): every step without `ownerKind`, and an owner step with agent hours too (set `effort.agentHours`, or it shows only its owner face).
+- Once a step is implemented, its Who cell names who the remaining work waits on (8.16.0): the owner's face while `ownerHours` remain (🧑 when the step names no `ownerKind`; prefer setting it; planned and ready steps keep their faces), 🤖 while agent hours remain or nobody else is owed. The baseline no longer marks agent work then.
+- Optional step fields (`runner`, `areas`, `category`, `marks`, `proposals`, `notBefore`): [step fields](step-fields.md), "Optional step fields" (F-133).
+- Verified and closed steps leave the steps table for a collapsed `Done steps (n)` table below it (8.16.0); the total row still counts every step.
+- An owner step whose prerequisites are not all verified or closed is not the owner's turn yet: it shows ⏳ before its face in the Who cell and the steps it waits on in its Depends on cell (every open prerequisite, in the record or another, linked to its row), and gets its face once it is (8.9.0).
+- Every owner step whose turn it is has a page; `check:work` lists those without, and lists open steps whose turn it is with `ownerHours > 0` and no `ownerKind` so they are classified or split.
+- A waiting step's page is written by the step that makes it runnable, never ahead of the code.
+
+## Optional explicit tasks and source-owned records
+
+Projects that adopt `workItems.enabled` follow [parallel work](../agents/parallel-work.md): stable parent B-/F- outcomes, one source file per active record, a generated current-status ledger and independently reviewable child tasks. The parent retains status/acceptance ownership; task completion or a claim never clears a human cue, verifies an outcome or grants permission. Non-adopters retain the ordinary ledger/record-aware merge procedure ([pull requests](../agents/pull-requests.md)). Adopters resolve conflicting source records/layout without losing either side, regenerate the ledger/recap/dependencies/queue/roadmap, then run their existing checks. Published archives remain unchanged. Model suitability requires capability/evaluation evidence, not model-size rankings.
+
+With records kept as JSON ([records](records.md), "Records kept as JSON") the steps are the only source of a record's size, effort, remaining hours, depends on and unlocks, owner cue and open or implemented state: add or change a step and the record follows, with no record field or prose "Estimates:" line to edit. A blocker that is a step's prerequisite goes in that step's `dependsOn`, not in the record's prose.

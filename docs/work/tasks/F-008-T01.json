@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-008-T01",
+  "parent": "F-008",
+  "title": "A part's process (printed or milled): a milled revision names its cut file by hash; machine, tool and milling profiles as schemforge-data's data",
+  "goal": "A part's process (printed or milled): a milled revision names its cut file by hash; machine, tool and milling profiles as schemforge-data's data",
+  "status": "implemented",
+  "acceptance": [
+    "F-008-T01 a part says how it is made (printed or milled); a milled part's revision names its cut file (DXF or SVG) by hash; the machine and tool profiles and the milling workflow are data in schemforge-data; T02 the owner OKs each file moved from ~/Projects/cnc; T03 a code-CAD plate (F-006) exports its DXF with the drill and cut steps named from the workflow",
+    "2026-12-14, kept implemented (closing sweep): its acceptance spans T02 (owner OKs each file moved) and T03; not proven by the PR alone",
+    "2026-12-16, kept implemented (closing sweep): its acceptance still spans F-008-T02 (the owner OKs each file moved) and F-008-T03",
+    "2026-12-21, kept implemented (closing sweep): its acceptance still spans F-008-T02 (planned: the owner OKs each file moved)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 26,
+      "note": "implemented; started by a NERV API job, reworked by a steward"
+    },
+    {
+      "pr": 69,
+      "note": "closing sweep 2026-12-16"
+    },
+    {
+      "pr": 79,
+      "note": "closing sweep 2026-12-21"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

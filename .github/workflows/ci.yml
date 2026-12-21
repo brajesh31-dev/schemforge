@@ -1,0 +1,182 @@
+name: CI
+
+# Every pull request and push to main: the harness checks, lint, unit tests with coverage, type check.
+# Node 24 runs the TypeScript sources directly: no build step for src/. The page (web/, F-004-T06) builds with the
+# Angular CLI, runs its Vitest specs and an axe pass on the build in the runner's Chrome.
+# tools/ci-status.mjs reads this workflow by its name (CI); keep it.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a PR cancels its older run (F-149-T02); a push to main, a tag or a release run gets a group of its
+# own (its run id), so it is never cancelled nor left pending behind another.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # check:freshness compares the backlog's commit with main and lists merged branches
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Gauntlet pack validates against the pinned gauntlet-protocol (F-002-T03)
+        run: npm run check:gauntlet
+
+      # Known vulnerabilities in production dependencies: warn by default, `audit.dependencies` in .harness.json (F-106).
+      - run: npm run deps:audit
+
+      # SBOM for every stack: docs/apply/write-ci.md, "SBOM" (F-108-T06).
+      - name: Generate CycloneDX SBOM
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+
+      - name: Upload CycloneDX SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-sbom
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Optional integration recommendation metadata
+        run: npm run check:integrations
+
+      - name: Optional source-owned records and explicit tasks
+        # B-167: gh lists the open PRs, so a record or step ID another open PR adds is refused (public repositories; a
+        # private one needs pull-requests: read, else the comparison is skipped)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Before every step that reads docs/BACKLOG.md: with built views (unset or "built") it writes the fresh ledger (F-096, F-140).
+        run: |
+          if test -f tools/work-items.mjs; then
+            node tools/work-items.mjs check
+          fi
+
+      - name: Which backlog views
+        id: views
+        run: echo "built=$(node -p "const w = require('./.harness.json').workItems; Boolean(w?.enabled && (w.views ?? 'built') === 'built')")" >> "$GITHUB_OUTPUT"
+
+      - name: Built backlog views, attached to the run (F-096)
+        if: steps.views.outputs.built == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backlog-views
+          path: docs/BACKLOG.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Required maintenance evidence
+        run: node tools/maintenance.mjs check
+
+      - name: Scope-aware audit evidence
+        run: node tools/check-audits.mjs --github
+
+      - name: Safety rules in AGENTS, procedures on demand
+        run: npm run check:rules
+      - name: Rule load budgets (warnings only)
+        run: npm run check:rule-load
+
+      - name: Backlog records and layout
+        run: npm run check:backlog
+
+      - name: Steps added or reworded are not near-copies of open steps (F-129)
+        run: npm run check:overlap
+
+      - name: The PR names itself in a record (skips pushes and bots)
+        run: npm run check:pr-record
+
+      - name: No merge conflict markers in tracked files
+        run: npm run check:conflict-markers
+
+      - name: Archive blocks and closure index (F-135, B-160)
+        run: npm run check:archive-recap
+
+      - name: Harness template, for the release check below
+        # check-harness compares this project with the template's release tags; the template is public, so no token.
+        run: |
+          repo=$(node -p "require('./.harness.json').template?.repo ?? ''")
+          if [ -n "$repo" ]; then
+            git clone --quiet "$repo" "$RUNNER_TEMP/project-harness" ||
+              echo "::warning title=Harness template::Could not clone $repo: template release check skipped."
+          fi
+
+      - name: Impact map page matches the rows
+        run: node tools/impact-map.mjs && git diff --exit-code -- docs/agents/impact-map.md
+
+      - name: Freshness, template release and required review evidence
+        env:
+          HARNESS_HOME: ${{ runner.temp }}/project-harness
+        run: npm run check:freshness -- --github
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatter check, and that formatter and linter are enforced
+        run: npm run format:check && npm run check:tooling
+
+      - name: Test, with coverage
+        # lcov-summary adds every source file no test loaded at 0 %, instead of leaving it out
+        run: npm run test:coverage
+
+      - name: Code coverage table (optional enforcement)
+        run: node tools/coverage-table.mjs --check --github
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Stack conventions and unused exports
+        run: npm run check:conventions
+
+      - name: Page build (web/, F-004-T06)
+        run: npm run build:web
+
+      - name: Page unit tests (Vitest)
+        run: npm run test:web
+
+      - name: Accessibility (axe) on the page build, in the runner's Chrome
+        run: npm run test:axe
+
+      - name: Optional backlog dependency validation
+        run: |
+          if test -f tools/backlog-dependencies.mjs; then
+            node tools/backlog-dependencies.mjs --check
+          fi
+
+      - name: Optional backlog work-queue validation
+        run: |
+          if test -f tools/backlog-queue.mjs; then
+            node tools/backlog-queue.mjs --check
+          fi
+
+  cad:
+    # F-006-T03: runs examples/bracket.py with build123d and checks the STL and 3MF against the parameters; F-008-T03 the
+    # plate's DXF.
+    # Python 3.13: build123d's OCP wheels do not exist for 3.15 yet.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - run: pip install build123d==0.14.0
+
+      - run: python examples/check_bracket.py
+
+      # F-008-T03: the milled carbon plate's DXF against its parameters and the milling workflow's drills and end mill.
+      - run: python examples/check_plate.py

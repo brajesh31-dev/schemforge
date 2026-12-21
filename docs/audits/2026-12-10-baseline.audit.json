@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-10T18:15:51.000Z",
+  "baseline": "5628aacdf3c864057107a108c466cba9b77b3993",
+  "report": "docs/audits/2026-12-10-baseline.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-10-baseline.md: The empty entry point src/index.ts (exports nothing), package.json, tsconfig.json and eslint.config.mjs: read in full",
+      "limits": "No product code yet."
+    },
+    "logic": {
+      "result": "not-applicable",
+      "evidence": "docs/audits/2026-12-10-baseline.md: No product logic exists: the code is empty by design until F-001-T03",
+      "limits": "Reassess at the next audit after F-001-T03."
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-10-baseline.md: One node --test smoke test (test/index.test.ts) passes; coverage table docs/agents/coverage.md",
+      "limits": "No format or tool tests yet (F-001-T03 adds them)."
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-10-baseline.md: README, AGENTS, area notes, style guide and backlog rules written for SchemForge against the scaffold",
+      "limits": "Style guide defers to Bricks: SchemForge ships no UI or tokens."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-10-baseline.md: Template v12.9.2 (core): copied files byte-identical, adapted files filled, every harness check run locally",
+      "limits": "CI first runs on the first PR."
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-10-baseline.md: No secrets, no network code, no published package; AGENTS.md Privacy keeps the owner's blueprints out of this public repository",
+      "limits": "Dependency audit on warn (audit.dependencies default)."
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-10-baseline.md: No build step (Node 24 runs the TypeScript sources); CI on pull requests and pushes to main",
+      "limits": "Nothing deployed or published; branch protection and required checks are owner settings, not set."
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-10-baseline.md: The F-027-T05 evaluation's SchemForge rows recorded as F-001 to F-005 (12 steps, 19.5 h agent and 2.5 h owner as estimated); F-001-T01 closed, F-001-T02 is this adoption",
+      "limits": "First ledger."
+    }
+  },
+  "findings": []
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-017-T01",
+  "parent": "F-017",
+  "title": "Copy the changed files from v14.4.0, reconcile AGENTS and move the stamp",
+  "goal": "Copy the changed files from v14.4.0, reconcile AGENTS and move the stamp",
+  "status": "closed",
+  "acceptance": [
+    "check-harness --strict matches v14.4.0; checks and CI green",
+    "2026-12-15, implemented: 14.2.2 -> 14.4.0; check-harness --strict matches v14.4.0. Copied byte for byte from the tag: tools/check-freshness.mjs, tools/ci-status.mjs, tools/guard.mjs, tools/merge-when-green.mjs, tools/new.mjs, tools/check-conventions.mjs, docs/agents/angular.md; adapted: AGENTS.md push-guard line; no .claude/settings.json runs guard.mjs claude, so the 14.3.0 matcher change does not apply; .harness.json version moved; maintenance review recorded"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-15.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 53,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-009-T03",
+  "parent": "F-009",
+  "title": "Owner: fly the first ArduPlane mission, after the maiden flight",
+  "goal": "Owner: fly the first ArduPlane mission, after the maiden flight",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-14 in chat: \"ArduPlane, missions asap\": missions wanted as early as possible, so this step follows the maiden flight at once and no other work comes between",
+    "A first mission flight on ArduPlane (a short loop of waypoints with return to launch, flown after the maiden flight and the bench and CG checks of v0.1) and the result noted in v0.1's notes"
+  ],
+  "dependsOn": [
+    "F-009-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h owner",
+    "basis": "Estimated 2026-12-14. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 1,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 17,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "ownerLink": "docs/work/records/F-009.md#procedure-first-mission"
+}

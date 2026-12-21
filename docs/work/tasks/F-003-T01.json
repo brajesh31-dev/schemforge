@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-003-T01",
+  "parent": "F-003",
+  "title": "Files by SHA-256, never overwritten; upload and unlink write tools gated by approval; purge only on an owner card",
+  "goal": "Part files are safe from silent replacement and loss",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
+    "Files stored as `<sha256>.<ext>` in the Mac files folder; a new upload is a new hash and a new part revision (Q6a)",
+    "Upload and unlink write tools gated as actions needing approval; unlink removes only the reference",
+    "A purge of bytes only on an owner approval card listing what still refers to the file",
+    "2026-12-14, closed (closing sweep): #22 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (2 test and 2 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06"
+  ],
+  "dependsOn": [
+    "F-001-T03"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "mcp"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Closed 2026-12-14.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "category": "code",
+  "prs": [
+    {
+      "pr": 22,
+      "note": "implemented; started by a NERV API job"
+    }
+  ]
+}

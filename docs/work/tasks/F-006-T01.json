@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-006-T01",
+  "parent": "F-006",
+  "title": "A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash",
+  "goal": "A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash",
+  "status": "closed",
+  "acceptance": [
+    "F-006-T01 a part written as a parametric build123d model in the blueprint, its parameters named, exporting STL, 3MF and STEP by hash into the files folder (F-003); T02 the agent changes a parameter on request and the new revision is a new part revision (part@rev), previewed beside the old one",
+    "2026-12-14, closed (closing sweep): #3, #29 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (3 test and 3 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-14.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 3,
+      "note": "recorded"
+    },
+    {
+      "pr": 29,
+      "note": "implemented; started by a NERV API job, stewarded; the example's run is F-006-T03"
+    }
+  ],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}

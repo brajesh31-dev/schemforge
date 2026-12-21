@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-006-T04",
+  "parent": "F-006",
+  "title": "The page shows a parametric part's old and new revision side by side",
+  "goal": "The page shows a parametric part's old and new revision side by side",
+  "status": "planned",
+  "acceptance": [
+    "The page shows the old and the new revision of a changed part side by side in the Bricks 3D viewer (bricks:F-043-T02); a screenshot in the PR; split from F-006-T02 on 2026-12-14"
+  ],
+  "dependsOn": [
+    "F-006-T02",
+    "F-004-T01",
+    "bricks:F-043-T02"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1 h agent",
+    "basis": "Split out of F-006-T02 2026-12-14: its page half. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}

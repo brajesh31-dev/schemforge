@@ -1,0 +1,9 @@
+# Copied from the project harness (F-106-T03): pinned workflow actions (owner/repo@<sha> # vX.Y.Z) never move on their
+# own; this opens a weekly PR per action update. npm version updates are off; a project turns them on with an entry of
+# its own below, named in a project line.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

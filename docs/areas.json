@@ -1,0 +1,20 @@
+{
+  "areas": [
+    {
+      "id": "designs-and-mcp",
+      "title": "Designs, parts, files and MCP tools"
+    },
+    {
+      "id": "app",
+      "title": "Blueprint app: page, wiring and top views"
+    },
+    {
+      "id": "cad-and-analysis",
+      "title": "CAD and analysis: parametric models, aerodynamics"
+    },
+    {
+      "id": "maintenance",
+      "title": "Audits, tests, settings and backups"
+    }
+  ]
+}

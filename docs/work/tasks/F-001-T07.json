@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-001-T07",
+  "parent": "F-001",
+  "title": "Give schemforge-data a format and validation check in CI (JSON schema plus Prettier)",
+  "goal": "Give schemforge-data a format and validation check in CI (JSON schema plus Prettier)",
+  "status": "closed",
+  "acceptance": [
+    "Found 2026-12-14 while recording F-009-T02: brajesh31-dev/schemforge-data has no CI, and Prettier flags version.json and bom.json of gremlin-640 v0.1; no existing step covers checks on schemforge-data",
+    "schemforge-data runs, in CI, Prettier and the F-001-T03 schemas over every blueprint, version and BOM; the flagged files are fixed",
+    "2026-12-16, closed (closing sweep): schemforge-data#6 merged: Prettier and the SchemForge validator in its CI, gremlin-640 migrated; schemforge-data CI runs on main are success; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
+  ],
+  "dependsOn": [
+    "F-001-T03"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 18,
+      "note": "recorded"
+    },
+    {
+      "pr": 25,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

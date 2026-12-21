@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "F-026-T01",
+  "parent": "F-026",
+  "title": "The DIYFPV import keeps the diagram: each pad's side, position in its part and connector order; wiring schema and parseWiring extended",
+  "goal": "The wiring answers \"which pad is first from the left\" and \"on which side\", not only what joins what",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-21 in chat: \"wiring diagram is useful too and should be kept\"; example questions: \"mostrami le connessioni tra fc e gps\", \"l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?\", \"and more\"",
+    "wiring.json pads gain their side (front or back), position within the part (x, y) and, where the part groups pads in a connector or a pad group, the group id and its left-to-right order; wires keep their colour and gauge when the page gives them",
+    "parseWiring validates the new fields (types, sides, unique order within a group, a wire colour and a positive gauge) with tests for valid and invalid invented data; the README format section describes them",
+    "The DIYFPV import (src/diyfpv.ts, F-005-T01) fills them from the saved page; tests use an invented page of the same structure; no real DIYFPV data in Git",
+    "Built on F-005-T01's branch only after #83 lands",
+    "Also folds in #83's review notes (approved at ce2a9d6, non-blocking), each with a test: src/diyfpv.ts drops a row split across two pushes silently; a wire to an unknown placement is reported as `undefined.<pad>`; a null placement or a wire end missing from or to crashes with a TypeError; the command follows a symlink in the target folder; F-005.md's log entries are out of date order",
+    "2026-12-21 (coordinator, option a): F-005-T01 dropped from dependsOn: this step builds on F-005-T01's import code, on main since #83; the AOS 5 v5.1 data write stays with F-005-T01 after F-005-T06",
+    "Assumption to confirm in F-026-T04: a connector's \"left to right\" is as DIYFPV draws that side of the part (pads sorted by x on that side)",
+    "2026-12-21 (blueprints-lane): wiring.json pads take optional side, x, y, wireColor and awg, parts optional connectors [{id, kind, side, pads}], validated by parseWiring (side, numbers, gauge, unknown pads, a pad on the other side, a pad in two connectors, a connector id twice, and left to right: every connector pad has its x and none is left of the one before) with tests on invented data; README format section updated. The DIYFPV import fills them: a definition's ribbons become connector-1 on, pads sorted by x; a pad without a position is left out of its connector and named. #83's review notes, all five: pushes read as one stream (a cut row is read); a wire to an unknown placement or with an end missing is skipped and named; a placement that is not an object is refused with its number; the command refuses a symbolic link as the folder or a file to write (each with a test); F-005.md's notes put back in date order. A local run on the owner's saved page validated; its contents stay private",
+    "2026-12-21: #92 review CHANGES at 662d3927 fixed: F-005.md note order done; parseWiring enforces left to right (failing test committed first); the import no longer sorts a missing or non-number x as 0; owner-build counts removed from this record",
+    "2026-12-21, closed: #92 merged (merge 8997849) after a fresh-context review (CHANGES at 662d3927 fixed at 0065f9d); every PR check green on the final head 85d6c73 (check, cad)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/**",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "schema-design"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder. No DIYFPV content in Git (its terms forbid reproducing it).",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-21 when the record was opened; not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "ownerHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "app"
+  ],
+  "prs": [
+    {
+      "pr": 84,
+      "note": "recorded"
+    },
+    {
+      "pr": 85,
+      "note": "dependsOn: F-005-T01 dropped"
+    },
+    {
+      "pr": 88,
+      "note": "ready"
+    },
+    {
+      "pr": 92,
+      "note": "diagram kept; #83 review fixes"
+    },
+    {
+      "pr": 93,
+      "note": "closed"
+    }
+  ]
+}

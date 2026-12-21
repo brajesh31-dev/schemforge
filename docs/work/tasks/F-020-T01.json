@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-020-T01",
+  "parent": "F-020",
+  "title": "Warn on implausible aero inputs: mass against wing loading, CG against the reference chord",
+  "goal": "Warn on implausible aero inputs: mass against wing loading, CG against the reference chord",
+  "status": "closed",
+  "acceptance": [
+    "The validator or the command warns (does not fail) when the mass or the CG is outside a plausible range for the model's reference area and chord",
+    "2026-12-16, closed (closing sweep): #58 merged; test/aero.test.ts \"implausible mass or CG warns\" (warns, does not fail) and the no-warning test for plausible inputs; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 56,
+      "note": "recorded"
+    },
+    {
+      "pr": 58,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-003",
+  "kind": "feature",
+  "title": "The files folder: files by SHA-256, never overwritten, gated writes and a nightly checked copy",
+  "priority": "P3",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

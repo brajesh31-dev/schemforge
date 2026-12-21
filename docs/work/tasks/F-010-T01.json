@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-010-T01",
+  "parent": "F-010",
+  "title": "Copy the changed files from v13.2.0, carry the adapted diffs, move the stamp",
+  "goal": "Copy the changed files from v13.2.0, carry the adapted diffs, move the stamp",
+  "status": "closed",
+  "acceptance": [
+    "check-harness matches v13.2.0; CI's work-items check step has GH_TOKEN; checks and CI green",
+    "2026-12-14, implemented: 13.1.1 -> 13.2.0; check-harness matches v13.2.0. Changed: .github/workflows/backlog-views.yml .github/workflows/ci.yml docs/BACKLOG-RULES.md docs/agents/parallel-work.md docs/agents/session-start.md docs/backlog/feature-plans.md docs/backlog/records.md tools/check-backlog.mjs tools/check-freshness.mjs tools/merge-when-green.mjs tools/new.mjs tools/work-items.mjs tools/work-usage.mjs: copied files byte for byte from the tag, adapted pages carry the template diff, CI's work-items check step gets GH_TOKEN (B-167)",
+    "Closed 2026-12-14 (reconciliation sweep): merged in #12 on green CI (check-harness included)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 12,
+      "note": "Harness v13.2.0 reconcile"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

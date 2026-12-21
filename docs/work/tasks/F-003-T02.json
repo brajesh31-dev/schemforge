@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "F-003-T02",
+  "parent": "F-003",
+  "title": "Nightly copy to the off-host folders, checked by hash; restore drill",
+  "goal": "A lost Mac does not lose the part files",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
+    "A nightly copy of the files folder to the off-host folder chosen for FPVBuddy (fpvbuddy:F-016-T02, Q1b)",
+    "Every copied file checked against its hash",
+    "The owner runs one restore drill and confirms it",
+    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: the owner runs",
+    "2026-12-21, kept implemented (closing sweep): the owner restore drill (F-003-T03) is still open"
+  ],
+  "dependsOn": [
+    "F-003-T01"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "mcp"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent + 0.5 h owner",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 0.5 h moved to F-003-T03.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "category": "code",
+  "prs": [
+    {
+      "pr": 24
+    },
+    {
+      "pr": 79,
+      "note": "closing sweep 2026-12-21"
+    }
+  ]
+}

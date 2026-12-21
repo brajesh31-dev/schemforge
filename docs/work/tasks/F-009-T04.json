@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "F-009-T04",
+  "parent": "F-009",
+  "title": "Store the Gremlin 1 Release 2 STLs by hash as gremlin-640 v0.1's printed parts and link them to v0.1",
+  "goal": "The Gremlin blueprint carries the designer's printed part files",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-21 in chat, giving three sources: \"'/Users/…/Downloads/AOS 5 V5.1.pdf' '/Users/…/Downloads/Gremlin 1 Release 2' '/Users/…/Downloads/BF11373＆BF12000_BLITZ Mini F7 FC Wiring Diagram_20250602.pdf' (this is generic from iflight but useful for fc and esc)\" (home folder shortened here)",
+    "\"Gremlin 1 Release 2\" is a folder of 33 STLs (about 1.3 GB): fuselage, wing pieces, tail, canopy, motor mounts, nose cones, VTX and camera mounts, alignment tabs, a prop spacer and a VTX cooler; several are alternatives of one piece (nose cones and VTX mounts per camera and VTX)",
+    "Each STL of at most 20 MiB (20,971,520 bytes, the upload_file and part_file limit) is stored as `<sha256>.stl` in the files folder (F-003-T01) and referenced from a `printed` part with material LW-PLA in brajesh31-dev/schemforge-data, and gremlin-640 v0.1's bom.json names the parts it prints; alternatives are listed in the part's notes, not as BOM rows; the validator passes; nothing of it enters this public repository",
+    "11 of the 33 STLs are larger than 20 MiB (the largest about 290 MB), so part_file could not return them: they are not stored until the owner decides (raise the limit, store them unserved, or skip them); listed by name in v0.1's notes in schemforge-data, never here",
+    "2026-12-21: implemented in schemforge-data#21 (private): 22 STLs stored by hash, 13 gremlin-* parts, 11 printed BOM rows; the 11 STLs over 20 MiB are listed in v0.1's notes for the owner; closes once #21 is merged",
+    "2026-12-21, closed (claude-bp-files): schemforge-data#21 merged (train #23); each of the 22 file hashes its gremlin-* parts name is in the files folder (checked: 22 of 22), and `npm run validate` prints valid on schemforge-data main. Still open for the owner, in plain words: 11 of the designer's STL files are bigger than 20 MiB and were not stored; should the limit go up, should they be stored but not served, or skipped? (listed by name in v0.1's notes in schemforge-data)"
+  ],
+  "dependsOn": [
+    "F-009-T01",
+    "F-003-T01"
+  ],
+  "resources": [
+    "docs/work/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "The designer's files and their names stay in brajesh31-dev/schemforge-data and the Mac files folder; this public repository keeps counts and kinds only.",
+  "validation": [
+    "`npm run validate -- <schemforge-data checkout>` passes"
+  ],
+  "escalation": [
+    "The files over 20 MiB go to the owner (limit or skip); material scope growth goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-21: 22 files, one part each. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 86,
+      "note": "owner sources 2026-12-21 recorded"
+    },
+    {
+      "pr": 89,
+      "note": "set ready"
+    },
+    {
+      "pr": 91,
+      "note": "implemented in schemforge-data, recorded"
+    },
+    {
+      "pr": 95,
+      "note": "closed, recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ],
+  "relates": [
+    {
+      "step": "F-001-T10",
+      "kind": "distinct",
+      "why": "The same storage for another blueprint: F-001-T10 stores the AOS 5 TPU parts, this step the Gremlin's"
+    }
+  ]
+}

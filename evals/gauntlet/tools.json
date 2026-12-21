@@ -1,0 +1,262 @@
+{
+  "tools": [
+    {
+      "name": "blueprint_lookup",
+      "description": "A blueprint version: its printed parts (count, material, positions) and bought parts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "bom_check",
+      "description": "What a version's bought parts still lack: fpv and rc rows against FPVBuddy's spares, other rows against their owned count. Read-only; the answer carries the text of one inbox item when something is missing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "part_file",
+      "description": "A printed part's side (left, right or none), print profile name (null when none) and files by part id or name and/or position (m1 to m4); paths are named by SHA-256. bytesOf names one file whose bytes come back as base64 (at most 20 MB).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          },
+          "part": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "m1",
+              "m2",
+              "m3",
+              "m4"
+            ]
+          },
+          "bytesOf": {
+            "type": "string",
+            "description": "The name of one of the files, to return its bytes as base64"
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "wiring_lookup",
+      "description": "A version's wiring. between: the wires joining two parts, pad to pad (labels, wire colour and gauge), each read from the first part to the second. connectorsOf: a part's connectors with their pads left to right as that side (front or back) is drawn, and what each pad is wired to; connector keeps one of them; a part with no connector there comes back under withoutConnector, its pads in an unknown order (never read a left-to-right place from it). Parts by id, name or category (motor for motor-1 to motor-4), any case.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          },
+          "between": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two part names, for example [\"fc\", \"gps\"]"
+          },
+          "connectorsOf": {
+            "type": "string",
+            "description": "A part name, for example \"fc\""
+          },
+          "connector": {
+            "type": "string",
+            "description": "Only with connectorsOf: one connector id, for example \"connector-1\""
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back"
+            ],
+            "description": "Only with connectorsOf; both sides when omitted"
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "upload_file",
+      "description": "Adds a file as a part's next revision, stored by SHA-256 and never overwriting one. Needs the owner's approval card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part id, for example \"wing-rib\""
+          },
+          "name": {
+            "type": "string",
+            "description": "The file name with its extension, for example \"rib.stl\""
+          },
+          "base64": {
+            "type": "string",
+            "description": "The file bytes as base64 (at most 20 MB)"
+          },
+          "material": {
+            "type": "string",
+            "description": "The new revision's material, for example PETG"
+          }
+        },
+        "required": [
+          "part",
+          "name",
+          "base64"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "unlink_file",
+      "description": "Removes a file from one revision of a part; the bytes stay in the files folder. Needs the owner's approval card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part id, for example \"wing-rib\""
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The file's hash, \"sha256:\" and 64 hex digits"
+          }
+        },
+        "required": [
+          "part",
+          "revision",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "purge_file",
+      "description": "Deletes a file's bytes for good. refers lists the part@revision entries still naming the file, as the owner's card shows them; a different list deletes nothing. Needs the owner's approval card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "description": "The file's hash, \"sha256:\" and 64 hex digits"
+          },
+          "refers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "part@revision entries naming the file"
+          }
+        },
+        "required": [
+          "sha256",
+          "refers"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "revise_model",
+      "description": "Changes named parameters of a part's latest model (\"arm 5 mm longer\": {\"arm\": 45}), runs the model and adds its exports as the next revision; the old revision stays. Needs the owner's approval card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part id, for example \"wing-rib\""
+          },
+          "changes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Parameter name to value"
+          }
+        },
+        "required": [
+          "part",
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

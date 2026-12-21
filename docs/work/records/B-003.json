@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-003",
+  "kind": "bug",
+  "title": "The nightly-copy launchd job F-003-T04 records as written is not on the Mac",
+  "priority": "P2",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

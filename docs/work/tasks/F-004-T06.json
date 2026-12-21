@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "F-004-T06",
+  "parent": "F-004",
+  "title": "An Angular app on 🧱 @schemforge/bricks: the page shell, build, unit tests and axe in CI",
+  "goal": "SchemForge has a web app the blueprint pages are built in",
+  "status": "closed",
+  "acceptance": [
+    "An Angular app (latest stable) in this repository uses @schemforge/bricks for tokens and parts; one empty blueprint page route; build, unit tests and an axe pass run locally and in CI; the stack conventions (docs/agents/angular.md) apply",
+    "2026-12-16, closed (closing sweep): #45 merged; ci.yml runs Page build (build:web), Vitest specs (test:web) and axe (test:axe) on every run, green on main; every main CI run since 2026-12-13 is success (56 of 56 completed), no failed run or rerun on record"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "web/**",
+    "src/**",
+    "docs/STYLE-GUIDE.md",
+    "README.md"
+  ],
+  "capabilities": [
+    "angular",
+    "typescript",
+    "accessibility"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in brajesh31-dev/schemforge-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a SchemForge-only part"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 from the F-004-T01 API job, which stopped for want of an Angular app. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "ownerHours": 0
+  },
+  "areas": [
+    "app"
+  ],
+  "category": "code",
+  "prs": [
+    {
+      "pr": 28,
+      "note": "planned"
+    },
+    {
+      "pr": 45,
+      "note": "queue GBP: app"
+    }
+  ]
+}

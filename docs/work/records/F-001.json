@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-001",
+  "kind": "feature",
+  "title": "Repository, data store and format: code and data repositories, harness, schemas and validator, AOS 5 v5.1 as the first blueprint",
+  "priority": "P3",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

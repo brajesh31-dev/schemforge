@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-006",
+  "kind": "bug",
+  "title": "A temporary file left by a crash blocks storing the same bytes again",
+  "priority": "P3",
+  "opened": "2026-12-20",
+  "reviewed": "2026-12-20"
+}
