@@ -9,7 +9,8 @@
     "Owner 2026-12-21 in chat, giving three sources: \"'/Users/…/Downloads/AOS 5 V5.1.pdf' '/Users/…/Downloads/Gremlin 1 Release 2' '/Users/…/Downloads/BF11373＆BF12000_BLITZ Mini F7 FC Wiring Diagram_20250602.pdf' (this is generic from iflight but useful for fc and esc)\" (home folder shortened here)",
     "\"Gremlin 1 Release 2\" is a folder of 33 STLs (about 1.3 GB): fuselage, wing pieces, tail, canopy, motor mounts, nose cones, VTX and camera mounts, alignment tabs, a prop spacer and a VTX cooler; several are alternatives of one piece (nose cones and VTX mounts per camera and VTX)",
     "Each STL of at most 20 MiB (20,971,520 bytes, the upload_file and part_file limit) is stored as `<sha256>.stl` in the files folder (F-003-T01) and referenced from a `printed` part with material LW-PLA in voidbrain/blueprints-data, and gremlin-640 v0.1's bom.json names the parts it prints; alternatives are listed in the part's notes, not as BOM rows; the validator passes; nothing of it enters this public repository",
-    "11 of the 33 STLs are larger than 20 MiB (the largest about 290 MB), so part_file could not return them: they are not stored until the owner decides (raise the limit, store them unserved, or skip them); listed by name in v0.1's notes in blueprints-data, never here"
+    "11 of the 33 STLs are larger than 20 MiB (the largest about 290 MB), so part_file could not return them: they are not stored until the owner decides (raise the limit, store them unserved, or skip them); listed by name in v0.1's notes in blueprints-data, never here",
+    "2026-12-21: implemented in blueprints-data#21 (private): 22 STLs stored by hash, 13 gremlin-* parts, 11 printed BOM rows; the 11 STLs over 20 MiB are listed in v0.1's notes for the owner; closes once #21 is merged"
   ],
   "dependsOn": [
     "F-009-T01",
@@ -46,6 +47,10 @@
     {
       "pr": 89,
       "note": "set ready"
+    },
+    {
+      "pr": 91,
+      "note": "implemented in blueprints-data, recorded"
     }
   ],
   "areas": [
