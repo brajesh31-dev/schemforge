@@ -200,8 +200,8 @@ test('invalid diagram fields are named', () => {
         ...board,
         pads: [
           { id: 'm1', label: 'M1', side: 'top', x: 'left', wireColor: '', awg: 0 },
-          { id: 'gnd', label: 'GND', side: 'front' },
-          { id: 'boot', label: 'BOOT', side: 'back' },
+          { id: 'gnd', label: 'GND', side: 'front', x: 3 },
+          { id: 'boot', label: 'BOOT', side: 'back', x: 9 },
         ],
         connectors: [
           { id: 'plug', kind: 'toy-plug', side: 'front', pads: ['m1', 'gnd'] },
@@ -217,6 +217,7 @@ test('invalid diagram fields are named', () => {
     'parts[0].pads[0].wireColor: must be a non-empty string',
     'parts[0].pads[0].awg: must be a whole number above 0',
     'parts[0].connectors[0].pads: "m1" is not on the front side',
+    'parts[0].connectors[0].pads: "m1" has no x, so its place left to right is unknown',
     'parts[0].connectors[1].extra: unknown field',
     'parts[0].connectors[1].id: "plug" twice',
     'parts[0].connectors[1].pads: "gnd" is in another connector',

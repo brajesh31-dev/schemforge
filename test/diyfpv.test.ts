@@ -226,3 +226,21 @@ test('the command refuses a symbolic link as the folder or a file to write', () 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a connector pad without a position is left out of the connector and named', () => {
+  const html = page([]).replace(
+    JSON.stringify(JSON.stringify(board)).slice(1, -1),
+    JSON.stringify(
+      JSON.stringify({
+        ...board,
+        pads: [...board.pads, { ...pad('p3', 'GND'), x: 'far' }],
+        ribbons: [{ ...board.ribbons[0]!, padIds: ['p3', 'p1', 'p2'] }],
+      }),
+    ).slice(1, -1),
+  );
+  const { wiring, skipped } = importDiyfpv(html);
+  assert.deepEqual(skipped, ['fc connector-1: pad p3 has no position, left out']);
+  assert.deepEqual(wiring.parts[0]!.connectors?.[0]?.pads, ['p2', 'p1']);
+  assert.deepEqual(wiring.parts[0]!.pads[2], { id: 'p3', label: 'GND', side: 'front' });
+  assert.equal(parseWiring(wiring).ok, true);
+});

@@ -460,8 +460,15 @@ function checkSide(value: Obj, path: string, problems: Problems): void {
   }
 }
 
-// A part's connectors: each lists pads of the part, on the connector's side, in no other connector.
-function checkConnectors(connectors: unknown, path: string, padSides: Map<string, unknown>, problems: Problems): void {
+// A part's connectors: each lists pads of the part, on the connector's side, in no other connector, left to
+// right: each pad has its x, and no pad is left of the one before it.
+function checkConnectors(
+  connectors: unknown,
+  path: string,
+  padSides: Map<string, unknown>,
+  padXs: Map<string, unknown>,
+  problems: Problems,
+): void {
   if (!Array.isArray(connectors)) {
     problems.push(`${path}connectors: must be an array`);
     return;
@@ -484,14 +491,29 @@ function checkConnectors(connectors: unknown, path: string, padSides: Map<string
       ids.add(connector.id);
     }
     if (!Array.isArray(connector.pads)) return;
+    let previous: { pad: string; x: number } | undefined;
     for (const pad of connector.pads) {
       if (typeof pad !== 'string') continue;
-      if (!padSides.has(pad)) problems.push(`${at}pads: unknown pad "${pad}"`);
-      else if (padSides.get(pad) !== undefined && padSides.get(pad) !== connector.side) {
+      if (!padSides.has(pad)) {
+        problems.push(`${at}pads: unknown pad "${pad}"`);
+        continue;
+      }
+      if (padSides.get(pad) !== undefined && padSides.get(pad) !== connector.side) {
         problems.push(`${at}pads: "${pad}" is not on the ${String(connector.side)} side`);
       }
       if (used.has(pad)) problems.push(`${at}pads: "${pad}" is in another connector`);
       used.add(pad);
+      const x = padXs.get(pad);
+      if (!Number.isFinite(x)) {
+        problems.push(`${at}pads: "${pad}" has no x, so its place left to right is unknown`);
+        continue;
+      }
+      if (previous && (x as number) < previous.x) {
+        problems.push(
+          `${at}pads: "${pad}" (x ${String(x)}) is left of "${previous.pad}" (x ${previous.x}): list pads left to right`,
+        );
+      }
+      previous = { pad, x: x as number };
     }
   });
 }
@@ -526,6 +548,7 @@ export function parseWiring(input: unknown): Result<Wiring> {
           return;
         }
         const padSides = new Map<string, unknown>();
+        const padXs = new Map<string, unknown>();
         part.pads.forEach((pad: unknown, j: number) => {
           const padPath = `${path}pads[${j}].`;
           if (!isObject(pad)) {
@@ -546,10 +569,11 @@ export function parseWiring(input: unknown): Result<Wiring> {
           if (typeof pad.id === 'string') {
             if (padSides.has(pad.id)) problems.push(`${padPath}id: "${pad.id}" twice`);
             padSides.set(pad.id, pad.side);
+            padXs.set(pad.id, pad.x);
             if (typeof part.id === 'string') pads.add(`${part.id}.${pad.id}`);
           }
         });
-        if ('connectors' in part) checkConnectors(part.connectors, path, padSides, problems);
+        if ('connectors' in part) checkConnectors(part.connectors, path, padSides, padXs, problems);
       });
     }
   }
