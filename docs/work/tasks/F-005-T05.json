@@ -4,10 +4,11 @@
   "parent": "F-005",
   "title": "Owner: save the AOS 5 v5.1 DIYFPV build page into the private folder",
   "goal": "The DIYFPV import (F-005-T01) has the saved build page it reads",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "DIYFPV has no export or API and its terms forbid reproducing its content (F-005-T01, 2026-12-15), so the import reads a page the owner saves; queue runs skipped F-005-T01 for want of it (#70, #74)",
-    "In a browser, open the AOS 5 v5.1 build on DIYFPV, save the page (File > Save Page As, Web Page complete) into the private folder, then in a Blueprints session write: `F-005-T05: DIYFPV build page saved at <path>`. Expected: the agent answers that it read the page's parts and wiring and starts F-005-T01"
+    "In a browser, open the AOS 5 v5.1 build on DIYFPV, save the page (File > Save Page As, Web Page complete) into the private folder, then in a Blueprints session write: `F-005-T05: DIYFPV build page saved at <path>`. Expected: the agent answers that it read the page's parts and wiring and starts F-005-T01",
+    "2026-12-21, closed: the owner saved the DIYFPV builder page (\"FPV Drone Builder - DIYFPV.html\" and its _files folder) at 14:53 and wrote in chat \"dyfpv on desktop\" (2026-12-21); the coordinator copied it to the owner's private folder ~/Projects/NERV/blueprints-private/diyfpv/, which is not a Git repository. Its contents stay there, never in Git; F-005-T01 reads that file"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "basis": "Estimated 2026-12-20 (2026-12-20 audit). Not a measurement.",
     "reviewed": "2026-12-20",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "procedure"
   },
   "category": "owner-check",
