@@ -8,7 +8,7 @@
   "acceptance": [
     "Owner 2026-12-14 in chat: \"i have a fusion project for a new 5\" my own drone but in requires cubiko cnc to cut carbon fiber. did some test but requires more work.\"",
     "The owner's own work for now: the frame is a Fusion 360 project, its carbon fibre plates are CNC-cut on the Genmitsu Cubiko; cutting tests were done and more work is needed",
-    "Done when the owner says the design is ready to share, in a Blueprints session: `F-008-T05: frame ready` and attaches its STEP and DXF exports (Fusion: File > Export > STEP; a plate sketch: right-click > Save as DXF)"
+    "Done when the owner says the design is ready to share, in a SchemForge session: `F-008-T05: frame ready` and attaches its STEP and DXF exports (Fusion: File > Export > STEP; a plate sketch: right-click > Save as DXF)"
   ],
   "dependsOn": [],
   "resources": [
