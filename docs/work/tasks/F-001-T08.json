@@ -4,7 +4,7 @@
   "parent": "F-001",
   "title": "Store the AOS 5 mounting drawing by hash, link it to version 5.1 and add its screws, standoffs, straps and wires to the BOM",
   "goal": "The owner's mounting drawing is part of the first blueprint",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Owner 2026-12-14 in chat: \"you already have AOS 5 v5.1. they are deployed in the 3 5\" drone i have. the spare parts warehouse has all. ask me if in doubt. i have a technical drawing for mounting, can upload image. no stl. not sure if really needed cos the only parts printed (stl needed) are protections in tpu.\"",
     "Owner 2026-12-14 in chat, asked whether screws, standoffs, straps and wires go in the BOM: \"should screws, standoffs, straps and wires go in the list? yes, you will get from technical drawing.\"",
@@ -53,6 +53,10 @@
     {
       "pr": 86,
       "note": "owner sources 2026-12-21 recorded"
+    },
+    {
+      "pr": 89,
+      "note": "set ready"
     }
   ],
   "areas": [
