@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 0 | 1 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 2 |
 <!-- archive-recap:end -->
 
@@ -662,6 +663,45 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-21"></a>
+## Closed 2026-12-21
+
+### B-005
+
+**Scheduled freshness CI and every PR fail: audit evidence stale since the 2026-12-10 baseline**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-21: Closed 2026-12-21 (closing sweep): PR #75 merged 2026-12-20 on green CI; fresh full audit docs/audits/2026-12-20-full.md passes check:audits; scheduled Maintenance freshness run 50640796970 (2026-12-20) green after two failures (12-18, 12-19) that were this bug; PR CI green again on #73 and #74.
+
+| | |
+|---|---|
+| **Issue** | check-audits (Scope-aware audit evidence) reports every area stale: the last report is docs/audits/2026-12-10-baseline.md, older than the 7-day limit. Scheduled CI on main and every PR (for example #74) fail on it, so nothing can land. |
+| **Reproduce** | npm run check:audits on main, 2026-12-20 |
+| **Check** | A fresh audit report under docs/audits passes check-audits; CI on main is green again |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-21: Closed 2026-12-21 (closing sweep): PR #75 merged 2026-12-20 on green CI; fresh full audit docs/audits/2026-12-20-full.md passes check:audits; scheduled Maintenance freshness run 50640796970 (2026-12-20) green after two failures (12-18, 12-19) that were this bug; PR CI green again on #73 and #74. 2026-12-20: opened; first step B-005-T01. - 2026-12-20: push CI on main stayed green (34a61f6, 2026-12-17); what failed was the scheduled Maintenance freshness run (since 2026-12-18) and every PR (audit finding 8).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
 
 </details>
 
