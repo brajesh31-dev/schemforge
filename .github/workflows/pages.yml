@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # actions/configure-pages@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # actions/configure-pages@v6.0.0
       - run: npm ci
       - run: npm run build:web -- --base-href /schemforge/
       - run: cp LICENSE THIRD_PARTY_NOTICES.md dist/web/browser/
