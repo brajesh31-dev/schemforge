@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run build:web -- --base-href /schemforge/
       - run: cp LICENSE THIRD_PARTY_NOTICES.md dist/web/browser/
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # actions/upload-pages-artifact@v5.0.1
         with:
           path: dist/web/browser
       - id: deployment
